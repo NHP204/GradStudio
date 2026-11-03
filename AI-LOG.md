@@ -44,3 +44,15 @@ nằm trong <fieldset>; avatar chữ cái đầu; tên khách dài xuống dòng
 Changed: không — lần trả lời đầu đạt .
 Rejected: không có.
 By hand: không.
+
+## 2026-11-03 — Màn 3: lich-chup.html
+
+Tool: Claude (claude AI).
+Asked for: Prompt 4 trong brief.md — Màn 3, kèm khối Quy tắc.
+Kept: dải 7 ngày là <ol>, ngày 24 có aria-current="date"; timeline
+<ol> với 09:00 trong <del>; hai <dl> cho chi tiết booking và giá (1.800.000đ,
+540.000đ, 1.260.000đ); thẻ booking đứng trước lịch ở 360px, hai cột ở 1280px;
+"Thanh toán cọc 30%" là type="button".
+Changed: không — lần trả lời đầu đạt.
+Rejected: không có.
+By hand: không.

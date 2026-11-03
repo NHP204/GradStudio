@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lịch chụp của tôi — GradStudio</title>
+  <meta name="description" content="Xem lại lịch chụp đã thống nhất với GradStudio và thanh toán cọc 30% để giữ lịch.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600&amp;family=Playfair+Display:ital,wght@0,500;1,500&amp;display=swap">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="site-header site-header--solid site-header--compact">
+    <div class="site-header__inner">
+      <a class="logo" href="index.html">Grad<span class="logo__accent">Studio</span></a>
+      <nav class="main-nav" aria-label="Điều hướng chính">
+        <ul class="main-nav__list">
+          <li><a class="main-nav__link" href="index.html">Dịch vụ</a></li>
+          <li><a class="main-nav__link" href="lich-chup.html" aria-current="page">Lịch chụp của tôi</a></li>
+        </ul>
+      </nav>
+      <div class="user">
+        <img class="user__avatar" src="images/avatar-linh.jpg" alt="" width="40" height="40">
+        <span class="user__name">Linh</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="account">
+    <div class="account__head">
+      <h1 class="account__title">Lịch chụp của tôi</h1>
+      <p class="account__lead">Xem lại lịch đã thống nhất với studio và thanh toán cọc để giữ lịch.</p>
+    </div>
+
+    <nav class="filter account__filter" aria-label="Lọc lịch chụp">
+      <ul class="filter__list">
+        <li><a class="filter__link" href="lich-chup.html" aria-current="true">Tất cả <span class="filter__count">1</span></a></li>
+        <li><a class="filter__link" href="lich-chup.html">Chờ cọc <span class="filter__count">1</span></a></li>
+        <li><a class="filter__link" href="lich-chup.html">Đã đặt lịch <span class="filter__count">0</span></a></li>
+        <li><a class="filter__link" href="lich-chup.html">Hoàn thành <span class="filter__count">0</span></a></li>
+      </ul>
+    </nav>
+
+    <!-- Thẻ booking -->
+    <article class="panel booking-card" aria-labelledby="booking-card-title">
+      <div class="booking-card__top">
+        <p class="booking-card__code">GS-1024</p>
+        <p class="badge badge--warn">Đã thống nhất lịch · Chờ cọc 30%</p>
+      </div>
+      <h2 class="panel__title" id="booking-card-title">Chụp ảnh tốt nghiệp</h2>
+
+      <dl class="info-list">
+        <div class="info-list__row">
+          <dt>Gói</dt>
+          <dd>Tốt nghiệp Premium</dd>
+        </div>
+        <div class="info-list__row">
+          <dt>Bao gồm</dt>
+          <dd>Makeup · 2 giờ chụp</dd>
+        </div>
+        <div class="info-list__row">
+          <dt>Ngày</dt>
+          <dd><time datetime="2026-10-24">Thứ Bảy, 24/10/2026</time></dd>
+        </div>
+        <div class="info-list__row">
+          <dt>Bắt đầu</dt>
+          <dd><time datetime="2026-10-24T13:00">13:00</time> (makeup)</dd>
+        </div>
+      </dl>
+
+      <dl class="info-list info-list--price">
+        <div class="info-list__row">
+          <dt>Giá gói</dt>
+          <dd>1.800.000đ</dd>
+        </div>
+        <div class="info-list__row info-list__row--accent">
+          <dt>Cọc 30%</dt>
+          <dd>540.000đ</dd>
+        </div>
+        <div class="info-list__row">
+          <dt>Còn lại 70%</dt>
+          <dd>1.260.000đ <span class="info-list__note">— thanh toán sau buổi chụp</span></dd>
+        </div>
+      </dl>
+
+      <button class="btn btn--primary btn--block" type="button">Thanh toán cọc 30%</button>
+    </article>
+
+    <!-- Lịch tuần + timeline -->
+    <section class="panel calendar" aria-labelledby="calendar-title">
+      <div class="calendar__head">
+        <h2 class="panel__title" id="calendar-title">Tháng 10, 2026</h2>
+        <p class="eyebrow">Tuần 43</p>
+      </div>
+
+      <ol class="week">
+        <li class="week__day"><time datetime="2026-10-19"><abbr class="week__dow" title="Thứ Hai">T2</abbr> <span class="week__num">19</span></time></li>
+        <li class="week__day"><time datetime="2026-10-20"><abbr class="week__dow" title="Thứ Ba">T3</abbr> <span class="week__num">20</span></time></li>
+        <li class="week__day"><time datetime="2026-10-21"><abbr class="week__dow" title="Thứ Tư">T4</abbr> <span class="week__num">21</span></time></li>
+        <li class="week__day"><time datetime="2026-10-22"><abbr class="week__dow" title="Thứ Năm">T5</abbr> <span class="week__num">22</span></time></li>
+        <li class="week__day"><time datetime="2026-10-23"><abbr class="week__dow" title="Thứ Sáu">T6</abbr> <span class="week__num">23</span></time></li>
+        <li class="week__day" aria-current="date"><time datetime="2026-10-24"><abbr class="week__dow" title="Thứ Bảy">T7</abbr> <span class="week__num">24</span></time></li>
+        <li class="week__day"><time datetime="2026-10-25"><abbr class="week__dow" title="Chủ Nhật">CN</abbr> <span class="week__num">25</span></time></li>
+      </ol>
+
+      <h3 class="calendar__day">Thứ Bảy, 24/10 · Ngày của Linh</h3>
+      <ol class="timeline">
+        <li class="timeline__item timeline__item--cancelled">
+          <p class="timeline__time"><del><time datetime="2026-10-24T09:00">09:00</time></del></p>
+          <p class="timeline__title"><del>Giờ bạn yêu cầu ban đầu</del></p>
+          <p class="timeline__note">Thợ makeup đã kín lịch</p>
+        </li>
+        <li class="timeline__item">
+          <p class="timeline__time"><time datetime="2026-10-24T13:00">13:00</time> – <time datetime="2026-10-24T14:00">14:00</time></p>
+          <p class="timeline__title">Makeup với Mai</p>
+          <p class="timeline__note">Có mặt sớm 10 phút để chuẩn bị</p>
+        </li>
+        <li class="timeline__item">
+          <p class="timeline__time"><time datetime="2026-10-24T14:00">14:00</time> – <time datetime="2026-10-24T16:00">16:00</time></p>
+          <p class="timeline__title">Chụp ảnh với Tuấn</p>
+          <p class="timeline__note">Studio đề xuất · Trong nhà và sân vườn</p>
+        </li>
+      </ol>
+    </section>
+
+    <!-- Bản đồ -->
+    <section class="panel map" aria-labelledby="map-title">
+      <div class="map__art">
+        <span class="map__pin" aria-hidden="true">GradStudio</span>
+        <p class="map__label">Bản đồ minh hoạ</p>
+      </div>
+      <div class="map__body">
+        <div class="map__info">
+          <h2 class="map__title" id="map-title">GradStudio</h2>
+          <p class="map__address">TP. Hồ Chí Minh · Địa chỉ sẽ gửi khi đặt cọc</p>
+        </div>
+        <a class="card__link" href="https://www.google.com/maps/search/?api=1&amp;query=TP.+H%E1%BB%93+Ch%C3%AD+Minh">Xem đường đi</a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container site-footer__inner">
+      <p class="site-footer__brand">GradStudio</p>
+      <address class="site-footer__contact">
+        <p>TP. Hồ Chí Minh</p>
+        <p>Điện thoại: <a href="tel:+84901234567">0901 234 567</a></p>
+        <p>Email: <a href="mailto:lienhe@gradstudio.vn">lienhe@gradstudio.vn</a></p>
+      </address>
+      <p class="site-footer__note">© 2026 GradStudio. Ảnh minh họa từ Unsplash.</p>
+    </div>
+  </footer>
+
+  <nav class="demo-nav" aria-label="Chuyển màn demo">
+    <ul class="demo-nav__list">
+      <li><a class="demo-nav__link" href="index.html">Màn 1</a></li>
+      <li><a class="demo-nav__link" href="hoi-thoai.html">Màn 2</a></li>
+      <li><a class="demo-nav__link" href="lich-chup.html" aria-current="page">Màn 3</a></li>
+    </ul>
+  </nav>
+</body>
+</html>

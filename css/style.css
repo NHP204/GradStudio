@@ -1386,3 +1386,376 @@ a {
     grid-column: 1 / -1;
   }
 }
+
+/* ==========================================================
+   MÀN 3 — Lịch chụp của tôi (lich-chup.html)
+   ========================================================== */
+
+/* Biến bổ sung cho Màn 3 (không đổi biến cũ) */
+:root {
+  --account-max: 68.75rem; /* 1100px */
+}
+
+/* header nền sáng, chỉ 2 mục menu: giới hạn như nội dung khách */
+.site-header--compact .site-header__inner {
+  max-width: var(--account-max);
+}
+
+.btn--block {
+  width: 100%;
+}
+
+.badge--warn {
+  background: var(--c-accent-soft);
+  color: var(--c-accent);
+}
+
+/* ---------- Bố cục ---------- */
+.account {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas:
+    "head"
+    "filter"
+    "booking"
+    "calendar"
+    "map";
+  gap: var(--s-5);
+  max-width: var(--account-max);
+  margin-inline: auto;
+  padding: var(--s-6) var(--gutter) var(--s-7);
+}
+
+.account__head {
+  grid-area: head;
+}
+
+.account__title {
+  font-family: var(--font-display);
+  font-size: 2.25rem;
+  font-weight: 500;
+  line-height: 1.2;
+}
+
+.account__lead {
+  margin-top: var(--s-2);
+  color: var(--c-muted);
+}
+
+.account__filter {
+  grid-area: filter;
+}
+
+/* ---------- Thẻ booking ---------- */
+.booking-card {
+  grid-area: booking;
+  border-top: 4px solid var(--c-accent);
+}
+
+.booking-card__top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-2) var(--s-3);
+  margin-bottom: var(--s-2);
+}
+
+.booking-card__code {
+  color: var(--c-accent);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+}
+
+.booking-card .panel__title {
+  padding-bottom: var(--s-4);
+  border-bottom: 1px solid var(--c-border);
+}
+
+.info-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+  margin: var(--s-4) 0;
+}
+
+.info-list dt {
+  color: var(--c-muted);
+}
+
+.info-list dd {
+  margin: 0;
+  font-weight: 600;
+}
+
+.info-list--price {
+  padding: var(--s-4);
+  border-radius: var(--s-3);
+  background: var(--c-bg);
+}
+
+.info-list__row--accent dd {
+  color: var(--c-accent);
+}
+
+.info-list__note {
+  display: block;
+  color: var(--c-muted);
+  font-weight: 400;
+}
+
+/* ---------- Lịch tuần ---------- */
+.calendar {
+  grid-area: calendar;
+  /* ở 360px: 7 ô ngày sát mép khung để mỗi ô >= 44px */
+  padding-inline: 0;
+}
+
+.calendar__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--s-2);
+  padding-inline: var(--s-4);
+}
+
+.week {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  margin-block: var(--s-4);
+  padding-bottom: var(--s-4);
+  border-bottom: 1px solid var(--c-border);
+}
+
+.week__day time {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 3.5rem;
+  border-radius: var(--s-2);
+}
+
+.week__dow {
+  color: var(--c-muted);
+  text-decoration: none;
+}
+
+.week__num {
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  line-height: 1.2;
+}
+
+.week__day[aria-current="date"] time {
+  background: var(--c-text);
+  color: var(--c-on-dark);
+}
+
+.week__day[aria-current="date"] .week__dow {
+  color: inherit;
+}
+
+.calendar__day {
+  margin-bottom: var(--s-4);
+  padding-inline: var(--s-4);
+  color: var(--c-accent);
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* ---------- Timeline ---------- */
+.timeline {
+  display: flex;
+  flex-direction: column;
+  padding-inline: var(--s-4);
+}
+
+.timeline__item {
+  position: relative;
+  padding: 0 0 var(--s-5) var(--s-7);
+}
+
+/* chấm tròn */
+.timeline__item::before {
+  content: "";
+  position: absolute;
+  top: var(--s-1);
+  left: 0;
+  width: 2rem;
+  height: 2rem;
+  border: 2px solid var(--c-accent);
+  border-radius: 50%;
+  background: var(--c-accent-soft);
+}
+
+/* đường nối */
+.timeline__item::after {
+  content: "";
+  position: absolute;
+  top: 2.5rem;
+  bottom: 0;
+  left: calc(1rem - 1px);
+  border-left: 2px solid var(--c-border);
+}
+
+.timeline__item:last-child::after {
+  content: none;
+}
+
+.timeline__item--cancelled::before {
+  border-color: var(--c-input-border);
+  background: var(--c-surface);
+}
+
+.timeline__item--cancelled::after {
+  border-left-style: dashed;
+}
+
+.timeline__time {
+  color: var(--c-accent);
+  font-family: var(--font-display);
+  font-size: 1.375rem;
+}
+
+.timeline__item--cancelled .timeline__time,
+.timeline__item--cancelled .timeline__title {
+  color: var(--c-muted);
+}
+
+.timeline__title {
+  font-weight: 600;
+}
+
+.timeline__note {
+  color: var(--c-muted);
+}
+
+/* ---------- Bản đồ minh hoạ ---------- */
+.map {
+  grid-area: map;
+  overflow: hidden;
+  padding: 0;
+}
+
+.map__art {
+  position: relative;
+  aspect-ratio: 16 / 7;
+  background-color: var(--c-surface-alt);
+  /* hai con đường cắt nhau, vẽ bằng gradient */
+  background-image:
+    linear-gradient(to bottom, var(--c-overlay-clear) 58%, var(--c-surface) 58%, var(--c-surface) 66%, var(--c-overlay-clear) 66%),
+    linear-gradient(to right, var(--c-overlay-clear) 46%, var(--c-surface) 46%, var(--c-surface) 50%, var(--c-overlay-clear) 50%);
+}
+
+.map__pin {
+  position: absolute;
+  top: 30%;
+  left: 48%;
+  transform: translate(-50%, -50%);
+  padding: 0 var(--s-3);
+  border-radius: var(--radius-pill);
+  background: var(--c-text);
+  color: var(--c-on-dark);
+  font-family: var(--font-display);
+  white-space: nowrap;
+}
+
+.map__label {
+  position: absolute;
+  right: var(--s-2);
+  bottom: var(--s-2);
+  padding: 0 var(--s-2);
+  border-radius: var(--s-1);
+  background: var(--c-surface);
+  color: var(--c-muted);
+}
+
+.map__body {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-2) var(--s-4);
+  padding: var(--s-4) var(--s-5);
+}
+
+.map__info {
+  flex: 1 1 12rem;
+  min-width: 0;
+}
+
+.map__title {
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.map__address {
+  color: var(--c-muted);
+}
+
+/* ---------- Màn 3 >= 768px ---------- */
+@media (min-width: 768px) {
+  /* chỉ 2 mục menu: header lại về 1 hàng như Màn 1 */
+  .site-header--solid.site-header--compact .site-header__inner {
+    grid-template-columns: auto 1fr auto;
+    grid-template-areas: "logo nav user";
+    gap: var(--s-6);
+  }
+
+  .site-header--solid.site-header--compact .main-nav__list {
+    justify-content: center;
+  }
+
+  .account {
+    padding-top: var(--s-7);
+  }
+
+  .account__title {
+    font-size: 3rem;
+  }
+
+  .calendar {
+    padding-inline: var(--s-5);
+  }
+
+  .calendar__head,
+  .calendar__day,
+  .timeline {
+    padding-inline: 0;
+  }
+
+  .week {
+    gap: var(--s-2);
+  }
+
+  /* <dl> hai cột: nhãn | giá trị */
+  .info-list__row {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: var(--s-4);
+  }
+
+  .info-list dd {
+    text-align: right;
+  }
+}
+
+/* ---------- Màn 3 >= 1280px ---------- */
+@media (min-width: 1280px) {
+  .account {
+    grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
+    grid-template-areas:
+      "head     head"
+      "filter   filter"
+      "calendar booking"
+      "calendar map";
+    align-items: start;
+  }
+
+  .calendar {
+    align-self: stretch;
+  }
+}
