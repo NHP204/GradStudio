@@ -1,0 +1,708 @@
+/* ==========================================================
+   GradStudio — style.css
+   Mobile first: base (360px) → 768px → 1280px
+   ========================================================== */
+
+:root {
+  /* Thang khoảng cách */
+  --s-1: 4px;
+  --s-2: 8px;
+  --s-3: 12px;
+  --s-4: 16px;
+  --s-5: 24px;
+  --s-6: 32px;
+  --s-7: 48px;
+  --s-8: 64px;
+
+  /* Màu */
+  --c-bg: #f7f2ea;            /* nền kem */
+  --c-surface: #fffdf9;       /* thẻ, khung chat */
+  --c-surface-alt: #efe6d8;   /* bong bóng studio */
+  --c-text: #2a1f17;          /* chữ chính: 14.6:1 trên --c-bg */
+  --c-muted: #5e4d3f;         /* chữ phụ: 7.6:1 trên --c-bg */
+  --c-accent: #8a5a1c;        /* nâu vàng: chữ trắng 5.9:1, trên --c-bg 5.3:1 */
+  --c-accent-hover: #6f4713;
+  --c-accent-soft: #fbf1e3;
+  --c-accent-light: #e8c88a;  /* vàng nhạt trên nền tối: >= 5.4:1 */
+  --c-dark: #1e1610;          /* header, footer */
+  --c-on-dark: #ffffff;
+  --c-on-dark-muted: #ddd0c1; /* 11:1 trên --c-dark */
+  --c-border: #e3d7c6;
+  --c-input-border: #8c7a68;  /* viền ô nhập: 4:1 trên nền trắng */
+  --c-online: #2f7a3e;
+  /* lớp phủ hero: cùng gốc --c-dark (30 22 16), chỉ khác độ đậm */
+  --c-overlay-strong: rgb(30 22 16 / 0.8);
+  --c-overlay: rgb(30 22 16 / 0.7);       /* < 1280px: chữ trắng >= 6.6:1 kể cả trên điểm ảnh sáng nhất */
+  --c-overlay-mid: rgb(30 22 16 / 0.55);
+  --c-overlay-soft: rgb(30 22 16 / 0.25);
+  --c-overlay-clear: rgb(30 22 16 / 0);
+
+  --font-body: "Be Vietnam Pro", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-display: "Playfair Display", Georgia, "Times New Roman", serif;
+
+  --radius: 16px;
+  --radius-pill: 999px;
+  --content-max: 75rem; /* 1200px */
+  --gutter: var(--s-4);
+  /* chiều cao header: 2 hàng 44px (logo/user, nav) + gap + padding */
+  --header-h: calc(44px * 2 + var(--s-2) + var(--s-3) * 2);
+}
+
+/* ---------- Reset nhẹ ---------- */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  background: var(--c-bg);
+  color: var(--c-text);
+  font-family: var(--font-body);
+  font-size: 1rem;
+  line-height: 1.6;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+h1,
+h2,
+h3,
+p,
+ul,
+ol {
+  margin: 0;
+}
+
+ul,
+ol {
+  padding: 0;
+  list-style: none;
+}
+
+a {
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 3px solid var(--c-accent);
+  outline-offset: 2px;
+}
+
+.site-header :focus-visible,
+.hero :focus-visible,
+.site-footer :focus-visible,
+.demo-nav :focus-visible {
+  outline-color: var(--c-accent-light);
+}
+
+.container {
+  max-width: var(--content-max);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+/* ---------- Nút ---------- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: var(--s-2) var(--s-5);
+  border: 2px solid transparent;
+  border-radius: var(--radius-pill);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.btn--primary {
+  background: var(--c-accent);
+  color: var(--c-on-dark);
+}
+
+.btn--primary:hover {
+  background: var(--c-accent-hover);
+}
+
+.btn--ghost {
+  border-color: var(--c-on-dark);
+  color: var(--c-on-dark);
+}
+
+.btn--ghost:hover {
+  background: var(--c-on-dark);
+  color: var(--c-dark);
+}
+
+/* ---------- Header (trong suốt, nằm đè lên ảnh hero) ---------- */
+.site-header {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  z-index: 1;
+  color: var(--c-on-dark);
+}
+
+.site-header__inner {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  grid-template-areas:
+    "logo user"
+    "nav  nav";
+  align-items: center;
+  gap: var(--s-2) var(--s-4);
+  max-width: var(--content-max);
+  margin-inline: auto;
+  padding: var(--s-3) var(--gutter);
+}
+
+.logo {
+  grid-area: logo;
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  min-height: 44px;
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  text-decoration: none;
+}
+
+.logo__accent {
+  font-style: italic;
+}
+
+.main-nav {
+  grid-area: nav;
+}
+
+.main-nav__list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-1) var(--s-5);
+}
+
+.main-nav__link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--c-on-dark);
+  text-decoration: none;
+  border-bottom: 2px solid transparent;
+}
+
+.main-nav__link:hover {
+  border-bottom-color: var(--c-on-dark-muted);
+}
+
+.main-nav__link[aria-current="page"] {
+  color: var(--c-on-dark);
+  font-weight: 600;
+  border-bottom-color: var(--c-accent-light);
+}
+
+.user {
+  grid-area: user;
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+}
+
+.user__avatar {
+  width: 2.5rem;
+  height: 2.5rem;
+  border: 2px solid var(--c-on-dark-muted);
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.user__name {
+  font-weight: 600;
+}
+
+/* ---------- Hero ---------- */
+.hero {
+  background-color: var(--c-dark);
+  background-image:
+    linear-gradient(var(--c-overlay-strong), var(--c-overlay-clear) calc(var(--header-h) + var(--s-7))),
+    linear-gradient(var(--c-overlay), var(--c-overlay)),
+    url("../images/hero.jpg");
+  background-position: center;
+  background-size: cover;
+  color: var(--c-on-dark);
+}
+
+.hero__inner {
+  max-width: var(--content-max);
+  margin-inline: auto;
+  padding: calc(var(--header-h) + var(--s-7)) var(--gutter) var(--s-7);
+}
+
+.hero__eyebrow {
+  margin-bottom: var(--s-4);
+  color: var(--c-accent-light);
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.hero__title {
+  margin-bottom: var(--s-5);
+  font-family: var(--font-display);
+  font-size: 2.5rem;
+  font-weight: 500;
+  line-height: 1.15;
+}
+
+.hero__title-accent {
+  display: block;
+  color: var(--c-accent-light);
+  font-style: italic;
+}
+
+.hero__lead {
+  max-width: 36rem;
+  margin-bottom: var(--s-6);
+  color: var(--c-on-dark);
+  font-size: 1.0625rem;
+}
+
+.hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-3);
+  margin-bottom: var(--s-6);
+}
+
+.hero__highlights {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+  font-weight: 500;
+}
+
+.hero__highlights li {
+  padding-left: var(--s-4);
+  border-left: 2px solid var(--c-accent-light);
+}
+
+/* ---------- Gói chụp ---------- */
+.packages {
+  padding-block: var(--s-7);
+}
+
+.section-title {
+  margin-bottom: var(--s-2);
+  font-family: var(--font-display);
+  font-size: 2rem;
+  font-weight: 500;
+  line-height: 1.2;
+}
+
+.section-lead {
+  max-width: 40rem;
+  margin-bottom: var(--s-6);
+  color: var(--c-muted);
+}
+
+.packages__grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--s-5);
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--c-surface);
+  border: 1px solid var(--c-border);
+  border-radius: var(--radius);
+}
+
+.card__img {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  object-position: center 30%;
+}
+
+.card__body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--s-2);
+  padding: var(--s-5);
+}
+
+.card__title {
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  font-weight: 500;
+  line-height: 1.3;
+}
+
+.card__price {
+  color: var(--c-accent);
+  font-weight: 600;
+}
+
+.card__desc {
+  flex: 1;
+  color: var(--c-muted);
+}
+
+.card__link {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  min-height: 44px;
+  color: var(--c-accent);
+  font-weight: 600;
+  text-underline-offset: 4px;
+}
+
+.card__link:hover {
+  color: var(--c-accent-hover);
+}
+
+/* ---------- Chat ---------- */
+.chat {
+  display: flex;
+  flex-direction: column;
+  margin: 0 var(--gutter) var(--s-7);
+  background: var(--c-surface);
+  border: 1px solid var(--c-border);
+  border-radius: var(--radius);
+}
+
+.chat__head {
+  padding: var(--s-4) var(--s-5);
+  border-bottom: 1px solid var(--c-border);
+}
+
+.chat__title {
+  font-family: var(--font-display);
+  font-size: 1.375rem;
+  font-weight: 500;
+  line-height: 1.3;
+}
+
+.chat__status {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  color: var(--c-muted);
+}
+
+.chat__status::before {
+  content: "";
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: var(--c-online);
+}
+
+.chat__body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--s-4);
+  padding: var(--s-5);
+}
+
+.chat__topic {
+  align-self: center;
+  padding: var(--s-1) var(--s-4);
+  border: 1px solid var(--c-accent);
+  border-radius: var(--radius-pill);
+  background: var(--c-accent-soft);
+  color: var(--c-accent);
+  font-weight: 500;
+  text-align: center;
+}
+
+.chat__list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-4);
+}
+
+.msg {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-1);
+  max-width: 85%;
+}
+
+.msg__text {
+  padding: var(--s-3) var(--s-4);
+  border-radius: var(--radius);
+}
+
+.msg__meta {
+  color: var(--c-muted);
+  font-size: 1rem;
+}
+
+.msg--me {
+  align-self: flex-end;
+  align-items: flex-end;
+}
+
+.msg--me .msg__text {
+  border-bottom-right-radius: var(--s-1);
+  background: var(--c-accent);
+  color: var(--c-on-dark);
+  font-weight: 500;
+}
+
+.msg--studio {
+  align-self: flex-start;
+}
+
+.msg--studio .msg__text {
+  border-bottom-left-radius: var(--s-1);
+  background: var(--c-surface-alt);
+}
+
+.chat__form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+  padding: var(--s-4) var(--s-5) var(--s-5);
+  border-top: 1px solid var(--c-border);
+}
+
+.chat__label {
+  font-weight: 600;
+}
+
+.chat__row {
+  display: flex;
+  gap: var(--s-2);
+}
+
+.chat__input {
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  padding: var(--s-2) var(--s-4);
+  border: 1px solid var(--c-input-border);
+  border-radius: var(--radius-pill);
+  background: var(--c-on-dark);
+  color: var(--c-text);
+  font: inherit;
+}
+
+.chat__input::placeholder {
+  color: var(--c-muted);
+}
+
+.chat__input:focus-visible {
+  border-color: var(--c-accent);
+}
+
+.chat__send {
+  flex-shrink: 0;
+}
+
+/* ---------- Footer ---------- */
+.site-footer {
+  background: var(--c-dark);
+  color: var(--c-on-dark-muted);
+  /* chừa chỗ cho thanh "Chuyển màn demo" cố định ở đáy */
+  padding-bottom: calc(var(--s-8) + var(--s-5));
+}
+
+.site-footer__inner {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-4);
+  padding-block: var(--s-7);
+}
+
+.site-footer__brand {
+  color: var(--c-on-dark);
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+}
+
+.site-footer__contact {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-1);
+  font-style: normal;
+}
+
+.site-footer__contact a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--c-on-dark);
+  text-underline-offset: 4px;
+}
+
+/* ---------- Chuyển màn demo (cố định góc dưới trái) ---------- */
+.demo-nav {
+  position: fixed;
+  bottom: var(--s-4);
+  left: var(--s-4);
+  z-index: 10;
+  padding: var(--s-1);
+  border: 1px solid var(--c-border);
+  border-radius: var(--radius-pill);
+  background: var(--c-surface);
+  box-shadow: 0 4px 16px rgb(30 22 16 / 0.25);
+}
+
+.demo-nav__list {
+  display: flex;
+  gap: var(--s-1);
+}
+
+.demo-nav__link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding-inline: var(--s-4);
+  border-radius: var(--radius-pill);
+  color: var(--c-text);
+  text-decoration: none;
+}
+
+.demo-nav__link:hover {
+  background: var(--c-surface-alt);
+}
+
+.demo-nav__link[aria-current="page"] {
+  background: var(--c-accent);
+  color: var(--c-on-dark);
+  font-weight: 600;
+}
+
+/* ==========================================================
+   >= 768px
+   ========================================================== */
+@media (min-width: 768px) {
+  :root {
+    --gutter: var(--s-5);
+    --header-h: calc(44px + var(--s-3) * 2);
+  }
+
+  .site-header__inner {
+    grid-template-columns: auto 1fr auto;
+    grid-template-areas: "logo nav user";
+    gap: var(--s-6);
+  }
+
+  .main-nav__list {
+    justify-content: center;
+    gap: var(--s-6);
+  }
+
+  .hero__inner {
+    padding-top: calc(var(--header-h) + var(--s-8));
+    padding-bottom: var(--s-8);
+  }
+
+  .hero__title {
+    font-size: 3.5rem;
+  }
+
+  .hero__highlights {
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: var(--s-2) 0;
+  }
+
+  .hero__highlights li {
+    padding-inline: var(--s-4);
+    border-left: 1px solid var(--c-on-dark-muted);
+  }
+
+  .hero__highlights li:first-child {
+    padding-left: 0;
+    border-left: 0;
+  }
+
+  .packages {
+    padding-block: var(--s-8);
+  }
+
+  .section-title {
+    font-size: 2.5rem;
+  }
+
+  .packages__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .chat {
+    max-width: 40rem;
+    margin-inline: auto;
+    margin-bottom: var(--s-8);
+  }
+}
+
+/* ==========================================================
+   >= 1280px — chat nằm cột phải cạnh hero
+   ========================================================== */
+@media (min-width: 1280px) {
+  .page {
+    display: grid;
+    grid-template-columns: 1fr minmax(0, var(--content-max)) 1fr;
+  }
+
+  /* gradient ngang: trái (vùng chữ) đậm, phải nhạt để thấy rõ người trong ảnh */
+  .hero {
+    grid-column: 1 / -1;
+    grid-row: 1;
+    background-image:
+      linear-gradient(var(--c-overlay-strong), var(--c-overlay-clear) calc(var(--header-h) + var(--s-7))),
+      linear-gradient(to right, var(--c-overlay-strong) 0%, var(--c-overlay-strong) 40%, var(--c-overlay-mid) 65%, var(--c-overlay-soft) 100%),
+      url("../images/hero.jpg");
+  }
+
+  /* chừa cột phải cho khung chat, nội dung hero không bị che */
+  .hero__content {
+    max-width: 60%;
+  }
+
+  .hero__title {
+    font-size: 4.5rem;
+  }
+
+  .packages {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+
+  .packages__grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .chat {
+    grid-column: 2;
+    grid-row: 1;
+    align-self: center;
+    justify-self: end;
+    width: 34%;
+    max-width: none;
+    /* luôn nằm dưới header trong suốt */
+    margin: calc(var(--header-h) + var(--s-5)) var(--gutter) var(--s-7);
+    box-shadow: 0 12px 40px rgb(0 0 0 / 0.35);
+  }
+}

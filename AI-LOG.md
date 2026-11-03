@@ -1,0 +1,31 @@
+# AI-LOG.md — PA#2
+
+## 2026-11-03 — Màn 1: index.html
+
+Tool: Claude (claude AI).
+Asked for: Prompt 1 trong brief.md — Màn 1 theo docs/pa1, kèm khối Quy tắc.
+Kept: header / main / footer, nav có aria-current ở "Dịch vụ"; ba
+thẻ <article> gói chụp có <h3>; tin nhắn chat là <ol> có <time>; form chat
+action="hoi-thoai.html" có label "Tin nhắn" hiển thị và nút submit "Gửi";
+nav "Chuyển màn demo" gồm ba <a href>; chat là khối bình thường ở 360px,
+nằm cạnh hero từ 1280px.
+Changed: không — lần trả lời đầu đạt .
+Rejected: không có. 
+By hand: không.
+
+## 2026-11-03 — Màn 1: hero chưa khớp PA#1
+
+Tool: Claude (claude AI).
+Asked for: Prompt 2 trong brief.md.
+Lỗi của trợ lý: đặt cạnh docs/pa1/prototype/01-customer-services-chat.png ở
+1280px thì thấy header là thanh nền nâu đặc nằm trên ảnh, trong khi PA#1 header
+trong suốt đè lên ảnh; lớp phủ tối đều một màu nên ảnh đậm hơn nhiều so với
+thiết kế.
+Kept: header position: absolute, nền trong suốt; hero có padding-top
+bằng chiều cao header; gradient ngang 0.8 → 0.55 → 0.25 từ 1280px; lớp phủ đều
+0.7 dưới 1280px vì chữ trải hết chiều ngang. <header> vẫn là con trực tiếp của
+<body>, nằm ngoài <main> — tab Accessibility vẫn hiện "banner".
+Changed: [không thêm / vd. ở 768px h1 bị header che; yêu cầu
+padding-top lấy từ biến chiều cao header].
+Rejected: không có.
+By hand: không.
