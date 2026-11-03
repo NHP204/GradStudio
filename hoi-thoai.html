@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Hội thoại tư vấn — GradStudio Studio</title>
+  <meta name="description" content="Trang quản lý GradStudio: tư vấn khách qua chat, kiểm tra lịch tài nguyên và tạo booking.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600&amp;family=Playfair+Display:ital,wght@0,500;1,500&amp;display=swap">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="site-header site-header--solid">
+    <div class="site-header__inner">
+      <div class="brand">
+        <a class="logo" href="hoi-thoai.html">Grad<span class="logo__accent">Studio</span></a>
+        <span class="role-tag">Studio</span>
+      </div>
+      <nav class="main-nav" aria-label="Điều hướng quản lý">
+        <ul class="main-nav__list">
+          <li><a class="main-nav__link" href="hoi-thoai.html" aria-current="page">Hội thoại <span class="nav-count">3</span></a></li>
+          <li><a class="main-nav__link" href="hoi-thoai.html">Booking</a></li>
+          <li><a class="main-nav__link" href="hoi-thoai.html">Lịch studio</a></li>
+          <li><a class="main-nav__link" href="hoi-thoai.html">Tài nguyên</a></li>
+          <li><a class="main-nav__link" href="hoi-thoai.html">Nhân sự</a></li>
+        </ul>
+      </nav>
+      <div class="user">
+        <span class="avatar avatar--initials avatar--dark" aria-hidden="true">T</span>
+        <span class="user__meta">
+          <span class="user__name">Thảo</span>
+          <span class="user__role">Quản lý studio</span>
+        </span>
+      </div>
+    </div>
+  </header>
+
+  <main class="admin">
+    <h1 class="admin__title">Hội thoại tư vấn</h1>
+
+    <div class="admin__main">
+      <!-- Cuộc chat đang chọn -->
+      <section class="convo" aria-labelledby="convo-title">
+        <div class="convo__head">
+          <img class="avatar" src="images/avatar-linh.jpg" alt="" width="48" height="48">
+          <div class="convo__who">
+            <h2 class="convo__title" id="convo-title">Nguyễn Thùy Linh</h2>
+            <p class="convo__contact">linh.nguyen@email.com · 0901 234 567</p>
+          </div>
+          <ul class="badge-list">
+            <li class="badge">Đang hỏi về: Gói Tốt nghiệp</li>
+            <li class="badge badge--success">Đã chốt lịch</li>
+          </ul>
+        </div>
+
+        <div class="chat__body">
+          <ol class="chat__list">
+            <li class="msg msg--in">
+              <p class="msg__text">Gói tốt nghiệp có makeup còn lịch 24/10 lúc 09:00 không?</p>
+              <p class="msg__meta">Linh · <time datetime="17:20">17:20</time></p>
+            </li>
+            <li class="msg msg--me">
+              <p class="msg__text">Để mình kiểm tra lịch cho bạn nhé</p>
+              <p class="msg__meta">Thảo · <time datetime="17:21">17:21</time></p>
+            </li>
+            <li class="msg msg--me">
+              <p class="msg__text">14:00 còn lịch nha Linh. Makeup 13:00–14:00, chụp 14:00–16:00. Bạn chốt giờ này không?</p>
+              <p class="msg__meta">Thảo · <time datetime="11:04">11:04</time></p>
+            </li>
+            <li class="msg msg--in">
+              <p class="msg__text">Dạ em chốt lịch 14:00 ạ.</p>
+              <p class="msg__meta">Linh · <time datetime="11:04">11:04</time></p>
+            </li>
+          </ol>
+        </div>
+
+        <form class="chat__form" action="hoi-thoai.html" method="get">
+          <label class="chat__label" for="tin-nhan-admin">Tin nhắn</label>
+          <div class="chat__row">
+            <input class="chat__input" type="text" id="tin-nhan-admin" name="tin-nhan" placeholder="Nhập tin nhắn..." autocomplete="off">
+            <button class="btn btn--primary chat__send" type="submit">Gửi</button>
+          </div>
+        </form>
+      </section>
+
+      <!-- Form booking -->
+      <section class="panel booking" aria-labelledby="booking-title">
+        <h2 class="panel__title" id="booking-title">Booking mới</h2>
+        <p class="panel__lead">Chụp ảnh tốt nghiệp — liên kết cuộc chat với Nguyễn Thùy Linh. Booking sẽ hiện trong Lịch chụp của tôi của khách.</p>
+
+        <form class="booking__form" action="lich-chup.html" method="get">
+          <div class="form-grid">
+            <div class="field">
+              <label class="field__label" for="bk-khach">Khách hàng</label>
+              <input class="input" type="text" id="bk-khach" name="khach" value="Nguyễn Thùy Linh" readonly>
+            </div>
+
+            <div class="field">
+              <label class="field__label" for="bk-loai">Loại buổi chụp</label>
+              <select class="input" id="bk-loai" name="loai">
+                <option selected>Tốt nghiệp cá nhân</option>
+                <option>Tốt nghiệp nhóm bạn</option>
+                <option>Kỷ yếu lớp</option>
+                <option>Chân dung CV</option>
+              </select>
+            </div>
+
+            <div class="field field--wide">
+              <label class="field__label" for="bk-goi">Gói</label>
+              <select class="input" id="bk-goi" name="goi">
+                <option>Gói Tốt nghiệp Cơ bản · 1 giờ · 15 ảnh chỉnh</option>
+                <option selected>Gói Tốt nghiệp Premium · 2 giờ · 30 ảnh chỉnh</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label class="field__label" for="bk-ngay">Ngày chụp</label>
+              <input class="input" type="text" id="bk-ngay" name="ngay" value="24/10/2026 (Thứ Bảy)">
+            </div>
+
+            <div class="field">
+              <label class="field__label" for="bk-gio">Giờ bắt đầu chụp</label>
+              <select class="input" id="bk-gio" name="gio" aria-describedby="bk-gio-hint">
+                <option>09:00 (trùng lịch)</option>
+                <option selected>14:00</option>
+                <option>15:00</option>
+                <option>16:00</option>
+              </select>
+              <p class="field__hint field__hint--ok" id="bk-gio-hint">Đủ thợ chụp, thợ makeup và phòng</p>
+            </div>
+
+            <fieldset class="field field--wide checks">
+              <legend class="field__label">Dịch vụ thêm</legend>
+              <label class="check">
+                <input type="checkbox" name="dich-vu" value="makeup" checked>
+                Makeup (60 phút trước giờ chụp)
+              </label>
+              <label class="check">
+                <input type="checkbox" name="dich-vu" value="ao-cu-nhan">
+                Thuê áo cử nhân
+              </label>
+            </fieldset>
+
+            <div class="field">
+              <label class="field__label" for="bk-gia">Giá chốt</label>
+              <input class="input" type="text" id="bk-gia" name="gia" value="1.800.000đ" aria-describedby="bk-gia-hint">
+              <p class="field__hint" id="bk-gia-hint">Giá tham khảo: từ 1.800.000đ</p>
+            </div>
+
+            <div class="field">
+              <p class="field__label" id="bk-phan-cong">Phân công dự kiến</p>
+              <ul class="tag-list" aria-labelledby="bk-phan-cong">
+                <li class="tag">Makeup · Mai</li>
+                <li class="tag">Thợ chụp · Tuấn</li>
+                <li class="tag">Phòng B</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="form-actions">
+            <button class="btn btn--outline" type="button">Gửi báo giá vào chat</button>
+            <button class="btn btn--primary" type="submit">Tạo booking</button>
+          </div>
+        </form>
+      </section>
+    </div>
+
+    <div class="admin__side">
+      <!-- Lịch tài nguyên -->
+      <section class="panel schedule" aria-labelledby="schedule-title">
+        <p class="eyebrow">Lịch tài nguyên</p>
+        <h2 class="panel__title" id="schedule-title">Thứ Bảy, 24/10</h2>
+
+        <ul class="legend">
+          <li><span class="swatch swatch--confirmed" aria-hidden="true"></span>Đã xác nhận</li>
+          <li><span class="swatch swatch--request" aria-hidden="true"></span>Yêu cầu đang xét</li>
+          <li><span class="swatch swatch--break" aria-hidden="true"></span>Nghỉ</li>
+        </ul>
+
+        <div class="table-scroll" tabindex="0" role="region" aria-labelledby="schedule-caption">
+          <table class="timetable">
+            <caption id="schedule-caption">Lịch theo giờ, 08:00–18:00</caption>
+            <thead>
+              <tr>
+                <th scope="col">Tài nguyên</th>
+                <th scope="col">08:00</th>
+                <th scope="col">09:00</th>
+                <th scope="col">10:00</th>
+                <th scope="col">11:00</th>
+                <th scope="col">12:00</th>
+                <th scope="col">13:00</th>
+                <th scope="col">14:00</th>
+                <th scope="col">15:00</th>
+                <th scope="col">16:00</th>
+                <th scope="col">17:00</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">Makeup · Mai</th>
+                <td class="slot slot--confirmed" colspan="2">Kỷ yếu 12A3</td>
+                <td class="slot slot--confirmed" colspan="2">Tốt nghiệp · Minh Thư</td>
+                <td class="slot slot--break">Nghỉ trưa</td>
+                <td class="slot slot--request">Linh – yêu cầu</td>
+                <td></td>
+                <td></td>
+                <td></td>
+                <td></td>
+              </tr>
+              <tr>
+                <th scope="row">Thợ chụp · Tuấn</th>
+                <td class="slot slot--confirmed" colspan="2">Kỷ yếu 12A3</td>
+                <td></td>
+                <td></td>
+                <td class="slot slot--break">Nghỉ trưa</td>
+                <td></td>
+                <td class="slot slot--request" colspan="2">Linh – yêu cầu</td>
+                <td></td>
+                <td class="slot slot--confirmed">Chân dung · Đức</td>
+              </tr>
+              <tr>
+                <th scope="row">Thợ chụp · Hà</th>
+                <td></td>
+                <td class="slot slot--confirmed" colspan="2">Gia đình · Nguyễn</td>
+                <td></td>
+                <td class="slot slot--break">Nghỉ trưa</td>
+                <td></td>
+                <td class="slot slot--confirmed" colspan="2">Cặp đôi</td>
+                <td></td>
+                <td></td>
+              </tr>
+              <tr>
+                <th scope="row">Phòng A</th>
+                <td></td>
+                <td class="slot slot--confirmed" colspan="2">Gia đình · Nguyễn</td>
+                <td></td>
+                <td class="slot slot--break">Nghỉ trưa</td>
+                <td></td>
+                <td class="slot slot--confirmed" colspan="2">Cặp đôi</td>
+                <td></td>
+                <td></td>
+              </tr>
+              <tr>
+                <th scope="row">Phòng B</th>
+                <td></td>
+                <td></td>
+                <td></td>
+                <td></td>
+                <td class="slot slot--break">Nghỉ trưa</td>
+                <td></td>
+                <td class="slot slot--request" colspan="2">Linh – yêu cầu</td>
+                <td></td>
+                <td></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <p class="notice notice--ok">24/10 · 14:00 — Đủ thợ chụp, thợ makeup và phòng</p>
+        <p class="schedule__note">09:00 bị trùng: Mai bận 08:00–12:00</p>
+      </section>
+
+      <!-- Gợi ý giờ trống -->
+      <section class="panel suggest" aria-labelledby="suggest-title">
+        <p class="eyebrow">Gợi ý</p>
+        <h2 class="panel__title" id="suggest-title">Gợi ý giờ trống</h2>
+        <ol class="suggest__list">
+          <li class="suggest__item">
+            <div class="suggest__info">
+              <p class="suggest__time">15:00 <span class="badge badge--success">Gần nhất</span></p>
+              <p class="suggest__desc">Makeup 14:00–15:00 · Mai — Chụp 15:00–17:00 · Tuấn — Phòng B</p>
+            </div>
+            <button class="btn btn--outline" type="button">Chọn 15:00</button>
+          </li>
+          <li class="suggest__item">
+            <div class="suggest__info">
+              <p class="suggest__time">16:00</p>
+              <p class="suggest__desc">Makeup 15:00–16:00 · Mai — Chụp 16:00–18:00 · Hà — Phòng B</p>
+            </div>
+            <button class="btn btn--outline" type="button">Chọn 16:00</button>
+          </li>
+          <li class="suggest__item">
+            <div class="suggest__info">
+              <p class="suggest__time">25/10 · 09:00</p>
+              <p class="suggest__desc">Ngày khác, đủ nhân sự và phòng</p>
+            </div>
+            <button class="btn btn--outline" type="button">Chọn 25/10</button>
+          </li>
+        </ol>
+      </section>
+    </div>
+
+    <!-- Danh sách khách -->
+    <section class="panel queue" aria-labelledby="queue-title">
+      <p class="eyebrow">Hội thoại</p>
+      <h2 class="panel__title" id="queue-title">Khách đang chờ</h2>
+
+      <form class="search" action="hoi-thoai.html" method="get">
+        <label class="field__label" for="tim-khach">Tìm khách hàng</label>
+        <div class="chat__row">
+          <input class="chat__input" type="search" id="tim-khach" name="q" placeholder="Tên, lớp hoặc số điện thoại">
+          <button class="btn btn--outline" type="submit">Tìm</button>
+        </div>
+      </form>
+
+      <nav class="filter" aria-label="Lọc hội thoại">
+        <ul class="filter__list">
+          <li><a class="filter__link" href="hoi-thoai.html" aria-current="true">Tất cả <span class="filter__count">6</span></a></li>
+          <li><a class="filter__link" href="hoi-thoai.html">Chưa trả lời <span class="filter__count">2</span></a></li>
+          <li><a class="filter__link" href="hoi-thoai.html">Đang tư vấn <span class="filter__count">0</span></a></li>
+        </ul>
+      </nav>
+
+      <ul class="queue__list">
+        <li>
+          <a class="queue__item" href="hoi-thoai.html" aria-current="true">
+            <img class="avatar" src="images/avatar-linh.jpg" alt="" width="48" height="48">
+            <span class="queue__info">
+              <span class="queue__top">
+                <span class="queue__name">Nguyễn Thùy Linh</span>
+                <time class="queue__time" datetime="11:04">11:04</time>
+              </span>
+              <span class="queue__preview">Dạ em chốt lịch 14:00 ạ.</span>
+              <span class="badge badge--success">Đã chốt lịch</span>
+            </span>
+          </a>
+        </li>
+        <li>
+          <a class="queue__item" href="hoi-thoai.html">
+            <span class="avatar avatar--initials" aria-hidden="true">MK</span>
+            <span class="queue__info">
+              <span class="queue__top">
+                <span class="queue__name">Trần Minh Khoa</span>
+                <time class="queue__time" datetime="16:58">16:58</time>
+              </span>
+              <span class="queue__preview">Chụp chân dung CV mất bao lâu ạ?</span>
+              <span class="badge badge--dark">Chưa trả lời</span>
+            </span>
+          </a>
+        </li>
+        <li>
+          <a class="queue__item" href="hoi-thoai.html">
+            <span class="avatar avatar--initials avatar--dark" aria-hidden="true">GB</span>
+            <span class="queue__info">
+              <span class="queue__top">
+                <span class="queue__name">Hồ Gia Bảo · Lớp 12A3</span>
+                <span class="queue__time">Hôm qua</span>
+              </span>
+              <span class="queue__preview">Lớp mình chốt 24/10 nha studio</span>
+              <span class="badge badge--success">Đã xác nhận</span>
+            </span>
+          </a>
+        </li>
+        <li>
+          <a class="queue__item" href="hoi-thoai.html">
+            <span class="avatar avatar--initials" aria-hidden="true">NH</span>
+            <span class="queue__info">
+              <span class="queue__top">
+                <span class="queue__name">Lê Ngọc Hân</span>
+                <span class="queue__time">2 ngày trước</span>
+              </span>
+              <span class="queue__preview">Gói gia đình 4 người giá sao ạ?</span>
+              <span class="badge badge--dark">Chưa trả lời</span>
+            </span>
+          </a>
+        </li>
+        <li>
+          <a class="queue__item" href="hoi-thoai.html">
+            <span class="avatar avatar--initials avatar--dark" aria-hidden="true">HA</span>
+            <span class="queue__info">
+              <span class="queue__top">
+                <span class="queue__name">Phạm Hoàng Anh</span>
+                <span class="queue__time">3 ngày trước</span>
+              </span>
+              <span class="queue__preview">Cảm ơn studio, ảnh đẹp lắm!</span>
+              <span class="badge">Hoàn thành</span>
+            </span>
+          </a>
+        </li>
+        <li>
+          <a class="queue__item" href="hoi-thoai.html">
+            <span class="avatar avatar--initials" aria-hidden="true">TH</span>
+            <span class="queue__info">
+              <span class="queue__top">
+                <span class="queue__name">Tôn Nữ Hoàng Bảo Ngọc Thiên Hương · Lớp 12A3 Trường THPT Nguyễn Thị Minh Khai</span>
+                <span class="queue__time">4 ngày trước</span>
+              </span>
+              <span class="queue__preview">Lớp em muốn thêm 5 bạn vào buổi kỷ yếu được không ạ?</span>
+              <span class="badge badge--success">Đã xác nhận</span>
+            </span>
+          </a>
+        </li>
+      </ul>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container site-footer__inner">
+      <p class="site-footer__brand">GradStudio</p>
+      <p>Trang quản lý studio · TP. Hồ Chí Minh</p>
+      <p class="site-footer__note">© 2026 GradStudio.</p>
+    </div>
+  </footer>
+
+  <nav class="demo-nav" aria-label="Chuyển màn demo">
+    <ul class="demo-nav__list">
+      <li><a class="demo-nav__link" href="index.html">Màn 1</a></li>
+      <li><a class="demo-nav__link" href="hoi-thoai.html" aria-current="page">Màn 2</a></li>
+      <li><a class="demo-nav__link" href="lich-chup.html">Màn 3</a></li>
+    </ul>
+  </nav>
+</body>
+</html>

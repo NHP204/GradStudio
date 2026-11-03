@@ -29,3 +29,18 @@ Changed: [không thêm / vd. ở 768px h1 bị header che; yêu cầu
 padding-top lấy từ biến chiều cao header].
 Rejected: không có.
 By hand: không.
+
+## 2026-11-03 — Màn 2: hoi-thoai.html
+
+Tool: Claude (claude AI).
+Asked for: Prompt 3 trong brief.md — Màn 2 ở trạng thái "Linh đã chốt 14:00",
+kèm khối Quy tắc.
+Kept: ba cột ở 1280px, hai cột ở 768px, một cột ở 360px theo thứ tự
+chat → form booking → bảng lịch → gợi ý → danh sách khách; lịch tài nguyên là
+<table> có <caption> nằm trong div.table-scroll, ô bận có chữ; form booking
+action="lich-chup.html" với nút type="submit" "Tạo booking" và nút
+type="button" "Gửi báo giá vào chat"; mọi trường có <label>, "Dịch vụ thêm"
+nằm trong <fieldset>; avatar chữ cái đầu; tên khách dài xuống dòng ở 360px.
+Changed: không — lần trả lời đầu đạt .
+Rejected: không có.
+By hand: không.
