@@ -327,3 +327,85 @@ VÍ DỤ — đúng thứ tự, nối tiếp 01–06 (GS-1024 đang Chờ cọc 
 Cuối mỗi file có "## Changes" (trống).
 
 Không đặt thêm endpoint ngoài bảng. Trả về 2 file mới và đoạn đã sửa trong README, kèm danh sách điểm bạn tự quyết.
+
+## Prompt 6 — Hợp đồng: việc được giao, ảnh và superadmin
+
+Đọc CLAUDE.md, docs/api/README.md, các file docs/api/01–08, docs/pa3/po-decisions.md và
+tools/contract-check-README.md.
+
+Chỉ tạo 3 file: docs/api/09-jobs.md, docs/api/10-photos.md, docs/api/11-admin.md. Không sửa file nào khác.
+
+ENDPOINT:
+- GET   /api/jobs                           — nhân viên: việc của mình
+- PATCH /api/jobs/:id                       — nhân viên: cập nhật việc của mình
+- POST  /api/bookings/:code/photos          — nhân viên được giao: upload ảnh xem trước (multipart)
+- GET   /api/bookings/:code/photos          — khách chủ booking, nhân viên được giao, admin
+- PUT   /api/bookings/:code/selection       — khách chủ booking: lưu danh sách ảnh chọn
+- PUT   /api/bookings/:code/final-link      — admin: thêm link file hoàn thiện
+- POST  /api/bookings/:code/receive         — khách chủ booking: Nhận ảnh
+- GET   /api/admins, POST /api/admins       — superadmin
+- GET   /api/settings, PUT /api/settings    — superadmin
+Mỗi endpoint ghi đủ: ai được gọi, tham số, body (kiểu, bắt buộc, giới hạn), thành công, mọi lỗi áp dụng.
+
+QUY TẮC NGHIỆP VỤ (quyết định PO):
+- Số 2: việc có 3 trạng thái Chưa bắt đầu / Đang làm / Hoàn thành, dùng cho makeup, chụp ảnh, chỉnh ảnh.
+  Nhân viên chỉ cập nhật việc của mình (việc người khác → 403). Đổi trạng thái việc KHÔNG đổi trạng thái booking.
+  Mỗi việc: id, bookingCode, kind (Makeup / Chụp ảnh / Chỉnh ảnh), date, start, end, place, customer, note, status.
+- Upload: field "file", chỉ image/jpeg hoặc image/png, tối đa 5 MB; sai loại hoặc quá lớn → 400, fields.file.
+- Gallery trả: { limit (số ảnh của gói), selected: [photoId], locked: true|false, photos: [{id, url, alt}] }.
+- Số 9: selection là { photoIds: [...] }, tối đa = limit (vượt → 400); đổi được cho tới khi phần còn lại
+  Đã thanh toán; sau đó → 409.
+- final-link: { url } bắt buộc, phải là https://… → sai → 400.
+- Nhận ảnh: chỉ khi phần còn lại Đã thanh toán VÀ đã có finalLink, nếu không → 409. Thành công →
+  booking Hoàn thành, hội thoại gắn với nó Hoàn thành (số 4). Đã Hoàn thành → 409.
+- Số 1: superadmin chỉ xem danh sách và tạo admin; KHÔNG có sửa, xóa, khóa.
+  Tạo admin: name (1–100), email (định dạng email, chưa tồn tại, trùng → 409), password (≥ 8 ký tự).
+- Cài đặt: { openingHours {open "HH:MM", close "HH:MM"}, reminderHoursBefore (số nguyên 1–168) };
+  close phải sau open, nếu không → 400.
+
+DỮ LIỆU BAN ĐẦU CỦA MOCK:
+- Việc: j-1023-makeup (Mai, GS-1023, Makeup 08:00–12:00), j-1023-shoot (Tuấn, GS-1023, Chụp ảnh 10:00–12:00 Phòng A),
+  j-1023-edit (Tuấn, GS-1023, Chỉnh ảnh) — tất cả Chưa bắt đầu. Sau ví dụ cọc ở 07-payments, GS-1024 có thêm
+  j-1024-makeup (Mai 13:00–14:00), j-1024-shoot (Tuấn 14:00–16:00 Phòng B), j-1024-edit (Tuấn).
+- Ảnh GS-1023: 40 ảnh xem trước p-01 … p-40 (ảnh minh hoạ, có alt), limit 30, chưa chọn, chưa khóa.
+- Admin: u-thao (Thảo, thao@gradstudio.test). Cài đặt: 08:00–20:00, reminderHoursBefore 24.
+
+VÍ DỤ — đúng thứ tự, nối tiếp 01–08:
+09-jobs.md:
+  1. mai: GET /api/jobs → 200, j-1023-makeup và j-1024-makeup.
+  2. tuan: GET /api/jobs → 200, các việc của Tuấn.
+  3. tuan: PATCH /api/jobs/j-1023-shoot {status "Đang làm"} → 200; booking GS-1023 vẫn Đã đặt lịch.
+  4. tuan: PATCH /api/jobs/j-1023-makeup {status "Đang làm"} → 403.
+  5. tuan: PATCH /api/jobs/j-1023-shoot {status "Xong"} → 400, fields.status.
+  6. linh: GET /api/jobs → 403.
+10-photos.md (upload viết bằng khối ```sh một lệnh curl, dùng {{file:<tên>:<cỡ>}}):
+  1. tuan: upload anh-41.png 300KB type=image/png vào GS-1023 → 201, photo p-41.
+  2. tuan: upload bao-gia.pdf 200KB type=application/pdf → 400, fields.file.
+  3. tuan: upload anh-lon.png 6MB → 400, fields.file.
+  4. bao: GET /api/bookings/GS-1023/photos → 200, limit 30, selected [], locked false.
+  5. bao: PUT selection với 31 ảnh (p-01…p-31) → 400, fields.photoIds.
+  6. bao: PUT selection với 30 ảnh (p-01…p-30) → 200.
+  7. bao: POST /api/bookings/GS-1023/receive → 409 (chưa trả phần còn lại, chưa có link).
+  8. bao: POST /api/bookings/GS-1023/payments {kind "remainder"} → 201, PAY-3, redirectUrl "/test-payment/PAY-3".
+  9. bao: POST /api/payments/PAY-3/result {outcome "success"} → 200, remainder Đã thanh toán, booking vẫn Đã đặt lịch.
+  10. bao: PUT selection (p-02…p-31) → 409 (đã khóa).
+  11. thao: PUT /api/bookings/GS-1023/final-link {url "ftp://abc"} → 400, fields.url.
+  12. thao: PUT /api/bookings/GS-1023/final-link {url "https://drive.example.com/gradstudio/GS-1023"} → 200.
+  13. linh: GET /api/bookings/GS-1023/photos → 403.
+  14. bao: POST /api/bookings/GS-1023/receive → 200, booking Hoàn thành, hội thoại c-bao Hoàn thành.
+  15. bao: POST /api/bookings/GS-1023/receive → 409.
+11-admin.md:
+  1. superadmin: GET /api/admins → 200, có u-thao.
+  2. superadmin: POST /api/admins {name "Nguyễn Minh Quân", email "quan@gradstudio.test", password "quan-demo-2026"} → 201.
+  3. superadmin: POST lại cùng email → 409.
+  4. superadmin: POST thiếu name, password "123" → 400, fields.name và fields.password.
+  5. thao: GET /api/admins → 403.
+  6. superadmin: GET /api/settings → 200.
+  7. superadmin: PUT /api/settings {openingHours {open "08:00", close "21:00"}, reminderHoursBefore 24} → 200.
+  8. superadmin: PUT /api/settings {openingHours {open "20:00", close "08:00"}, reminderHoursBefore 0} → 400,
+     fields.openingHours và fields.reminderHoursBefore.
+
+ĐỊNH DẠNG: như contract-check README; {{token:<tên>}}; "…" chỉ trong khối answer (body request phải gửi được,
+kể cả mảng 30/31 photoIds viết đủ); giá trị cố định. Cuối mỗi file có "## Changes" (trống).
+
+Không đặt thêm endpoint ngoài bảng. Trả về toàn bộ 3 file, kèm danh sách điểm bạn tự quyết.

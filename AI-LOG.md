@@ -213,3 +213,27 @@ nằm trong `<fieldset>`; avatar chữ cái đầu; tên khách dài xuống dò
   id nhắc lịch `r-<mã booking>`, `milestone` dạng "Makeup 13:00 · 24/10/2026", nhắc lịch của GS-1023 gửi 23/10 08:00.
 - Đã kiểm tra: script node — 13 request đều có answer, JSON parse được, không có `…` trong body request; `node tools/contract-check.mjs`
   — 55 ví dụ trong 9 file, 16/16 dòng bảng có ví dụ, FAIL do ECONNREFUSED (chưa có mock) và 13 ví dụ ngoài bảng như trên.
+
+## 2026-11-24 — Hợp đồng: 09-jobs, 10-photos, 11-admin (Prompt 6)
+
+- Công cụ: Claude CLI.
+- Yêu cầu: Prompt 6 trong brief.md — `docs/api/09-jobs.md` (GET /api/jobs, PATCH /api/jobs/:id), `docs/api/10-photos.md`
+  (POST/GET /api/bookings/:code/photos, PUT selection, PUT final-link, POST receive), `docs/api/11-admin.md`
+  (GET/POST /api/admins, GET/PUT /api/settings); 29 ví dụ đúng thứ tự prompt; không sửa file nào khác.
+- Giữ lại (Kept): việc 3 trạng thái, chỉ sửa việc của mình, không đổi trạng thái booking (PO #2); upload `file` chỉ JPEG/PNG,
+  ≤ 5 MB, viết bằng khối `sh` curl với `{{file:…}}`; gallery `{limit, selected, locked, photos}`; chọn tối đa `limit`, khoá sau khi trả 70% (PO #9);
+  final-link phải `https://`; Nhận ảnh cần đủ 70% và link → booking và hội thoại `Hoàn thành` (PO #4); superadmin chỉ xem và tạo Admin (PO #1);
+  cài đặt `openingHours` và `reminderHoursBefore` 1–168. Mảng 30/31 `photoIds` viết đủ trong body request.
+- Đã sửa (Changed): không.
+- Loại bỏ (Rejected): không có.
+- Tự làm (By hand): không.
+- Lỗi/thiếu sót phát hiện: bảng endpoint README vẫn 16 dòng; 15 endpoint của 07–11 chưa có trong bảng (Prompt 5 và 6 đều không cho sửa bảng),
+  contract-check báo 53 ví dụ "is not in the endpoint table". 16 + 15 = 31 — đây chính là danh sách 31 endpoint còn thiếu từ Prompt 1.
+- Điểm trợ lý tự quyết (chờ duyệt): việc `Chỉnh ảnh` có `date`/`start`/`end`/`place` = null; `place` của makeup là "Phòng makeup";
+  PATCH việc trả thêm `booking {code, status}`; việc của booking đã hủy bị xoá (→ 404); upload kiểm loại theo `Content-Type` của phần `file`,
+  có trường `alt` tuỳ chọn, `url` ảnh tải lên là hình giữ chỗ; upload chỉ khi booking `Đã đặt lịch`; selection 1…`limit` ảnh, trả `{limit, selected, locked}`;
+  final-link được thay khi booking chưa hủy, không bắt buộc đã trả 70%; Nhận ảnh trả `{booking, conversation}`; id Admin mới `u-<phần trước @>`,
+  email trùng với mọi vai trò → 409; đổi `reminderHoursBefore` tính lại nhắc lịch chưa gửi.
+- Đã kiểm tra: script node — 29 request đều có answer, JSON parse được, mảng `photoIds` đếm đúng 31/30/30 phần tử không lặp;
+  `node tools/contract-check.mjs` — 84 ví dụ trong 12 file, 16/16 dòng bảng có ví dụ, FAIL do ECONNREFUSED và ví dụ ngoài bảng như trên;
+  không có lỗi đọc khối curl.
