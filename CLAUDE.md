@@ -1,33 +1,33 @@
-# GradStudio — quy tắc dự án
+# GradStudio — quy tắc dự án (PA#3)
 
 ## Stack
-- HTML + CSS thuần. Không CSS framework, không JavaScript, không bước build, không npm.
-- Font từ Google Fonts qua <link rel="stylesheet">.
-- Một file CSS: css/style.css. Ảnh trong images/.
+- client/: React + Vite, React Router (BrowserRouter). CSS thuần, một thư mục client/src/styles/.
+- mock/server.mjs: chỉ module có sẵn của Node (node:http, node:fs, node:url). Không npm install.
+- docs/api/: hợp đồng API — nguồn sự thật duy nhất.
+- Không thư viện nào khác nếu chưa hỏi (không axios, không UI kit, không Next.js).
 
-## Trang (PA#2)
-- index.html — Màn 1: dịch vụ + chat của khách
-- hoi-thoai.html — Màn 2: admin tư vấn, lịch tài nguyên, form booking
-- lich-chup.html — Màn 3: lịch chụp của khách + chờ cọc
+## API
+- Chỉ gọi endpoint có trong docs/api/README.md. Thiếu endpoint thì DỪNG và báo, không tự đặt.
+- Chỉ đường dẫn tương đối /api/... ; không http://localhost.
+- Mọi request sau đăng nhập gửi Authorization: Bearer <token> qua helper api.js.
+- Lỗi đọc theo dạng lỗi chung trong docs/api/README.md.
 
-## Bố cục
-- Mobile first. Breakpoint: @media (min-width: 768px) và (min-width: 1280px).
-- Thang khoảng cách: --s-1 4px, --s-2 8px, --s-3 12px, --s-4 16px, --s-5 24px, --s-6 32px, --s-7 48px, --s-8 64px. Chỉ dùng các biến này cho margin/padding/gap.
-- Màu chỉ dùng biến trong :root. Chữ nội dung >= 16px. Contrast >= 4.5:1.
-- Nút và link đứng riêng: min-height 44px.
+## Dữ liệu và trạng thái
+- Không viết dữ liệu cứng trong component (gói, giá, hội thoại, booking, nhân viên, ảnh).
+- Mọi màn tải dữ liệu có 3 trạng thái: đang tải, lỗi + nút Thử lại (không reload trang), rỗng.
+- User + token trong một AuthContext, đọc qua hook useAuth().
+- Tên trạng thái đúng như docs/api/README.md mục Status values.
 
-## Semantic
-- Mỗi trang: header, nav, main, footer; đúng một h1; không nhảy cấp heading.
-- Hành động = <button>; sang trang khác = <a href> hoặc form có action.
-- Mọi input/select/textarea có <label> hiển thị. Mọi img có alt (ảnh trang trí: alt="").
-- Bảng dữ liệu dùng <table> có <th>.
+## Giao diện
+- Mobile first, breakpoint 768px và 1280px; thang khoảng cách --s-1 … --s-8; chữ >= 16px; contrast >= 4.5:1.
+- Mỗi màn: header, nav, main, footer, đúng một h1, không nhảy cấp heading.
+- Hành động là <button>, chuyển màn là <Link>/<a href>. Mọi input có <label>; lỗi từng trường nằm cạnh trường, gắn aria-describedby.
+- Nút và link đứng riêng min-height 44px.
 
 ## Never
-- Không width cố định bằng px cho khối bố cục; không min-width lớn hơn 320px.
-- Không overflow-x: hidden trên html, body hay wrapper.
-- Không onclick, không <script>.
-- Không !important.
-- Không <div> làm nút.
-- Không link tuyệt đối (/page.html) hay link thư mục (page/).
-- Không lorem ipsum. Không thêm thư viện.
-- Không sửa docs/pa1/.
+- Không sửa docs/api/ hay mock/ khi không được yêu cầu rõ.
+- Không demo control (Màn 1/2/3, Đặt lại demo, Mô phỏng…). Đổi vai trò = đăng xuất / đăng nhập.
+- Không ảnh người thật; dùng minh hoạ hoặc chữ cái đầu.
+- Không link tới # hay tới chỗ không tồn tại.
+- Không width cố định cho khối bố cục, không overflow-x: hidden, không !important.
+- Không ô nhập giá trong form booking (giá do máy chủ tính).
