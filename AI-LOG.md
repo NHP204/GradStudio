@@ -191,3 +191,25 @@ nằm trong `<fieldset>`; avatar chữ cái đầu; tên khách dài xuống dò
 - Đã kiểm tra: `node tools/contract-check.mjs` — 42 ví dụ trong 7 file, "every endpoint in the table has an example (16/16)",
   42 FAIL đều là ECONNREFUSED (chưa có mock), không có lỗi cấu trúc; `git diff --stat` chỉ có 4 file trong `docs/api/` + 06 mới;
   `grep durationHours docs/api` không còn kết quả.
+
+## 2026-11-24 — Hợp đồng: 07-payments và 08-reminders (Prompt 5)
+
+- Công cụ: Claude CLI.
+- Yêu cầu: Prompt 5 trong brief.md — `docs/api/07-payments.md` (POST /api/bookings/:code/payments, GET /api/payments/:id,
+  POST /api/payments/:id/result) và `docs/api/08-reminders.md` (GET /api/reminders); chỉ được sửa mục Status values của README.
+- Giữ lại (Kept): README mục 4 thêm "Lần thanh toán" (Chờ thanh toán / Thành công / Thất bại) và "Email nhắc lịch"
+  (Đã lên lịch / Đã gửi / Lỗi gửi), đổi nhãn bảng cũ thành `booking.payments.<kind>.status` để không trùng tên với `payment.status`;
+  `redirectUrl` là route `/test-payment/<id>`; thất bại giữ nguyên booking, có `message` (PO #7); cọc thành công kiểm tra lại người và phòng
+  → `Đã đặt lịch`, `slotHeld: true`; trường hợp giờ đã bị chiếm (PO #8) chỉ mô tả, không có ví dụ; phần còn lại thành công không đổi
+  trạng thái booking (PO #9); nhắc lịch gửi trước mốc sớm nhất 24 giờ, kênh `email` và `account`, hủy thì xoá (PO #3).
+- Đã sửa (Changed): không.
+- Loại bỏ (Rejected): không có.
+- Tự làm (By hand): không.
+- Lỗi/thiếu sót phát hiện: bảng endpoint README chưa có 4 endpoint mới (Prompt 5 chỉ cho sửa mục Status values), contract-check báo
+  13 ví dụ "is not in the endpoint table" — cần bổ sung bảng ở một yêu cầu riêng.
+- Điểm trợ lý tự quyết (chờ duyệt): `POST /api/payments/:id/result` do khách chủ booking gọi (trang thử chạy trong app với token khách);
+  mọi câu trả lời kết quả có thêm `message`, kể cả khi thành công; `slotHeld` = booking đang giữ chỗ sau kết quả; `success` cho khoản đã
+  trả qua lần khác hoặc booking đã hủy → 409; "đã chọn ảnh" = đã lưu ít nhất 1 ảnh; thêm `amount` vào các trường tiền bị từ chối (400);
+  id nhắc lịch `r-<mã booking>`, `milestone` dạng "Makeup 13:00 · 24/10/2026", nhắc lịch của GS-1023 gửi 23/10 08:00.
+- Đã kiểm tra: script node — 13 request đều có answer, JSON parse được, không có `…` trong body request; `node tools/contract-check.mjs`
+  — 55 ví dụ trong 9 file, 16/16 dòng bảng có ví dụ, FAIL do ECONNREFUSED (chưa có mock) và 13 ví dụ ngoài bảng như trên.

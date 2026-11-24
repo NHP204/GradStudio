@@ -264,3 +264,66 @@ Chỉ sửa: docs/api/README.md, 02-catalogue.md, 03-conversations.md, 05-propos
 Chưa có code front end nên KHÔNG cần thêm dòng vào ## Changes.
 Sau khi sửa: chạy node tools/contract-check.mjs (chưa có mock, chỉ xem lỗi cấu trúc) và in kết quả;
 in git diff --stat. Không commit.
+
+## Prompt 5 — Hợp đồng: thanh toán và nhắc lịch
+
+Đọc CLAUDE.md, docs/api/README.md, các file docs/api/01–06, docs/pa3/po-decisions.md và
+tools/contract-check-README.md.
+
+Tạo 2 file: docs/api/07-payments.md và docs/api/08-reminders.md.
+ĐƯỢC PHÉP sửa duy nhất mục "Status values" trong docs/api/README.md để thêm:
+trạng thái lần thanh toán (Chờ thanh toán, Thành công, Thất bại) và trạng thái email nhắc lịch
+(Đã lên lịch, Đã gửi, Lỗi gửi). Không sửa phần nào khác, không sửa file nào khác.
+
+ENDPOINT:
+- POST /api/bookings/:code/payments    — khách chủ booking: tạo một lần thanh toán, nhận địa chỉ cổng thử
+- GET  /api/payments/:id               — khách chủ booking
+- POST /api/payments/:id/result        — trang cổng thanh toán thử gửi kết quả
+- GET  /api/reminders                  — khách: nhắc lịch của mình
+Mỗi endpoint ghi đủ: ai được gọi, tham số, body (kiểu, bắt buộc, giới hạn), thành công, mọi lỗi áp dụng.
+
+QUY TẮC NGHIỆP VỤ:
+- Body tạo thanh toán: kind = "deposit" | "remainder". Response 201:
+  { payment {id, bookingCode, kind, amount, status "Chờ thanh toán"}, redirectUrl "/test-payment/<id>" }.
+  redirectUrl là một route trong app (cổng thử); PA#4 chỉ thay đích của redirect.
+- Mã thanh toán tăng dần, cố định: PAY-1, PAY-2, PAY-3…
+- deposit chỉ khi booking Chờ cọc 30%; remainder chỉ khi Đã đặt lịch, đã chọn ảnh và cọc đã trả;
+  khoản đã Đã thanh toán → 409 (quyết định PO số 7). Booking Đã hủy → 409.
+- Body kết quả: outcome = "success" | "failed". Một lần thanh toán đã có kết quả → 409.
+- Thất bại (số 7): payment Thất bại, booking GIỮ NGUYÊN trạng thái; response có message
+  "Thanh toán không thành công, booking vẫn chờ cọc" (hoặc "…vẫn chờ thanh toán 70%"); thử lại không giới hạn.
+- Cọc thành công: máy chủ kiểm tra lại người và phòng; còn trống → booking Đã đặt lịch, giữ chỗ, giao việc,
+  tạo nhắc lịch. Response: { payment, booking {code,status,payments}, slotHeld: true, reason: null }.
+- Số 8: nếu kiểm tra lại thấy giờ đã bị chiếm → payment vẫn Thành công (khoản đã nhận được ghi),
+  booking VẪN Chờ cọc 30%, slotHeld false, reason nêu lý do. Ghi rõ trường hợp này trong phần mô tả
+  (không cần ví dụ chạy được).
+- Remainder thành công: remainder Đã thanh toán, booking vẫn Đã đặt lịch (chỉ Nhận ảnh mới chuyển Hoàn thành),
+  danh sách ảnh đã chọn bị khóa (số 9).
+- Nhắc lịch: tạo khi booking Đã đặt lịch; gửi trước mốc sớm nhất theo cài đặt (24 giờ); kênh email và tài khoản.
+  Mỗi nhắc lịch: id, bookingCode, milestone (vd "Makeup 13:00 · 24/10/2026"), sendAt, channels, emailStatus.
+  Booking Đã hủy → không còn nhắc lịch (số 3).
+
+DỮ LIỆU BAN ĐẦU CỦA MOCK: GS-1023 (bao) đã có một nhắc lịch, emailStatus "Đã gửi".
+
+VÍ DỤ — đúng thứ tự, nối tiếp 01–06 (GS-1024 đang Chờ cọc 30%):
+07-payments.md:
+  1. linh: POST /api/bookings/GS-1024/payments {kind "deposit"} → 201, PAY-1, 540000, redirectUrl "/test-payment/PAY-1".
+  2. linh: GET /api/payments/PAY-1 → 200, Chờ thanh toán.
+  3. linh: POST /api/payments/PAY-1/result {outcome "failed"} → 200, Thất bại, booking Chờ cọc 30%, có message.
+  4. linh: POST /api/payments/PAY-1/result {outcome "success"} → 409 (đã có kết quả).
+  5. linh: POST /api/bookings/GS-1024/payments {kind "deposit"} → 201, PAY-2.
+  6. linh: POST /api/payments/PAY-2/result {outcome "success"} → 200, booking Đã đặt lịch, slotHeld true.
+  7. linh: POST /api/bookings/GS-1024/payments {kind "deposit"} → 409 (đã trả cọc).
+  8. linh: POST /api/bookings/GS-1024/payments {kind "full"} → 400, fields.kind.
+  9. bao: POST /api/bookings/GS-1024/payments {kind "deposit"} → 403.
+  10. linh: POST /api/bookings/GS-1024/payments {kind "remainder"} → 409 (chưa chọn ảnh).
+08-reminders.md:
+  1. linh: GET /api/reminders → 200, nhắc lịch cho GS-1024 (Makeup 13:00 · 24/10/2026, gửi 23/10 13:00,
+     kênh email và tài khoản, Đã lên lịch).
+  2. bao: GET /api/reminders → 200, nhắc lịch GS-1023 Đã gửi.
+  3. thao: GET /api/reminders → 403.
+
+ĐỊNH DẠNG: như contract-check README; {{token:<tên>}}; "…" chỉ trong khối answer; giá trị cố định.
+Cuối mỗi file có "## Changes" (trống).
+
+Không đặt thêm endpoint ngoài bảng. Trả về 2 file mới và đoạn đã sửa trong README, kèm danh sách điểm bạn tự quyết.

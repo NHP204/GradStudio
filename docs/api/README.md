@@ -97,12 +97,28 @@ Giá trị trạng thái được gửi đúng nguyên văn chuỗi tiếng Vi�
 | `Đang làm` |
 | `Hoàn thành` |
 
-**Khoản thanh toán** (`payment.status`) — cho từng khoản cọc 30% và còn lại 70%:
+**Khoản thanh toán của booking** (`booking.payments.deposit.status`, `booking.payments.remainder.status`) — cho từng khoản cọc 30% và còn lại 70%:
 
 | Giá trị |
 |---|
 | `Chưa thanh toán` |
 | `Đã thanh toán` |
+
+**Lần thanh toán** (`payment.status`, `07-payments.md`) — một lần khách mở cổng thanh toán cho một khoản; một khoản có thể có nhiều lần (thử lại sau thất bại):
+
+| Giá trị | Khi nào |
+|---|---|
+| `Chờ thanh toán` | vừa tạo, khách chưa có kết quả từ cổng |
+| `Thành công` | cổng báo thành công; khoản tương ứng của booking thành `Đã thanh toán` |
+| `Thất bại` | cổng báo thất bại; booking giữ nguyên (PO #7) |
+
+**Email nhắc lịch** (`reminder.emailStatus`, `08-reminders.md`):
+
+| Giá trị | Khi nào |
+|---|---|
+| `Đã lên lịch` | nhắc lịch đã tạo, chưa tới `sendAt` |
+| `Đã gửi` | email đã gửi đi |
+| `Lỗi gửi` | gửi email không thành công |
 
 ## 5. Thứ tự file
 
