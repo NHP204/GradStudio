@@ -77,7 +77,7 @@ Content-Type: application/json
       "description": "Chụp kỷ yếu cho cả lớp, một người đại diện quản lý booking.",
       "image": {"src": "/illustrations/ky-yeu.svg", "alt": "Hình minh hoạ một nhóm học sinh tung mũ trước cổng trường"},
       "packages": [
-        {"id": "pkg-ky-yeu-lop", "name": "Gói Kỷ yếu lớp", "durationMinutes": 180, "editedPhotos": 50, "price": 350000, "priceUnit": "người", "description": "Chụp ngoại cảnh và trong phòng, 50 ảnh chỉnh cho cả lớp."}
+        {"id": "pkg-ky-yeu-lop", "name": "Gói Kỷ yếu lớp · 35 học sinh", "durationMinutes": 120, "editedPhotos": 30, "price": 12250000, "priceUnit": "gói", "description": "Trọn gói cho lớp 35 học sinh: 2 giờ chụp, 30 ảnh chỉnh."}
       ],
       "samples": [
         {"id": "smp-ky-yeu-1", "src": "/illustrations/ky-yeu-1.svg", "alt": "Hình minh hoạ cả lớp xếp hàng trên bậc thềm"},

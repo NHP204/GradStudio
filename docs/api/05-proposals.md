@@ -68,7 +68,7 @@ Máy chủ kiểm tra trùng lại như `POST /api/schedule/check` trước khi 
 | 401 | `UNAUTHENTICATED` | thiếu hoặc sai token | `{}` |
 | 403 | `FORBIDDEN` | vai trò không phải `admin` | `{}` |
 | 404 | `NOT_FOUND` | không có hội thoại với `id` đó | `{}` |
-| 409 | `CONFLICT` | slot trùng lịch — `message` nêu lý do như `reasons` của check | `{}` |
+| 409 | `CONFLICT` | slot trùng lịch — `error` có thêm `reasons` và `suggestions` (README mục 3) | `{}` |
 | 409 | `CONFLICT` | hội thoại đã có một đề xuất `Chờ khách trả lời` | `{}` |
 | 500 | `SERVER` | `MOCK_MODE=error` | `{}` |
 

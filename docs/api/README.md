@@ -54,6 +54,17 @@ Mọi câu trả lời lỗi của toàn bộ API có đúng một dạng:
 | `CONFLICT` | 409 Conflict | hành động trái trạng thái hiện tại (trùng lịch, đã thanh toán, đã khoá…) |
 | `SERVER` | 500 Internal Server Error | lỗi máy chủ; mock trả lỗi này cho mọi request trừ đăng nhập khi `MOCK_MODE=error` |
 
+**409 trùng lịch.** Khi một thao tác bị từ chối vì người hoặc phòng bận, `error` có thêm hai trường (ngoài `code`, `message`, `fields`):
+
+| Trường | Kiểu | Ý nghĩa |
+|---|---|---|
+| `error.reasons` | array of string | mỗi người/phòng bận một câu tiếng Việt, như `reasons` của `POST /api/schedule/check` |
+| `error.suggestions` | array | giờ trống thay thế, cùng dạng `suggestions` của `POST /api/schedule/check` (`04-schedule.md`) |
+
+Áp dụng cho `POST /api/conversations/:id/proposals` (`05-proposals.md`) và `PATCH /api/bookings/:code` (`06-bookings.md`). Mọi lỗi khác, kể cả 409 khác, chỉ có `code`, `message`, `fields`.
+
+**Trường giá.** Giá do máy chủ tính theo gói (PO #6, R3). Body của `POST /api/booking-requests`, `POST /api/bookings` và `PATCH /api/bookings/:code` không nhận `price`, `deposit`, `remainder`, `paid`: gửi kèm trường nào → `400 VALIDATION`, `fields.<tên trường>` = `"Giá do hệ thống tính theo gói."`.
+
 Mã thành công: `200 OK` cho đọc và cập nhật, `201 Created` khi tạo mới.
 
 ## 4. Status values
@@ -99,7 +110,7 @@ Giá trị trạng thái được gửi đúng nguyên văn chuỗi tiếng Vi�
 
 ## 6. Bảng endpoint
 
-<!-- CHƯA ĐỦ: bảng phải có đúng 31 dòng theo danh sách ở bước 1.1 (danh sách đó chưa được dán vào yêu cầu nào). Hiện có 12 dòng: các endpoint đã mô tả trong 01–05 và POST /api/bookings (ví dụ 409 ở 05, mô tả đầy đủ ở 06). Còn 19 dòng. -->
+<!-- CHƯA ĐỦ: bảng phải có đúng 31 dòng theo danh sách ở bước 1.1. Danh sách đó không có trong yêu cầu nào, kể cả Prompt 1 của brief.md (chỉ có dòng giữ chỗ). Hiện có 16 dòng: các endpoint đã mô tả trong 01–06. Còn 15 dòng (07–11). -->
 
 "chủ" = chỉ khách là chủ hội thoại / booking của tài nguyên đó.
 
@@ -116,7 +127,11 @@ Giá trị trạng thái được gửi đúng nguyên văn chuỗi tiếng Vi�
 | `POST` | `/api/schedule/check` | admin | G5 | [04-schedule.md](04-schedule.md) |
 | `POST` | `/api/conversations/:id/proposals` | admin | G5 | [05-proposals.md](05-proposals.md) |
 | `POST` | `/api/proposals/:id/answer` | customer (chủ) | G6 | [05-proposals.md](05-proposals.md) |
-| `POST` | `/api/bookings` | admin | G6 | 06-bookings.md (chưa viết) |
+| `POST` | `/api/bookings` | admin | G6 | [06-bookings.md](06-bookings.md) |
+| `GET` | `/api/bookings` | customer (của mình), admin | G7, G10 | [06-bookings.md](06-bookings.md) |
+| `GET` | `/api/bookings/:code` | customer (chủ), admin, staff (được giao) | G7, G10 | [06-bookings.md](06-bookings.md) |
+| `PATCH` | `/api/bookings/:code` | admin | G10 | [06-bookings.md](06-bookings.md) |
+| `POST` | `/api/bookings/:code/cancel` | admin | G10 | [06-bookings.md](06-bookings.md) |
 
 ## Changes
 

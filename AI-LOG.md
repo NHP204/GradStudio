@@ -171,3 +171,23 @@ nằm trong `<fieldset>`; avatar chữ cái đầu; tên khách dài xuống dò
   `reasons`/`suggestions` làm lệch "một dạng lỗi"; gói Kỷ yếu trong 02 (180 phút, 50 ảnh, giá theo người) lệch dữ liệu GS-1023
   (2 giờ, 30 ảnh) và không có số người để tính giá; `durationHours` (06) khác `durationMinutes` (02); 03 bỏ qua `price` còn 06 trả 400.
 - Đã kiểm tra: script node — 13 request đều có answer, JSON parse được, số tiền mọi booking khớp 30%/70%/`paid`.
+
+## 2026-11-24 — Hợp đồng: sửa 6 điểm lệch sau 06-bookings (Prompt 4b)
+
+- Công cụ: Claude CLI.
+- Yêu cầu: Prompt 4b trong brief.md — 6 quyết định của tôi: (1) thêm 4 dòng bookings vào bảng README và đối chiếu bảng với danh sách 31 endpoint trong
+  Prompt 1 của brief.md; (2) README mục 3 ghi 409 trùng lịch có `error.reasons`, `error.suggestions`, áp dụng cho 05 và 06;
+  (3) gói Kỷ yếu thành trọn gói "Gói Kỷ yếu lớp · 35 học sinh", 120 phút, 30 ảnh, 12.250.000đ, không thêm headcount;
+  (4) GS-1023 theo gói đó, tên "Hồ Gia Bảo" ở mọi file; (5) chỉ dùng `durationMinutes`; (6) gửi kèm `price`/`deposit`/`remainder`/`paid`
+  ở POST /api/booking-requests và POST /api/bookings → 400, ghi quy tắc một lần trong README.
+- Giữ lại (Kept): bảng README 12 → 16 dòng, POST /api/bookings nay link tới 06-bookings.md; README mục 3 có thêm "409 trùng lịch"
+  và "Trường giá" (trợ lý đưa thêm PATCH /api/bookings/:code vào quy tắc trường giá vì 06 đã trả 400 ở đó); 02, 05, 06 sửa đúng 3–5;
+  03 bỏ câu "trường lạ bị bỏ qua", thêm dòng lỗi 400 trường giá. Không thêm dòng `## Changes` (chưa có front end).
+- Đã sửa (Changed): không.
+- Loại bỏ (Rejected): không có.
+- Tự làm (By hand): không.
+- Lỗi/thiếu sót phát hiện: trợ lý không đối chiếu được với danh sách 31 endpoint vì Prompt 1 của brief.md chỉ có dòng giữ chỗ
+  `[dán bảng 31 endpoint ở bước 1.1]`; trợ lý dừng, không tự đặt endpoint cho 07–11. Bảng còn thiếu 15 dòng. Tên "Hồ Gia Bảo" vốn đã đúng ở 03.
+- Đã kiểm tra: `node tools/contract-check.mjs` — 42 ví dụ trong 7 file, "every endpoint in the table has an example (16/16)",
+  42 FAIL đều là ECONNREFUSED (chưa có mock), không có lỗi cấu trúc; `git diff --stat` chỉ có 4 file trong `docs/api/` + 06 mới;
+  `grep durationHours docs/api` không còn kết quả.

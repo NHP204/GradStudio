@@ -18,7 +18,7 @@ Dạng lỗi, mã lỗi, token, tên trạng thái: xem `README.md` mục 2, 3, 
 | `status` | string | `Chờ cọc 30%`, `Đã đặt lịch`, `Hoàn thành`, `Đã hủy` |
 | `customer` | object | `{id, name}` |
 | `conversationId` | string | hội thoại gắn với booking |
-| `package` | object | `{id, name, durationHours, editedPhotos}` |
+| `package` | object | `{id, name, durationMinutes, editedPhotos}` |
 | `shootType` | string | |
 | `extras` | array of string | `makeup`, `costume` |
 | `date` | string | `YYYY-MM-DD` |
@@ -89,7 +89,7 @@ Content-Type: application/json
 {"booking": {
   "code": "GS-1024", "status": "Chờ cọc 30%",
   "customer": {"id": "u-linh", "name": "Nguyễn Thùy Linh"}, "conversationId": "c-linh",
-  "package": {"id": "pkg-tn-premium", "name": "Gói Tốt nghiệp Premium", "durationHours": 2, "editedPhotos": 30},
+  "package": {"id": "pkg-tn-premium", "name": "Gói Tốt nghiệp Premium", "durationMinutes": 120, "editedPhotos": 30},
   "shootType": "Tốt nghiệp cá nhân", "extras": ["makeup"], "date": "2026-10-24",
   "makeup": {"start": "13:00", "end": "14:00", "staff": {"id": "u-mai", "name": "Mai"}},
   "shoot": {"start": "14:00", "end": "16:00", "staff": {"id": "u-tuan", "name": "Tuấn"}, "room": {"id": "room-b", "name": "Phòng B"}},
@@ -167,7 +167,7 @@ Content-Type: application/json
 {"bookings": [
   {"code": "GS-1024", "status": "Chờ cọc 30%",
    "customer": {"id": "u-linh", "name": "Nguyễn Thùy Linh"}, "conversationId": "c-linh",
-   "package": {"id": "pkg-tn-premium", "name": "Gói Tốt nghiệp Premium", "durationHours": 2, "editedPhotos": 30},
+   "package": {"id": "pkg-tn-premium", "name": "Gói Tốt nghiệp Premium", "durationMinutes": 120, "editedPhotos": 30},
    "shootType": "Tốt nghiệp cá nhân", "extras": ["makeup"], "date": "2026-10-24",
    "makeup": {"start": "13:00", "end": "14:00", "staff": {"id": "u-mai", "name": "Mai"}},
    "shoot": {"start": "14:00", "end": "16:00", "staff": {"id": "u-tuan", "name": "Tuấn"}, "room": {"id": "room-b", "name": "Phòng B"}},
@@ -191,7 +191,7 @@ Content-Type: application/json
 {"bookings": [
   {"code": "GS-1021", "status": "Hoàn thành",
    "customer": {"id": "u-hoanganh", "name": "Phạm Hoàng Anh"}, "conversationId": "c-hoanganh",
-   "package": {"id": "pkg-cv-co-ban", "name": "Gói Chân dung CV", "durationHours": 1, "editedPhotos": 5},
+   "package": {"id": "pkg-cv-co-ban", "name": "Gói Chân dung CV", "durationMinutes": 60, "editedPhotos": 5},
    "shootType": "Chân dung CV", "extras": [], "date": "2026-10-03",
    "makeup": null,
    "shoot": {"start": "09:00", "end": "10:00", "staff": {"id": "u-ha", "name": "Hà"}, "room": {"id": "room-a", "name": "Phòng A"}},
@@ -200,7 +200,7 @@ Content-Type: application/json
    "finalLink": "https://files.gradstudio.test/GS-1021"},
   {"code": "GS-1022", "status": "Chờ cọc 30%",
    "customer": {"id": "u-trang", "name": "Đỗ Thu Trang"}, "conversationId": "c-trang",
-   "package": {"id": "pkg-tn-premium", "name": "Gói Tốt nghiệp Premium", "durationHours": 2, "editedPhotos": 30},
+   "package": {"id": "pkg-tn-premium", "name": "Gói Tốt nghiệp Premium", "durationMinutes": 120, "editedPhotos": 30},
    "shootType": "Tốt nghiệp cá nhân", "extras": ["makeup"], "date": "2026-10-25",
    "makeup": {"start": "09:00", "end": "10:00", "staff": {"id": "u-mai", "name": "Mai"}},
    "shoot": {"start": "10:00", "end": "12:00", "staff": {"id": "u-ha", "name": "Hà"}, "room": {"id": "room-a", "name": "Phòng A"}},
@@ -209,7 +209,7 @@ Content-Type: application/json
    "finalLink": null},
   {"code": "GS-1023", "status": "Đã đặt lịch",
    "customer": {"id": "u-bao", "name": "Hồ Gia Bảo"}, "conversationId": "c-bao",
-   "package": {"id": "pkg-ky-yeu-lop", "name": "Gói Kỷ yếu lớp", "durationHours": 2, "editedPhotos": 30},
+   "package": {"id": "pkg-ky-yeu-lop", "name": "Gói Kỷ yếu lớp · 35 học sinh", "durationMinutes": 120, "editedPhotos": 30},
    "shootType": "Kỷ yếu lớp", "extras": ["makeup"], "date": "2026-10-24",
    "makeup": {"start": "08:00", "end": "12:00", "staff": {"id": "u-mai", "name": "Mai"}},
    "shoot": {"start": "10:00", "end": "12:00", "staff": {"id": "u-tuan", "name": "Tuấn"}, "room": {"id": "room-a", "name": "Phòng A"}},
@@ -218,7 +218,7 @@ Content-Type: application/json
    "finalLink": null},
   {"code": "GS-1024", "status": "Chờ cọc 30%",
    "customer": {"id": "u-linh", "name": "Nguyễn Thùy Linh"}, "conversationId": "c-linh",
-   "package": {"id": "pkg-tn-premium", "name": "Gói Tốt nghiệp Premium", "durationHours": 2, "editedPhotos": 30},
+   "package": {"id": "pkg-tn-premium", "name": "Gói Tốt nghiệp Premium", "durationMinutes": 120, "editedPhotos": 30},
    "shootType": "Tốt nghiệp cá nhân", "extras": ["makeup"], "date": "2026-10-24",
    "makeup": {"start": "13:00", "end": "14:00", "staff": {"id": "u-mai", "name": "Mai"}},
    "shoot": {"start": "14:00", "end": "16:00", "staff": {"id": "u-tuan", "name": "Tuấn"}, "room": {"id": "room-b", "name": "Phòng B"}},
@@ -261,7 +261,7 @@ Content-Type: application/json
 {"booking": {
   "code": "GS-1024", "status": "Chờ cọc 30%",
   "customer": {"id": "u-linh", "name": "Nguyễn Thùy Linh"}, "conversationId": "c-linh",
-  "package": {"id": "pkg-tn-premium", "name": "Gói Tốt nghiệp Premium", "durationHours": 2, "editedPhotos": 30},
+  "package": {"id": "pkg-tn-premium", "name": "Gói Tốt nghiệp Premium", "durationMinutes": 120, "editedPhotos": 30},
   "shootType": "Tốt nghiệp cá nhân", "extras": ["makeup"], "date": "2026-10-24",
   "makeup": {"start": "13:00", "end": "14:00", "staff": {"id": "u-mai", "name": "Mai"}},
   "shoot": {"start": "14:00", "end": "16:00", "staff": {"id": "u-tuan", "name": "Tuấn"}, "room": {"id": "room-b", "name": "Phòng B"}},
@@ -334,7 +334,7 @@ Gói và extras không đổi được ở đây. Có `price`, `deposit`, `remai
 | 403 | `FORBIDDEN` | vai trò không phải `admin` | `{}` |
 | 404 | `NOT_FOUND` | không có booking với `code` đó | `{}` |
 | 409 | `CONFLICT` | booking `Hoàn thành` hoặc `Đã hủy` | `{}` |
-| 409 | `CONFLICT` | giờ mới trùng — `error` có thêm `reasons` và `suggestions` (dạng như `POST /api/schedule/check`) | `{}` |
+| 409 | `CONFLICT` | giờ mới trùng — `error` có thêm `reasons` và `suggestions` (README mục 3) | `{}` |
 | 500 | `SERVER` | `MOCK_MODE=error` | `{}` |
 
 ### Ví dụ: đổi GS-1024 sang 10:00 thì trùng
@@ -390,7 +390,7 @@ Content-Type: application/json
 {"booking": {
   "code": "GS-1022", "status": "Chờ cọc 30%",
   "customer": {"id": "u-trang", "name": "Đỗ Thu Trang"}, "conversationId": "c-trang",
-  "package": {"id": "pkg-tn-premium", "name": "Gói Tốt nghiệp Premium", "durationHours": 2, "editedPhotos": 30},
+  "package": {"id": "pkg-tn-premium", "name": "Gói Tốt nghiệp Premium", "durationMinutes": 120, "editedPhotos": 30},
   "shootType": "Tốt nghiệp cá nhân", "extras": ["makeup"], "date": "2026-10-25",
   "makeup": {"start": "14:00", "end": "15:00", "staff": {"id": "u-mai", "name": "Mai"}},
   "shoot": {"start": "15:00", "end": "17:00", "staff": {"id": "u-ha", "name": "Hà"}, "room": {"id": "room-a", "name": "Phòng A"}},
@@ -436,7 +436,7 @@ Content-Type: application/json
 {"booking": {
   "code": "GS-1022", "status": "Đã hủy",
   "customer": {"id": "u-trang", "name": "Đỗ Thu Trang"}, "conversationId": "c-trang",
-  "package": {"id": "pkg-tn-premium", "name": "Gói Tốt nghiệp Premium", "durationHours": 2, "editedPhotos": 30},
+  "package": {"id": "pkg-tn-premium", "name": "Gói Tốt nghiệp Premium", "durationMinutes": 120, "editedPhotos": 30},
   "shootType": "Tốt nghiệp cá nhân", "extras": ["makeup"], "date": "2026-10-25",
   "makeup": {"start": "14:00", "end": "15:00", "staff": {"id": "u-mai", "name": "Mai"}},
   "shoot": {"start": "15:00", "end": "17:00", "staff": {"id": "u-ha", "name": "Hà"}, "room": {"id": "room-a", "name": "Phòng A"}},

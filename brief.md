@@ -237,3 +237,30 @@ VÍ DỤ — đúng thứ tự, nối tiếp 01–05 (c-linh đã Đã chốt l�
 Cuối file có "## Changes" (trống).
 
 Không đặt thêm endpoint ngoài bảng. Trả về toàn bộ file, kèm danh sách điểm bạn tự quyết.
+
+## Prompt 4b — Hợp đồng: sửa 6 điểm lệch sau 06-bookings
+
+Đồng ý phần bạn tự quyết trong 06-bookings.md. Quyết định cho 6 điểm:
+
+1. Thêm vào bảng endpoint của docs/api/README.md: GET /api/bookings, GET /api/bookings/:code,
+   PATCH /api/bookings/:code, POST /api/bookings/:code/cancel (Vai trò, Bước, File đúng như 06-bookings.md).
+   Đổi cột File của POST /api/bookings thành 06-bookings.md. Sau đó ĐỐI CHIẾU toàn bộ bảng với danh sách
+   31 endpoint trong Prompt 1 của brief.md: liệt kê dòng nào còn thiếu hoặc thừa và thêm các dòng còn thiếu
+   (kể cả của 07–11 chưa viết, cột File ghi tên file sẽ viết).
+2. README mục 3 (dạng lỗi): ghi rõ lỗi 409 trùng lịch có thêm error.reasons (mảng chuỗi) và
+   error.suggestions (cùng dạng suggestions của /api/schedule/check). Áp dụng cho PATCH /api/bookings/:code
+   và POST /api/conversations/:id/proposals (sửa 05-proposals.md nếu đang khác).
+3. 02-catalogue.md: gói Kỷ yếu thành giá trọn gói — id pkg-ky-yeu-lop, tên "Gói Kỷ yếu lớp · 35 học sinh",
+   120 phút, 30 ảnh chỉnh, price 12250000. Thẻ dịch vụ Kỷ yếu lớp vẫn hiển thị "từ 350.000đ/người".
+   Không thêm trường headcount.
+4. GS-1023 dùng đúng gói trên: price 12250000, deposit 3675000, remainder 8575000.
+   customer.name "Hồ Gia Bảo" ở mọi file (hội thoại c-bao cũng vậy); "Lớp 12A3" nằm trong tên gói/ghi chú.
+5. Thống nhất thời lượng là durationMinutes ở mọi file (catalogue, bookings và mọi chỗ khác); bỏ durationHours.
+6. Trường giá: ở cả POST /api/booking-requests (03-conversations.md) và POST /api/bookings (06-bookings.md),
+   gửi kèm price, deposit, remainder hoặc paid → 400, fields.<tên trường> = "Giá do hệ thống tính theo gói."
+   Ghi quy tắc này một lần trong README.
+
+Chỉ sửa: docs/api/README.md, 02-catalogue.md, 03-conversations.md, 05-proposals.md, 06-bookings.md.
+Chưa có code front end nên KHÔNG cần thêm dòng vào ## Changes.
+Sau khi sửa: chạy node tools/contract-check.mjs (chưa có mock, chỉ xem lỗi cấu trúc) và in kết quả;
+in git diff --stat. Không commit.

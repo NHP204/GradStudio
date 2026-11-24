@@ -299,7 +299,7 @@ Khách gửi yêu cầu đặt chụp (G3). Yêu cầu được gắn vào hội
 | `extras` | array of string | không | mặc định `[]`; mỗi phần tử là `makeup` hoặc `costume`, không lặp |
 | `note` | string | không | mặc định `""`; tối đa 500 ký tự |
 
-Không có trường giá: trường lạ trong body (ví dụ `price`) bị bỏ qua.
+Không có trường giá: gửi kèm `price`, `deposit`, `remainder` hoặc `paid` → `400` (README mục 3, *Trường giá*).
 
 **Thành công — `201 Created`:**
 
@@ -319,6 +319,7 @@ Không có trường giá: trường lạ trong body (ví dụ `price`) bị b�
 | 400 | `VALIDATION` | `shootStart` thiếu hoặc sai dạng `HH:MM` | `shootStart` |
 | 400 | `VALIDATION` | `extras` không phải mảng, có giá trị lạ hoặc lặp | `extras` |
 | 400 | `VALIDATION` | `note` không phải string hoặc quá 500 ký tự | `note` |
+| 400 | `VALIDATION` | có `price`, `deposit`, `remainder` hoặc `paid` trong body | tên trường đó: "Giá do hệ thống tính theo gói." |
 | 401 | `UNAUTHENTICATED` | thiếu hoặc sai token | `{}` |
 | 403 | `FORBIDDEN` | vai trò không phải `customer` | `{}` |
 | 500 | `SERVER` | `MOCK_MODE=error` | `{}` |
