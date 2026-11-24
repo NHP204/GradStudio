@@ -177,3 +177,63 @@ Ghi trong phần mô tả: answer "decline" → proposal Đã từ chối, hội
 Cuối mỗi file có "## Changes" (trống).
 
 Không đặt thêm endpoint ngoài bảng. Trả về toàn bộ 2 file, kèm danh sách điểm bạn tự quyết.
+
+## Promt 4 - Hợp đồng: booking (tạo, xem, đổi giờ, hủy)
+
+Đọc CLAUDE.md, docs/api/README.md, các file docs/api/01–05, docs/pa3/po-decisions.md và
+tools/contract-check-README.md.
+
+Chỉ tạo 1 file: docs/api/06-bookings.md. Không sửa file nào khác.
+
+ENDPOINT:
+- POST  /api/bookings                — admin: tạo booking từ hội thoại đã chốt
+- GET   /api/bookings                — khách: chỉ của mình; admin: tất cả, kèm trạng thái thanh toán
+- GET   /api/bookings/:code          — khách chủ booking, admin, nhân viên được giao
+- PATCH /api/bookings/:code          — admin: đổi ngày/giờ
+- POST  /api/bookings/:code/cancel   — admin: hủy
+Mỗi endpoint ghi đủ: ai được gọi, tham số, body (kiểu, bắt buộc, giới hạn), thành công, mọi lỗi áp dụng.
+
+QUY TẮC NGHIỆP VỤ (quyết định PO):
+- Số 6: body POST /api/bookings KHÔNG có price. Giá = giá gói do máy chủ tính; deposit = 30%, remainder = 70%.
+  Gửi kèm price → 400, fields.price "Giá do hệ thống tính theo gói". Extras chỉ ghi lại, không có giá.
+- Tạo booking cần proposal Đã đồng ý của chính hội thoại đó; hội thoại đã có booking → 409.
+  Booking mới: Chờ cọc 30%, gắn conversationId, CHƯA giữ chỗ (chỉ giữ khi cọc thành công).
+- Số 5: PATCH đổi giờ không cần khách đồng ý lại; kiểm tra trùng ở giờ mới, trùng → 409 kèm reasons và
+  suggestions như /api/schedule/check; trạng thái booking giữ nguyên; nhắc lịch và việc liên quan được tính lại.
+  Booking Hoàn thành hoặc Đã hủy → 409.
+- Số 3: chỉ admin hủy (khách gọi → 403); chỉ khi Chờ cọc 30% hoặc Đã đặt lịch; Hoàn thành hoặc Đã hủy → 409.
+  Hủy xong: trạng thái Đã hủy, nhả người và phòng, xóa nhắc lịch; response vẫn có khoản đã thu (paid);
+  không có trạng thái hoàn tiền.
+- Booking trả về: code, status, customer {id,name}, conversationId, package {id,name,durationHours,editedPhotos},
+  shootType, extras, date, makeup {start,end,staff} hoặc null, shoot {start,end,staff,room},
+  price, deposit, remainder, paid, payments { deposit {amount,status}, remainder {amount,status} }
+  (status: Chưa thanh toán / Đã thanh toán), finalLink (null nếu chưa có).
+
+DỮ LIỆU BAN ĐẦU CỦA MOCK:
+- GS-1021: Phạm Hoàng Anh, Chân dung/CV, Hoàn thành, đã trả đủ, hội thoại c-hoanganh.
+- GS-1022: Đỗ Thu Trang, pkg-tn-premium, 2026-10-25 shootStart 10:00, Chờ cọc 30%, paid 0, hội thoại c-trang.
+- GS-1023: Hồ Gia Bảo · Lớp 12A3, Kỷ yếu lớp (35 học sinh, 30 ảnh chỉnh), 2026-10-24, makeup 08:00–12:00 Mai,
+  chụp 10:00–12:00 Tuấn Phòng A, Đã đặt lịch, cọc đã trả, phần còn lại chưa trả, hội thoại c-bao.
+- GS-1024: CHƯA có — được tạo ở ví dụ 1 dưới đây.
+
+VÍ DỤ — đúng thứ tự, nối tiếp 01–05 (c-linh đã Đã chốt lịch, p-1 Đã đồng ý):
+  1. thao: POST /api/bookings {conversationId c-linh, proposalId p-1, packageId pkg-tn-premium,
+     shootType "Tốt nghiệp cá nhân", extras ["makeup"]} → 201, code GS-1024, Chờ cọc 30%,
+     price 1800000, deposit 540000, remainder 1260000, makeup 13:00–14:00 Mai, chụp 14:00–16:00 Tuấn Phòng B.
+  2. thao: POST lại cho c-linh → 409.
+  3. thao: POST có kèm "price": 1500000 → 400, fields.price. (Dùng c-khoa để không trùng lỗi 409.)
+  4. linh: GET /api/bookings → 200, chỉ GS-1024.
+  5. thao: GET /api/bookings → 200, đủ GS-1021…GS-1024 kèm payments.
+  6. linh: GET /api/bookings/GS-1024 → 200.
+  7. bao: GET /api/bookings/GS-1024 → 403.
+  8. thao: GET /api/bookings/GS-9999 → 404.
+  9. thao: PATCH /api/bookings/GS-1024 {date 2026-10-24, shootStart 10:00} → 409, reasons (Mai bận, Tuấn bận).
+  10. thao: PATCH /api/bookings/GS-1022 {date 2026-10-25, shootStart 15:00} → 200, vẫn Chờ cọc 30%, giờ mới.
+  11. thao: POST /api/bookings/GS-1022/cancel → 200, Đã hủy, paid 0.
+  12. thao: POST /api/bookings/GS-1021/cancel → 409.
+  13. linh: POST /api/bookings/GS-1024/cancel → 403.
+
+ĐỊNH DẠNG: như contract-check README; {{token:<tên>}}; "…" chỉ trong khối answer; giá trị cố định.
+Cuối file có "## Changes" (trống).
+
+Không đặt thêm endpoint ngoài bảng. Trả về toàn bộ file, kèm danh sách điểm bạn tự quyết.

@@ -154,3 +154,20 @@ nằm trong `<fieldset>`; avatar chữ cái đầu; tên khách dài xuống dò
   là chưa đúng với nội dung file lúc đó (chỉ có 2 dòng).
 - Đã kiểm tra: `git diff -- docs/api` chỉ đổi `03-conversations.md` và `README.md`; script node đối chiếu mọi ví dụ trong `docs/api/*.md`
   với bảng: 12 dòng, mọi ví dụ có trong bảng, mọi dòng có ví dụ, JSON parse được (0 lỗi); chưa chạy contract-check vì chưa có `mock/server.mjs`.
+
+## 2026-11-24 — Hợp đồng: 06-bookings (Prompt 4)
+
+- Công cụ: Claude CLI.
+- Yêu cầu: tạo `docs/api/06-bookings.md` — POST /api/bookings, GET /api/bookings, GET /api/bookings/:code,
+  PATCH /api/bookings/:code, POST /api/bookings/:code/cancel; 13 ví dụ đúng thứ tự (GS-1024 tạo ở ví dụ 1).
+- Giữ lại (Kept): giá do máy chủ tính theo gói, cọc 30% / còn lại 70% (PO #6); booking mới `Chờ cọc 30%`, chưa giữ chỗ;
+  đổi giờ không cần khách đồng ý lại, trùng → 409, trạng thái giữ nguyên (PO #5); chỉ Admin hủy, `Hoàn thành`/`Đã hủy` → 409,
+  `paid` giữ khoản đã thu, không có trạng thái hoàn tiền (PO #3); tôi đồng ý toàn bộ điểm trợ lý tự quyết (thứ tự kiểm tra
+  401 → 403 → 400 → 404 → 409 cho POST, dữ liệu GS-1021/1022, cọc làm tròn xuống 1.000đ, PATCH có `staffIds`/`roomId` tuỳ chọn…).
+- Đã sửa (Changed): xem mục kế tiếp — 6 điểm lệch trợ lý báo được sửa ở một yêu cầu riêng.
+- Loại bỏ (Rejected): không có.
+- Tự làm (By hand): không.
+- Lỗi/thiếu sót phát hiện: trợ lý báo 6 điểm: 4 endpoint bookings chưa có trong bảng README; 409 trùng lịch có thêm
+  `reasons`/`suggestions` làm lệch "một dạng lỗi"; gói Kỷ yếu trong 02 (180 phút, 50 ảnh, giá theo người) lệch dữ liệu GS-1023
+  (2 giờ, 30 ảnh) và không có số người để tính giá; `durationHours` (06) khác `durationMinutes` (02); 03 bỏ qua `price` còn 06 trả 400.
+- Đã kiểm tra: script node — 13 request đều có answer, JSON parse được, số tiền mọi booking khớp 30%/70%/`paid`.
