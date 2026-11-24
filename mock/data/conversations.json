@@ -1,0 +1,303 @@
+[
+  {
+    "id": "c-linh",
+    "customerId": "u-linh",
+    "note": null,
+    "status": "Đang tư vấn",
+    "bookingId": null,
+    "messages": [
+      {
+        "id": "m-linh-1",
+        "type": "text",
+        "from": {
+          "id": "u-linh",
+          "name": "Nguyễn Thùy Linh",
+          "role": "customer"
+        },
+        "text": "Gói tốt nghiệp có makeup còn lịch 24/10 lúc 09:00 không?",
+        "sentAt": "2026-10-22T17:20:00+07:00",
+        "request": null,
+        "proposal": null
+      },
+      {
+        "id": "m-linh-2",
+        "type": "text",
+        "from": {
+          "id": "u-thao",
+          "name": "Thảo",
+          "role": "admin"
+        },
+        "text": "Để mình kiểm tra lịch cho bạn nhé",
+        "sentAt": "2026-10-22T17:25:00+07:00",
+        "request": null,
+        "proposal": null
+      }
+    ]
+  },
+  {
+    "id": "c-khoa",
+    "customerId": "u-khoa",
+    "note": null,
+    "status": "Chưa trả lời",
+    "bookingId": null,
+    "messages": [
+      {
+        "id": "m-khoa-1",
+        "type": "text",
+        "from": {
+          "id": "u-khoa",
+          "name": "Trần Minh Khoa",
+          "role": "customer"
+        },
+        "text": "Chụp chân dung CV mất bao lâu ạ?",
+        "sentAt": "2026-10-22T16:05:00+07:00",
+        "request": null,
+        "proposal": null
+      }
+    ]
+  },
+  {
+    "id": "c-han",
+    "customerId": "u-han",
+    "note": null,
+    "status": "Chưa trả lời",
+    "bookingId": null,
+    "messages": [
+      {
+        "id": "m-han-1",
+        "type": "text",
+        "from": {
+          "id": "u-han",
+          "name": "Lê Ngọc Hân",
+          "role": "customer"
+        },
+        "text": "Gói gia đình 4 người giá sao ạ?",
+        "sentAt": "2026-10-22T15:40:00+07:00",
+        "request": null,
+        "proposal": null
+      }
+    ]
+  },
+  {
+    "id": "c-trang",
+    "customerId": "u-trang",
+    "note": null,
+    "status": "Đã chốt lịch",
+    "bookingId": "GS-1022",
+    "messages": [
+      {
+        "id": "m-trang-1",
+        "type": "text",
+        "from": {
+          "id": "u-trang",
+          "name": "Đỗ Thu Trang",
+          "role": "customer"
+        },
+        "text": "Chị ơi em muốn chụp tốt nghiệp có makeup ngày 25/10 ạ.",
+        "sentAt": "2026-10-20T09:00:00+07:00",
+        "request": null,
+        "proposal": null
+      },
+      {
+        "id": "m-trang-2",
+        "type": "text",
+        "from": {
+          "id": "u-thao",
+          "name": "Thảo",
+          "role": "admin"
+        },
+        "text": "Chào Trang, mình kiểm tra lịch cho bạn nhé.",
+        "sentAt": "2026-10-20T09:10:00+07:00",
+        "request": null,
+        "proposal": null
+      },
+      {
+        "id": "m-trang-3",
+        "type": "text",
+        "from": {
+          "id": "u-thao",
+          "name": "Thảo",
+          "role": "admin"
+        },
+        "text": "10:00 còn lịch nha Trang. Makeup 09:00–10:00, chụp 10:00–12:00. Bạn chốt giờ này không?",
+        "sentAt": "2026-10-21T09:30:00+07:00",
+        "request": null,
+        "proposal": null
+      },
+      {
+        "id": "m-trang-4",
+        "type": "text",
+        "from": {
+          "id": "u-trang",
+          "name": "Đỗ Thu Trang",
+          "role": "customer"
+        },
+        "text": "Em đồng ý giờ chị đề xuất ạ.",
+        "sentAt": "2026-10-21T10:00:00+07:00",
+        "request": null,
+        "proposal": null
+      }
+    ]
+  },
+  {
+    "id": "c-bao",
+    "customerId": "u-bao",
+    "note": "Lớp 12A3",
+    "status": "Đã chốt lịch",
+    "bookingId": "GS-1023",
+    "messages": [
+      {
+        "id": "m-bao-1",
+        "type": "text",
+        "from": {
+          "id": "u-bao",
+          "name": "Hồ Gia Bảo",
+          "role": "customer"
+        },
+        "text": "Lớp em 35 bạn muốn chụp kỷ yếu ngày 24/10 ạ.",
+        "sentAt": "2026-10-18T19:00:00+07:00",
+        "request": null,
+        "proposal": null
+      },
+      {
+        "id": "m-bao-2",
+        "type": "text",
+        "from": {
+          "id": "u-thao",
+          "name": "Thảo",
+          "role": "admin"
+        },
+        "text": "Chào Bảo, studio có Gói Kỷ yếu lớp · 35 học sinh nhé.",
+        "sentAt": "2026-10-18T19:30:00+07:00",
+        "request": null,
+        "proposal": null
+      },
+      {
+        "id": "m-bao-3",
+        "type": "text",
+        "from": {
+          "id": "u-bao",
+          "name": "Hồ Gia Bảo",
+          "role": "customer"
+        },
+        "text": "Lớp em cần makeup cho các bạn nữa ạ.",
+        "sentAt": "2026-10-19T08:00:00+07:00",
+        "request": null,
+        "proposal": null
+      },
+      {
+        "id": "m-bao-4",
+        "type": "text",
+        "from": {
+          "id": "u-thao",
+          "name": "Thảo",
+          "role": "admin"
+        },
+        "text": "Makeup 08:00–12:00 với Mai, chụp 10:00–12:00 ở Phòng A nha Bảo. Bạn chốt giờ này không?",
+        "sentAt": "2026-10-20T20:00:00+07:00",
+        "request": null,
+        "proposal": null
+      },
+      {
+        "id": "m-bao-5",
+        "type": "text",
+        "from": {
+          "id": "u-bao",
+          "name": "Hồ Gia Bảo",
+          "role": "customer"
+        },
+        "text": "Dạ lớp em đồng ý giờ đó ạ.",
+        "sentAt": "2026-10-20T20:15:00+07:00",
+        "request": null,
+        "proposal": null
+      }
+    ]
+  },
+  {
+    "id": "c-hoanganh",
+    "customerId": "u-hoanganh",
+    "note": null,
+    "status": "Hoàn thành",
+    "bookingId": "GS-1021",
+    "messages": [
+      {
+        "id": "m-hoanganh-1",
+        "type": "text",
+        "from": {
+          "id": "u-hoanganh",
+          "name": "Phạm Hoàng Anh",
+          "role": "customer"
+        },
+        "text": "Em muốn chụp ảnh CV ạ.",
+        "sentAt": "2026-09-28T10:00:00+07:00",
+        "request": null,
+        "proposal": null
+      },
+      {
+        "id": "m-hoanganh-2",
+        "type": "text",
+        "from": {
+          "id": "u-thao",
+          "name": "Thảo",
+          "role": "admin"
+        },
+        "text": "Chào Hoàng Anh, 09:00 ngày 03/10 còn lịch nhé.",
+        "sentAt": "2026-09-28T10:20:00+07:00",
+        "request": null,
+        "proposal": null
+      },
+      {
+        "id": "m-hoanganh-3",
+        "type": "text",
+        "from": {
+          "id": "u-hoanganh",
+          "name": "Phạm Hoàng Anh",
+          "role": "customer"
+        },
+        "text": "Dạ em chốt giờ đó ạ.",
+        "sentAt": "2026-09-28T10:30:00+07:00",
+        "request": null,
+        "proposal": null
+      },
+      {
+        "id": "m-hoanganh-4",
+        "type": "text",
+        "from": {
+          "id": "u-thao",
+          "name": "Thảo",
+          "role": "admin"
+        },
+        "text": "Ảnh xem trước đã có trong booking GS-1021, bạn chọn ảnh nhé.",
+        "sentAt": "2026-10-04T15:00:00+07:00",
+        "request": null,
+        "proposal": null
+      },
+      {
+        "id": "m-hoanganh-5",
+        "type": "text",
+        "from": {
+          "id": "u-thao",
+          "name": "Thảo",
+          "role": "admin"
+        },
+        "text": "Studio đã thêm link file hoàn thiện cho GS-1021.",
+        "sentAt": "2026-10-09T17:00:00+07:00",
+        "request": null,
+        "proposal": null
+      },
+      {
+        "id": "m-hoanganh-6",
+        "type": "text",
+        "from": {
+          "id": "u-hoanganh",
+          "name": "Phạm Hoàng Anh",
+          "role": "customer"
+        },
+        "text": "Em nhận ảnh rồi, cảm ơn studio nhiều ạ!",
+        "sentAt": "2026-10-10T09:00:00+07:00",
+        "request": null,
+        "proposal": null
+      }
+    ]
+  }
+]

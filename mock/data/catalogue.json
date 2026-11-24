@@ -1,0 +1,156 @@
+{
+  "services": [
+    {
+      "id": "svc-ky-yeu",
+      "name": "Kỷ yếu lớp",
+      "shootTypes": [
+        "Kỷ yếu lớp"
+      ],
+      "fromPrice": 350000,
+      "priceUnit": "người",
+      "description": "Chụp kỷ yếu cho cả lớp, một người đại diện quản lý booking.",
+      "image": {
+        "src": "/illustrations/ky-yeu.svg",
+        "alt": "Hình minh hoạ một nhóm học sinh tung mũ trước cổng trường"
+      },
+      "packages": [
+        {
+          "id": "pkg-ky-yeu-lop",
+          "name": "Gói Kỷ yếu lớp · 35 học sinh",
+          "durationMinutes": 120,
+          "editedPhotos": 30,
+          "price": 12250000,
+          "priceUnit": "gói",
+          "description": "Trọn gói cho lớp 35 học sinh: 2 giờ chụp, 30 ảnh chỉnh."
+        }
+      ],
+      "samples": [
+        {
+          "id": "smp-ky-yeu-1",
+          "src": "/illustrations/ky-yeu-1.svg",
+          "alt": "Hình minh hoạ cả lớp xếp hàng trên bậc thềm"
+        },
+        {
+          "id": "smp-ky-yeu-2",
+          "src": "/illustrations/ky-yeu-2.svg",
+          "alt": "Hình minh hoạ bạn bè khoác vai dưới sân trường"
+        }
+      ]
+    },
+    {
+      "id": "svc-tot-nghiep",
+      "name": "Tốt nghiệp",
+      "shootTypes": [
+        "Tốt nghiệp cá nhân",
+        "Tốt nghiệp nhóm"
+      ],
+      "fromPrice": 1800000,
+      "priceUnit": "gói",
+      "description": "Chụp tốt nghiệp trong phòng chụp, có thể kèm makeup và thuê áo cử nhân.",
+      "image": {
+        "src": "/illustrations/tot-nghiep.svg",
+        "alt": "Hình minh hoạ tân cử nhân cầm bằng tốt nghiệp"
+      },
+      "packages": [
+        {
+          "id": "pkg-tn-premium",
+          "name": "Gói Tốt nghiệp Premium",
+          "durationMinutes": 120,
+          "editedPhotos": 30,
+          "price": 1800000,
+          "priceUnit": "gói",
+          "description": "2 giờ chụp, 30 ảnh chỉnh, đã gồm makeup."
+        }
+      ],
+      "samples": [
+        {
+          "id": "smp-tot-nghiep-1",
+          "src": "/illustrations/tot-nghiep-1.svg",
+          "alt": "Hình minh hoạ áo cử nhân và mũ tốt nghiệp trên ghế"
+        },
+        {
+          "id": "smp-tot-nghiep-2",
+          "src": "/illustrations/tot-nghiep-2.svg",
+          "alt": "Hình minh hoạ bó hoa và cuộn bằng tốt nghiệp"
+        }
+      ]
+    },
+    {
+      "id": "svc-chan-dung",
+      "name": "Chân dung/CV",
+      "shootTypes": [
+        "Chân dung CV"
+      ],
+      "fromPrice": 690000,
+      "priceUnit": "gói",
+      "description": "Ảnh chân dung chuyên nghiệp cho CV và hồ sơ.",
+      "image": {
+        "src": "/illustrations/chan-dung.svg",
+        "alt": "Hình minh hoạ khung ảnh chân dung trên nền xám"
+      },
+      "packages": [
+        {
+          "id": "pkg-cv-co-ban",
+          "name": "Gói Chân dung CV",
+          "durationMinutes": 60,
+          "editedPhotos": 5,
+          "price": 690000,
+          "priceUnit": "gói",
+          "description": "1 giờ chụp, 5 ảnh chỉnh."
+        }
+      ],
+      "samples": [
+        {
+          "id": "smp-chan-dung-1",
+          "src": "/illustrations/chan-dung-1.svg",
+          "alt": "Hình minh hoạ áo vest và cà vạt trên móc"
+        },
+        {
+          "id": "smp-chan-dung-2",
+          "src": "/illustrations/chan-dung-2.svg",
+          "alt": "Hình minh hoạ đèn chiếu và phông nền phòng chụp"
+        }
+      ]
+    }
+  ],
+  "extras": [
+    {
+      "id": "makeup",
+      "name": "Makeup",
+      "description": "Trang điểm trước giờ chụp.",
+      "minutesBefore": 60
+    },
+    {
+      "id": "costume",
+      "name": "Thuê áo cử nhân",
+      "description": "Áo, mũ cử nhân theo cỡ của bạn.",
+      "minutesBefore": null
+    }
+  ],
+  "reviews": [
+    {
+      "id": "rv-1",
+      "author": "Phạm Hoàng Anh",
+      "serviceId": "svc-tot-nghiep",
+      "rating": 5,
+      "text": "Makeup nhẹ nhàng, ảnh chỉnh rất tự nhiên.",
+      "date": "2026-10-12"
+    },
+    {
+      "id": "rv-2",
+      "author": "Đại diện lớp 12A5",
+      "serviceId": "svc-ky-yeu",
+      "rating": 5,
+      "text": "Cả lớp 40 bạn mà studio sắp xếp rất nhanh.",
+      "date": "2026-06-20"
+    },
+    {
+      "id": "rv-3",
+      "author": "Quốc Huy",
+      "serviceId": "svc-chan-dung",
+      "rating": 4,
+      "text": "Ảnh CV đẹp, nhận file đúng hẹn.",
+      "date": "2026-09-03"
+    }
+  ]
+}

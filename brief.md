@@ -416,3 +416,47 @@ ok thêm 15 dòng vào bảng rồi commit
 
 (Ngữ cảnh: sau Prompt 6, trợ lý báo 15 endpoint của 07–11 chưa có trong bảng endpoint của docs/api/README.md
 vì Prompt 5 và 6 không cho sửa bảng; 16 + 15 = 31 dòng.)
+
+
+## Prompt 8: Khung mock và các endpoint 01–05
+
+Đọc CLAUDE.md, toàn bộ docs/api/ (README.md và 01–11), docs/pa3/po-decisions.md,
+docs/pa3/rubric.pdf mục "The mock — mock/server.mjs", và tools/contract-check-README.md.
+
+Tạo mock/server.mjs và mock/data/*.json. KHÔNG sửa docs/api/, CLAUDE.md, FRONTEND.md hay file nào khác.
+Nếu hợp đồng thiếu hoặc mâu thuẫn, DỪNG và báo cho tôi, không tự sửa hợp đồng.
+
+YÊU CẦU CHUNG CỦA MOCK (rubric):
+- Chạy bằng: node mock/server.mjs. CHỈ dùng module có sẵn của Node (node:http, node:fs, node:path, node:url…).
+  Không package.json, không npm install, không import thư viện ngoài.
+- Port lấy từ biến PORT, mặc định 3001.
+- Khi khởi động đọc toàn bộ mock/data/*.json vào bộ nhớ; mọi thay đổi chỉ giữ trong bộ nhớ;
+  khởi động lại thì về đúng dữ liệu ban đầu. Dữ liệu ban đầu kể đúng câu chuyện trong hợp đồng
+  (c-linh Đang tư vấn, Mai bận 08:00–12:00 ngày 24/10, GS-1021/1022/1023, chưa có GS-1024…).
+- MOCK_MODE:
+  normal (mặc định): trả lời sau khoảng 150 ms;
+  slow: sau 2 giây;
+  error: mọi request TRỪ POST /api/auth/login trả 500 theo dạng lỗi chung (code SERVER);
+  empty: MỌI mảng trong câu trả lời thành [], kể cả mảng nằm trong object (vd. messages của một hội thoại);
+         object đơn lẻ vẫn trả bình thường. Áp dụng khi trả lời, không xóa dữ liệu trong bộ nhớ.
+- Đăng nhập: chấp nhận đúng các tài khoản trong bảng Demo accounts của FRONTEND.md; token dạng
+  "token-<userId>" để VẪN DÙNG ĐƯỢC sau khi mock khởi động lại. Các request khác đọc header
+  Authorization: Bearer <token> để biết ai gọi; thiếu hoặc sai token → 401; sai vai trò → 403,
+  đúng cột Vai trò trong bảng endpoint của README.
+- In ra console một dòng cho mỗi request: method, path, status (vd. "GET /api/bookings 200").
+- Đường dẫn không có trong bảng endpoint → 404 theo dạng lỗi chung.
+- Mọi câu trả lời là JSON, header Content-Type: application/json; charset=utf-8.
+
+PHẠM VI PROMPT NÀY: khung server ở trên, toàn bộ dữ liệu ban đầu (cho cả 01–11), và các endpoint của
+01-auth.md, 02-catalogue.md, 03-conversations.md, 04-schedule.md, 05-proposals.md — đúng body, đúng
+câu trả lời, đúng thứ tự kiểm tra lỗi, đúng chuyển trạng thái tự động của hội thoại (PO #4).
+Endpoint của 06–11 tạm trả 501 theo dạng lỗi chung; sẽ làm ở prompt sau.
+Tổ chức code để dễ thêm endpoint: một bảng route (method + mẫu path → handler), helper đọc body JSON,
+helper trả lỗi, helper áp dụng MOCK_MODE.
+
+KIỂM TRA TRƯỚC KHI BÁO XONG:
+1. Khởi động mock mới, chạy: node tools/contract-check.mjs
+   Mọi ví dụ của README.md và 01–05 phải PASS (06–11 FAIL là bình thường ở prompt này). In kết quả.
+2. In: git diff --stat (chỉ có mock/), và git diff -- docs/api (phải trống).
+3. Chứng minh không có import ngoài node:* trong mock/server.mjs.
+Không commit.

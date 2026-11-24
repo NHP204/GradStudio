@@ -1,0 +1,97 @@
+[
+  {
+    "id": "u-linh",
+    "name": "Linh",
+    "fullName": "Nguyễn Thùy Linh",
+    "role": "customer",
+    "email": "linh@gradstudio.test",
+    "password": "linh-demo"
+  },
+  {
+    "id": "u-bao",
+    "name": "Bảo",
+    "fullName": "Hồ Gia Bảo",
+    "role": "customer",
+    "email": "bao@gradstudio.test",
+    "password": "bao-demo"
+  },
+  {
+    "id": "u-khoa",
+    "name": "Khoa",
+    "fullName": "Trần Minh Khoa",
+    "role": "customer",
+    "email": null,
+    "password": null
+  },
+  {
+    "id": "u-han",
+    "name": "Hân",
+    "fullName": "Lê Ngọc Hân",
+    "role": "customer",
+    "email": null,
+    "password": null
+  },
+  {
+    "id": "u-trang",
+    "name": "Trang",
+    "fullName": "Đỗ Thu Trang",
+    "role": "customer",
+    "email": null,
+    "password": null
+  },
+  {
+    "id": "u-hoanganh",
+    "name": "Hoàng Anh",
+    "fullName": "Phạm Hoàng Anh",
+    "role": "customer",
+    "email": null,
+    "password": null
+  },
+  {
+    "id": "u-thao",
+    "name": "Thảo",
+    "fullName": "Thảo",
+    "role": "admin",
+    "email": "thao@gradstudio.test",
+    "password": "thao-demo",
+    "createdAt": "2026-09-01T09:00:00+07:00"
+  },
+  {
+    "id": "u-mai",
+    "name": "Mai",
+    "fullName": "Mai",
+    "role": "staff",
+    "skill": "makeup",
+    "skillName": "Makeup",
+    "email": "mai@gradstudio.test",
+    "password": "mai-demo"
+  },
+  {
+    "id": "u-tuan",
+    "name": "Tuấn",
+    "fullName": "Tuấn",
+    "role": "staff",
+    "skill": "photographer",
+    "skillName": "Thợ chụp",
+    "email": "tuan@gradstudio.test",
+    "password": "tuan-demo"
+  },
+  {
+    "id": "u-ha",
+    "name": "Hà",
+    "fullName": "Hà",
+    "role": "staff",
+    "skill": "photographer",
+    "skillName": "Thợ chụp",
+    "email": null,
+    "password": null
+  },
+  {
+    "id": "u-superadmin",
+    "name": "Superadmin",
+    "fullName": "Superadmin",
+    "role": "superadmin",
+    "email": "superadmin@gradstudio.test",
+    "password": "superadmin-demo"
+  }
+]

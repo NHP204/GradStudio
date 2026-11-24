@@ -1,0 +1,158 @@
+[
+  {
+    "code": "GS-1021",
+    "status": "Hoàn thành",
+    "customer": {
+      "id": "u-hoanganh",
+      "name": "Phạm Hoàng Anh"
+    },
+    "conversationId": "c-hoanganh",
+    "package": {
+      "id": "pkg-cv-co-ban",
+      "name": "Gói Chân dung CV",
+      "durationMinutes": 60,
+      "editedPhotos": 5
+    },
+    "shootType": "Chân dung CV",
+    "extras": [],
+    "date": "2026-10-03",
+    "makeup": null,
+    "shoot": {
+      "start": "09:00",
+      "end": "10:00",
+      "staff": {
+        "id": "u-ha",
+        "name": "Hà"
+      },
+      "room": {
+        "id": "room-a",
+        "name": "Phòng A"
+      }
+    },
+    "price": 690000,
+    "deposit": 207000,
+    "remainder": 483000,
+    "paid": 690000,
+    "payments": {
+      "deposit": {
+        "amount": 207000,
+        "status": "Đã thanh toán"
+      },
+      "remainder": {
+        "amount": 483000,
+        "status": "Đã thanh toán"
+      }
+    },
+    "finalLink": "https://files.gradstudio.test/GS-1021"
+  },
+  {
+    "code": "GS-1022",
+    "status": "Chờ cọc 30%",
+    "customer": {
+      "id": "u-trang",
+      "name": "Đỗ Thu Trang"
+    },
+    "conversationId": "c-trang",
+    "package": {
+      "id": "pkg-tn-premium",
+      "name": "Gói Tốt nghiệp Premium",
+      "durationMinutes": 120,
+      "editedPhotos": 30
+    },
+    "shootType": "Tốt nghiệp cá nhân",
+    "extras": [
+      "makeup"
+    ],
+    "date": "2026-10-25",
+    "makeup": {
+      "start": "09:00",
+      "end": "10:00",
+      "staff": {
+        "id": "u-mai",
+        "name": "Mai"
+      }
+    },
+    "shoot": {
+      "start": "10:00",
+      "end": "12:00",
+      "staff": {
+        "id": "u-ha",
+        "name": "Hà"
+      },
+      "room": {
+        "id": "room-a",
+        "name": "Phòng A"
+      }
+    },
+    "price": 1800000,
+    "deposit": 540000,
+    "remainder": 1260000,
+    "paid": 0,
+    "payments": {
+      "deposit": {
+        "amount": 540000,
+        "status": "Chưa thanh toán"
+      },
+      "remainder": {
+        "amount": 1260000,
+        "status": "Chưa thanh toán"
+      }
+    },
+    "finalLink": null
+  },
+  {
+    "code": "GS-1023",
+    "status": "Đã đặt lịch",
+    "customer": {
+      "id": "u-bao",
+      "name": "Hồ Gia Bảo"
+    },
+    "conversationId": "c-bao",
+    "package": {
+      "id": "pkg-ky-yeu-lop",
+      "name": "Gói Kỷ yếu lớp · 35 học sinh",
+      "durationMinutes": 120,
+      "editedPhotos": 30
+    },
+    "shootType": "Kỷ yếu lớp",
+    "extras": [
+      "makeup"
+    ],
+    "date": "2026-10-24",
+    "makeup": {
+      "start": "08:00",
+      "end": "12:00",
+      "staff": {
+        "id": "u-mai",
+        "name": "Mai"
+      }
+    },
+    "shoot": {
+      "start": "10:00",
+      "end": "12:00",
+      "staff": {
+        "id": "u-tuan",
+        "name": "Tuấn"
+      },
+      "room": {
+        "id": "room-a",
+        "name": "Phòng A"
+      }
+    },
+    "price": 12250000,
+    "deposit": 3675000,
+    "remainder": 8575000,
+    "paid": 3675000,
+    "payments": {
+      "deposit": {
+        "amount": 3675000,
+        "status": "Đã thanh toán"
+      },
+      "remainder": {
+        "amount": 8575000,
+        "status": "Chưa thanh toán"
+      }
+    },
+    "finalLink": null
+  }
+]

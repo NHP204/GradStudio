@@ -1,0 +1,50 @@
+[
+  {
+    "id": "j-1023-makeup",
+    "staffId": "u-mai",
+    "bookingCode": "GS-1023",
+    "kind": "Makeup",
+    "date": "2026-10-24",
+    "start": "08:00",
+    "end": "12:00",
+    "place": "Phòng makeup",
+    "customer": {
+      "id": "u-bao",
+      "name": "Hồ Gia Bảo"
+    },
+    "note": "Makeup cho lớp 12A3 (35 học sinh).",
+    "status": "Chưa bắt đầu"
+  },
+  {
+    "id": "j-1023-shoot",
+    "staffId": "u-tuan",
+    "bookingCode": "GS-1023",
+    "kind": "Chụp ảnh",
+    "date": "2026-10-24",
+    "start": "10:00",
+    "end": "12:00",
+    "place": "Phòng A",
+    "customer": {
+      "id": "u-bao",
+      "name": "Hồ Gia Bảo"
+    },
+    "note": "Chụp kỷ yếu lớp 12A3 — Gói Kỷ yếu lớp · 35 học sinh.",
+    "status": "Chưa bắt đầu"
+  },
+  {
+    "id": "j-1023-edit",
+    "staffId": "u-tuan",
+    "bookingCode": "GS-1023",
+    "kind": "Chỉnh ảnh",
+    "date": null,
+    "start": null,
+    "end": null,
+    "place": null,
+    "customer": {
+      "id": "u-bao",
+      "name": "Hồ Gia Bảo"
+    },
+    "note": "Chỉnh 30 ảnh khách chọn, sau khi khách chọn ảnh.",
+    "status": "Chưa bắt đầu"
+  }
+]

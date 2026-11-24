@@ -248,3 +248,28 @@ nằm trong `<fieldset>`; avatar chữ cái đầu; tên khách dài xuống dò
 - Tự làm (By hand): không.
 - Đã kiểm tra: `git diff` chỉ đổi `docs/api/README.md`; `node tools/contract-check.mjs` — 84 ví dụ trong 12 file,
   "every endpoint in the table has an example (31/31)", không còn ví dụ nào ngoài bảng; 84 FAIL đều là ECONNREFUSED (chưa có mock).
+
+## 2026-11-24 — Mock: khung server, dữ liệu ban đầu, endpoint 01–05 (Prompt 8)
+
+- Công cụ: Claude CLI.
+- Yêu cầu: Prompt 8 trong brief.md — `mock/server.mjs` (chỉ module `node:*`, PORT mặc định 3001, MOCK_MODE normal/slow/error/empty,
+  token `token-<userId>`, log mỗi request, 404 cho đường dẫn lạ) và `mock/data/*.json` cho cả 01–11; làm các endpoint của 01–05,
+  06–11 tạm trả 501; không sửa `docs/api/`.
+- Giữ lại (Kept): bảng route (method + mẫu path + vai trò → handler), helper đọc body JSON, helper lỗi, helper MOCK_MODE;
+  vai trò kiểm ở bảng route (401 → 403) rồi handler kiểm 404 / chủ / 400 / 409 đúng thứ tự trong hợp đồng; hội thoại tự chuyển
+  (Admin trả lời lần đầu → Đang tư vấn, khách đồng ý → Đã chốt lịch, PO #4); kiểm tra trùng theo người và phòng, gợi ý 13:00/14:00/15:00;
+  dữ liệu catalogue, GS-1021–1023, nhân viên, phòng, khung bận lấy thẳng từ khối answer trong `docs/api/` để khớp từng chữ.
+- Đã sửa (Changed): không.
+- Loại bỏ (Rejected): không có.
+- Tự làm (By hand): không.
+- Lỗi/thiếu sót phát hiện: prompt mâu thuẫn — ví dụ `POST /api/bookings` → 409 nằm trong `05-proposals.md` (phải PASS) nhưng
+  endpoint thuộc 06 (phải 501). Trợ lý báo và làm luôn `POST /api/bookings` theo `06-bookings.md`; 3 ví dụ POST của 06 cũng PASS.
+  Giờ trong ví dụ 05 (17:40, 17:45) khác đồng hồ cố định của mock (17:34, 17:35): contract-check chỉ ghi `note`, không FAIL;
+  chưa sửa hợp đồng vì prompt cấm.
+- Điểm trợ lý tự quyết (chờ duyệt): người dùng có `name` (đăng nhập, "Linh") và `fullName` (hội thoại, "Nguyễn Thùy Linh");
+  Hà và 4 khách ngoài Demo accounts không có mật khẩu; tin nhắn cũ của c-trang/c-bao/c-hoanganh tự viết; đồng hồ cố định
+  bắt đầu 17:29 ngày 22/10, mỗi lần ghi +1 phút; 501 dùng code `SERVER`; chế độ empty chỉ áp cho câu trả lời thành công.
+- Đã kiểm tra: mock mới + `node tools/contract-check.mjs` — 29/29 ví dụ của README và 01–05 PASS (36/84 tổng, 48 FAIL ở 06–11 là 501);
+  thử tay MOCK_MODE error (login 200, request khác 500 SERVER), empty (`messages: []` trong hội thoại), slow (~2,0 s), token sau khi
+  khởi động lại, 404 đường dẫn lạ, 401 token sai, header `application/json; charset=utf-8`, log "POST /api/auth/login 401";
+  `git diff -- docs/api` trống; `grep import mock/server.mjs` chỉ có `node:http`, `node:fs`, `node:path`, `node:url`; không có package.json.
