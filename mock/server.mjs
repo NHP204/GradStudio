@@ -383,7 +383,7 @@ function answerProposal(ctx) {
   return [200, { proposal: p, message: m, conversation: convRef(c) }];
 }
 
-// ------------------------------------------------------------------ handlers: 06 bookings (POST only — needed by an example in 05)
+// ------------------------------------------------------------------ handlers: 06 bookings
 
 function postBooking(ctx) {
   const b = jsonBody(ctx);
@@ -430,7 +430,356 @@ function postBooking(ctx) {
   return [201, { booking: bk }];
 }
 
-const notYet = () => fail(501, 'SERVER', 'Endpoint này chưa có trong mock (prompt sau).');
+const isOwner = (b, u) => b.customer.id === u.id;
+const isAssigned = (b, u) => [b.makeup?.staff.id, b.shoot.staff.id].includes(u.id) || db.jobs.some((j) => j.bookingCode === b.code && j.staffId === u.id);
+
+/** 404, then 403 unless the caller is an admin, the owner, or (when allowed) a staff member on it. */
+function findBooking(ctx, { staff = false, message = 'Bạn không có quyền xem booking này.' } = {}) {
+  const b = booking(ctx.params.code);
+  if (!b) notFound(`Không tìm thấy booking ${ctx.params.code}.`);
+  const u = ctx.user;
+  const ok = u.role === 'admin' || (u.role === 'customer' && isOwner(b, u)) || (staff && u.role === 'staff' && isAssigned(b, u));
+  if (!ok) forbidden(message);
+  return b;
+}
+
+/** The slot of a booking, as parseSlot would give it (for re-checks). */
+function slotOf(b) {
+  return {
+    date: b.date, shootStart: b.shoot.start, pkg: packageById(b.package.id), extras: b.extras, makeup: !!b.makeup,
+    photographer: user(b.shoot.staff.id), makeupArtist: b.makeup ? user(b.makeup.staff.id) : null, room: room(b.shoot.room.id),
+  };
+}
+
+const lc = (s) => s.charAt(0).toLowerCase() + s.slice(1);
+
+/** Booking now Đã đặt lịch: hold people and room, assign the jobs, schedule the reminder. */
+function holdSlot(b) {
+  releaseSlot(b.code);
+  const label = (what) => `${what} ${b.shootType} · ${b.code}`;
+  if (b.makeup) db.busy.push({ date: b.date, staffId: b.makeup.staff.id, roomId: null, start: b.makeup.start, end: b.makeup.end, label: label('Makeup'), bookingId: b.code });
+  db.busy.push({ date: b.date, staffId: b.shoot.staff.id, roomId: null, start: b.shoot.start, end: b.shoot.end, label: label('Chụp'), bookingId: b.code });
+  db.busy.push({ date: b.date, staffId: null, roomId: b.shoot.room.id, start: b.shoot.start, end: b.shoot.end, label: b.code, bookingId: b.code });
+  syncJobs(b);
+  syncReminder(b);
+}
+function releaseSlot(code) {
+  db.busy = db.busy.filter((x) => x.bookingId !== code);
+}
+
+function syncJobs(b) {
+  const n = b.code.slice(3);
+  const customer = { id: b.customer.id, name: b.customer.name };
+  const want = [];
+  if (b.makeup) want.push({ id: `j-${n}-makeup`, staffId: b.makeup.staff.id, kind: 'Makeup', date: b.date, start: b.makeup.start, end: b.makeup.end, place: 'Phòng makeup', note: `Makeup chụp ${lc(b.shootType)}.` });
+  want.push({ id: `j-${n}-shoot`, staffId: b.shoot.staff.id, kind: 'Chụp ảnh', date: b.date, start: b.shoot.start, end: b.shoot.end, place: b.shoot.room.name, note: `Chụp ${lc(b.shootType)} — ${b.package.name}.` });
+  want.push({ id: `j-${n}-edit`, staffId: b.shoot.staff.id, kind: 'Chỉnh ảnh', date: null, start: null, end: null, place: null, note: `Chỉnh ${b.package.editedPhotos} ảnh khách chọn, sau khi khách chọn ảnh.` });
+  for (const w of want) {
+    const j = db.jobs.find((x) => x.id === w.id);
+    if (j) Object.assign(j, { staffId: w.staffId, date: w.date, start: w.start, end: w.end, place: w.place }); // keep note and status
+    else db.jobs.push({ id: w.id, staffId: w.staffId, bookingCode: b.code, kind: w.kind, date: w.date, start: w.start, end: w.end, place: w.place, customer, note: w.note, status: 'Chưa bắt đầu' });
+  }
+  db.jobs = db.jobs.filter((j) => j.bookingCode !== b.code || want.some((w) => w.id === j.id));
+}
+
+function reminderTimes(b) {
+  const first = b.makeup || b.shoot;
+  const what = b.makeup ? 'Makeup' : 'Chụp ảnh';
+  const at = Date.parse(`${b.date}T${first.start}:00+07:00`) - db.settings.reminderHoursBefore * 3600_000;
+  return { milestone: `${what} ${first.start} · ${ddmmyyyy(b.date)}`, sendAt: iso(at) };
+}
+function syncReminder(b) {
+  const r = db.reminders.find((x) => x.bookingCode === b.code);
+  if (!r) db.reminders.push({ id: `r-${b.code}`, bookingCode: b.code, ...reminderTimes(b), channels: ['email', 'account'], emailStatus: 'Đã lên lịch' });
+  else if (r.emailStatus === 'Đã lên lịch') Object.assign(r, reminderTimes(b));
+}
+
+function listBookings(ctx) {
+  const list = db.bookings.filter((b) => ctx.user.role === 'admin' || isOwner(b, ctx.user)).sort((a, b) => a.code.localeCompare(b.code));
+  return [200, { bookings: list }];
+}
+
+const getBooking = (ctx) => [200, { booking: findBooking(ctx, { staff: true }) }];
+
+function patchBooking(ctx) {
+  const b = findBooking(ctx);
+  const body = jsonBody(ctx);
+  const errors = {};
+  priceFieldErrors(body, errors);
+  const current = [b.makeup?.staff.id, b.shoot.staff.id].filter(Boolean);
+  const slot = parseSlot({
+    date: body.date, shootStart: body.shootStart, packageId: b.package.id, extras: b.extras,
+    staffIds: body.staffIds === undefined ? current : body.staffIds, roomId: body.roomId === undefined ? b.shoot.room.id : body.roomId,
+  }, errors);
+  if (['Hoàn thành', 'Đã hủy'].includes(b.status)) conflict(`Booking ${b.code} đã ${b.status}, không đổi giờ được.`);
+  const reasons = clashReasons(slot, slot.shootStart, b.code);
+  if (reasons.length) conflict('Giờ mới bị trùng lịch.', { reasons, suggestions: suggestionsFor(slot, b.code) });
+  const w = windowsAt(slot, slot.shootStart);
+  Object.assign(b, { date: slot.date, makeup: w.makeup, shoot: w.shoot }); // PO #5: status stays
+  if (b.status === 'Đã đặt lịch') holdSlot(b); // busy blocks, jobs and the reminder follow the new time
+  return [200, { booking: b }];
+}
+
+function cancelBooking(ctx) {
+  const b = findBooking(ctx);
+  if (!['Chờ cọc 30%', 'Đã đặt lịch'].includes(b.status)) conflict(`Booking ${b.code} đã ${b.status}, không hủy được.`);
+  b.status = 'Đã hủy'; // PO #3: paid and payments stay as they are
+  releaseSlot(b.code);
+  db.reminders = db.reminders.filter((r) => r.bookingCode !== b.code);
+  db.jobs = db.jobs.filter((j) => j.bookingCode !== b.code);
+  return [200, { booking: b }];
+}
+
+// ------------------------------------------------------------------ handlers: 07 payments
+
+const KINDS = { deposit: 'cọc 30%', remainder: 'phần còn lại 70%' };
+const hasSelection = (code) => (db.photos[code]?.selected.length || 0) > 0;
+
+function createPayment(ctx) {
+  const b = findBooking(ctx, { message: 'Bạn không có quyền thanh toán booking này.' });
+  const body = jsonBody(ctx);
+  const errors = {};
+  if (!Object.keys(KINDS).includes(body.kind)) errors.kind = 'Chọn cọc 30% hoặc phần còn lại 70%.';
+  priceFieldErrors(body, errors, ['amount']);
+  if (Object.keys(errors).length) badRequest(errors);
+  const kind = body.kind;
+  if (['Đã hủy', 'Hoàn thành'].includes(b.status)) conflict(`Booking ${b.code} đã ${b.status}, không thanh toán được.`);
+  if (b.payments[kind].status === 'Đã thanh toán') conflict(`Khoản ${KINDS[kind]} của ${b.code} đã được thanh toán.`);
+  if (kind === 'deposit' && b.status !== 'Chờ cọc 30%') conflict(`Booking ${b.code} không còn chờ cọc.`);
+  if (kind === 'remainder') {
+    if (b.status !== 'Đã đặt lịch' || b.payments.deposit.status !== 'Đã thanh toán') conflict('Chỉ thanh toán phần còn lại sau khi đã cọc và booking Đã đặt lịch.');
+    if (!hasSelection(b.code)) conflict('Bạn chưa chọn ảnh, chưa thanh toán được phần còn lại 70%.');
+  }
+  const p = { id: `PAY-${++counters.payment}`, bookingCode: b.code, kind, amount: b.payments[kind].amount, status: 'Chờ thanh toán' };
+  db.payments.push(p);
+  return [201, { payment: p, redirectUrl: `/test-payment/${p.id}` }];
+}
+
+/** 404, then 403 unless the caller owns the booking of the payment. */
+function ownPayment(ctx) {
+  const p = db.payments.find((x) => x.id === ctx.params.id);
+  if (!p) notFound(`Không tìm thấy lần thanh toán ${ctx.params.id}.`);
+  const b = booking(p.bookingCode);
+  if (!isOwner(b, ctx.user)) forbidden('Bạn không có quyền xem lần thanh toán này.');
+  return { p, b };
+}
+
+const getPayment = (ctx) => [200, { payment: ownPayment(ctx).p }];
+
+function paymentResult(ctx) {
+  const { p, b } = ownPayment(ctx);
+  const body = jsonBody(ctx);
+  if (!['success', 'failed'].includes(body.outcome)) badRequest({ outcome: 'Kết quả là success hoặc failed.' });
+  if (p.status !== 'Chờ thanh toán') conflict(`Lần thanh toán ${p.id} đã có kết quả. Hãy tạo lần thanh toán mới.`);
+  if (body.outcome === 'success' && (b.status === 'Đã hủy' || b.payments[p.kind].status === 'Đã thanh toán')) {
+    conflict(b.status === 'Đã hủy' ? `Booking ${b.code} đã hủy.` : `Khoản ${KINDS[p.kind]} của ${b.code} đã được thanh toán.`);
+  }
+  let reason = null;
+  let message;
+  if (body.outcome === 'failed') {
+    p.status = 'Thất bại'; // PO #7: the booking stays as it is
+    message = p.kind === 'deposit' ? 'Thanh toán không thành công, booking vẫn chờ cọc.' : 'Thanh toán không thành công, booking vẫn chờ thanh toán 70%.';
+  } else {
+    p.status = 'Thành công';
+    b.payments[p.kind].status = 'Đã thanh toán';
+    b.paid += p.amount;
+    if (p.kind === 'deposit') {
+      const reasons = clashReasons(slotOf(b), b.shoot.start, b.code); // R4: re-check people and room
+      if (reasons.length) {
+        reason = `${reasons.join(' ')} Giờ này không còn trống.`; // PO #8: money recorded, booking still Chờ cọc 30%
+        message = 'Thanh toán thành công nhưng giờ này không còn trống, booking vẫn chờ cọc. Studio sẽ liên hệ bạn.';
+      } else {
+        b.status = 'Đã đặt lịch';
+        holdSlot(b);
+        message = 'Thanh toán thành công. Lịch chụp đã được giữ.';
+      }
+    } else {
+      message = 'Thanh toán thành công. Danh sách ảnh đã chọn được khoá.'; // PO #9; booking stays Đã đặt lịch
+    }
+  }
+  return [200, { payment: p, booking: { code: b.code, status: b.status, payments: b.payments }, slotHeld: b.status === 'Đã đặt lịch', reason, message }];
+}
+
+// ------------------------------------------------------------------ handlers: 08 reminders
+
+function listReminders(ctx) {
+  const mine = new Set(db.bookings.filter((b) => isOwner(b, ctx.user)).map((b) => b.code));
+  return [200, { reminders: db.reminders.filter((r) => mine.has(r.bookingCode)).sort((a, b) => a.sendAt.localeCompare(b.sendAt)) }];
+}
+
+// ------------------------------------------------------------------ handlers: 09 jobs
+
+const KIND_ORDER = ['Makeup', 'Chụp ảnh', 'Chỉnh ảnh'];
+const JOB_STATUSES = ['Chưa bắt đầu', 'Đang làm', 'Hoàn thành'];
+const publicJob = ({ staffId, ...j }) => j;
+
+function listJobs(ctx) {
+  const list = db.jobs
+    .filter((j) => j.staffId === ctx.user.id)
+    .sort((a, b) => a.bookingCode.localeCompare(b.bookingCode) || KIND_ORDER.indexOf(a.kind) - KIND_ORDER.indexOf(b.kind));
+  return [200, { jobs: list.map(publicJob) }];
+}
+
+function patchJob(ctx) {
+  const j = db.jobs.find((x) => x.id === ctx.params.id);
+  if (!j) notFound('Không tìm thấy việc.');
+  if (j.staffId !== ctx.user.id) forbidden('Đây không phải việc được giao cho bạn.');
+  const body = jsonBody(ctx);
+  if (!JOB_STATUSES.includes(body.status)) badRequest({ status: 'Chọn Chưa bắt đầu, Đang làm hoặc Hoàn thành.' });
+  j.status = body.status; // PO #2: the booking's status does not change
+  const b = booking(j.bookingCode);
+  return [200, { job: publicJob(j), booking: { code: b.code, status: b.status } }];
+}
+
+// ------------------------------------------------------------------ handlers: 10 photos
+
+const MAX_PHOTO = 5 * 1024 * 1024;
+
+/** multipart/form-data → [{name, filename, type, data}], read with Buffer only. null if not multipart. */
+function parseMultipart(buf, contentType) {
+  const m = /^multipart\/form-data;.*boundary=(?:"([^"]+)"|([^;\s]+))/i.exec(contentType || '');
+  if (!m) return null;
+  const sep = Buffer.from(`--${m[1] || m[2]}`);
+  const parts = [];
+  let pos = buf.indexOf(sep);
+  while (pos !== -1) {
+    let start = pos + sep.length;
+    if (buf.subarray(start, start + 2).toString() === '--') break; // closing boundary
+    start += 2; // CRLF after the boundary
+    const next = buf.indexOf(sep, start);
+    if (next === -1) break;
+    const part = buf.subarray(start, next - 2); // CRLF before the next boundary
+    const headEnd = part.indexOf('\r\n\r\n');
+    if (headEnd !== -1) {
+      const head = part.subarray(0, headEnd).toString('utf8');
+      const disp = /content-disposition:[^\r\n]*/i.exec(head)?.[0] || '';
+      parts.push({
+        name: /\bname="([^"]*)"/i.exec(disp)?.[1],
+        filename: /\bfilename="([^"]*)"/i.exec(disp)?.[1] ?? null,
+        type: (/content-type:\s*([^\r\n;]+)/i.exec(head)?.[1] || '').trim().toLowerCase(),
+        data: part.subarray(headEnd + 4),
+      });
+    }
+    pos = next;
+  }
+  return parts;
+}
+
+const galleryOf = (code) => (db.photos[code] ||= { selected: [], photos: [] });
+const isLocked = (b) => b.payments.remainder.status === 'Đã thanh toán';
+
+function uploadPhoto(ctx) {
+  const b = booking(ctx.params.code);
+  if (!b) notFound(`Không tìm thấy booking ${ctx.params.code}.`);
+  if (!isAssigned(b, ctx.user)) forbidden('Bạn không được giao trong booking này.');
+  const parts = parseMultipart(ctx.raw, ctx.req.headers['content-type']);
+  const file = parts?.find((p) => p.name === 'file' && p.filename !== null);
+  const errors = {};
+  if (!file) errors.file = 'Vui lòng chọn một ảnh.';
+  else if (!['image/jpeg', 'image/png'].includes(file.type)) errors.file = 'Chỉ nhận ảnh JPEG hoặc PNG.';
+  else if (file.data.length > MAX_PHOTO) errors.file = 'Ảnh tối đa 5 MB.';
+  const altPart = parts?.find((p) => p.name === 'alt' && p.filename === null);
+  const alt = altPart ? altPart.data.toString('utf8').trim() : '';
+  if (alt.length > 200) errors.alt = 'Mô tả ảnh tối đa 200 ký tự.';
+  if (Object.keys(errors).length) badRequest(errors);
+  if (b.status !== 'Đã đặt lịch') conflict(`Booking ${b.code} không ở trạng thái Đã đặt lịch.`);
+  const g = galleryOf(b.code);
+  const id = `p-${String(g.photos.length + 1).padStart(2, '0')}`;
+  const photo = { id, url: '/illustrations/previews/placeholder.svg', alt: alt || `Ảnh xem trước ${id}` }; // the file itself is not kept
+  g.photos.push(photo);
+  return [201, { photo }];
+}
+
+function getPhotos(ctx) {
+  const b = findBooking(ctx, { staff: true, message: 'Bạn không có quyền xem ảnh của booking này.' });
+  const g = galleryOf(b.code);
+  return [200, { limit: b.package.editedPhotos, selected: g.selected, locked: isLocked(b), photos: g.photos }];
+}
+
+function putSelection(ctx) {
+  const b = findBooking(ctx, { message: 'Bạn không có quyền chọn ảnh của booking này.' });
+  const g = galleryOf(b.code);
+  const limit = b.package.editedPhotos;
+  const ids = jsonBody(ctx).photoIds;
+  let err = null;
+  if (!Array.isArray(ids) || !ids.length || ids.some((x) => !isStr(x))) err = `Chọn từ 1 đến ${limit} ảnh.`;
+  else if (ids.length > limit) err = `Chọn tối đa ${limit} ảnh (bạn đã chọn ${ids.length}).`;
+  else if (new Set(ids).size !== ids.length) err = 'Mỗi ảnh chỉ chọn một lần.';
+  else if (ids.some((id) => !g.photos.some((p) => p.id === id))) err = 'Có ảnh không thuộc booking này.';
+  if (err) badRequest({ photoIds: err });
+  if (isLocked(b)) conflict('Bạn đã thanh toán phần còn lại, danh sách ảnh đã khoá.'); // PO #9
+  if (b.status !== 'Đã đặt lịch') conflict(`Booking ${b.code} không ở trạng thái Đã đặt lịch.`);
+  g.selected = [...ids];
+  return [200, { limit, selected: g.selected, locked: isLocked(b) }];
+}
+
+function putFinalLink(ctx) {
+  const b = findBooking(ctx);
+  const { url } = jsonBody(ctx);
+  let ok = isStr(url) && url.startsWith('https://') && url.length <= 500;
+  if (ok) { try { new URL(url); } catch { ok = false; } }
+  if (!ok) badRequest({ url: 'Link phải bắt đầu bằng https://' });
+  if (b.status === 'Đã hủy') conflict(`Booking ${b.code} đã hủy.`);
+  b.finalLink = url;
+  return [200, { booking: b }];
+}
+
+function receivePhotos(ctx) {
+  const b = findBooking(ctx, { message: 'Bạn không có quyền nhận ảnh của booking này.' });
+  if (['Hoàn thành', 'Đã hủy'].includes(b.status)) conflict(`Booking ${b.code} đã ${b.status}.`);
+  const missing = [];
+  if (b.payments.remainder.status !== 'Đã thanh toán') missing.push('chưa thanh toán phần còn lại 70%');
+  if (!b.finalLink) missing.push('studio chưa thêm link file hoàn thiện');
+  if (missing.length) conflict(`Chưa nhận ảnh được: ${missing.join(' và ')}.`);
+  b.status = 'Hoàn thành';
+  const c = conversation(b.conversationId);
+  c.status = 'Hoàn thành'; // PO #4
+  return [200, { booking: b, conversation: convRef(c) }];
+}
+
+// ------------------------------------------------------------------ handlers: 11 admin
+
+const publicAdmin = (u) => ({ id: u.id, name: u.name, email: u.email, createdAt: u.createdAt });
+
+function listAdmins() {
+  const list = db.users.filter((u) => u.role === 'admin').sort((a, b) => a.createdAt.localeCompare(b.createdAt));
+  return [200, { admins: list.map(publicAdmin) }];
+}
+
+function createAdmin(ctx) {
+  const b = jsonBody(ctx);
+  const errors = {};
+  const name = isStr(b.name) ? b.name.trim() : '';
+  if (!name || name.length > 100) errors.name = 'Vui lòng nhập tên (1–100 ký tự).';
+  const email = isStr(b.email) ? b.email.trim().toLowerCase() : '';
+  if (!email || email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) errors.email = 'Email không đúng định dạng.';
+  if (!isStr(b.password) || b.password.length < 8) errors.password = 'Mật khẩu tối thiểu 8 ký tự.';
+  else if (b.password.length > 128) errors.password = 'Mật khẩu tối đa 128 ký tự.';
+  if (Object.keys(errors).length) badRequest(errors);
+  if (db.users.some((u) => u.email && u.email.toLowerCase() === email)) conflict(`Email ${email} đã có tài khoản.`);
+  let id = `u-${email.split('@')[0].replace(/[^a-z0-9-]/g, '-')}`;
+  for (let i = 2; user(id); i++) id = `${id.replace(/-\d+$/, '')}-${i}`;
+  const u = { id, name, fullName: name, role: 'admin', email, password: b.password, createdAt: tick() };
+  db.users.push(u); // can sign in right away
+  return [201, { admin: publicAdmin(u) }];
+}
+
+const getSettings = () => [200, db.settings];
+
+function putSettings(ctx) {
+  const b = jsonBody(ctx);
+  const errors = {};
+  const oh = b.openingHours;
+  if (!oh || typeof oh !== 'object' || Array.isArray(oh) || !isStr(oh.open) || !isStr(oh.close) || !HHMM.test(oh.open) || !HHMM.test(oh.close)) {
+    errors.openingHours = 'Nhập giờ mở và đóng cửa dạng HH:MM.';
+  } else if (toMin(oh.close) <= toMin(oh.open)) errors.openingHours = 'Giờ đóng cửa phải sau giờ mở cửa.';
+  const h = b.reminderHoursBefore;
+  if (!Number.isInteger(h) || h < 1 || h > 168) errors.reminderHoursBefore = 'Nhập số giờ từ 1 đến 168.';
+  if (Object.keys(errors).length) badRequest(errors);
+  db.settings = { openingHours: { open: oh.open, close: oh.close }, reminderHoursBefore: h };
+  for (const r of db.reminders) if (r.emailStatus === 'Đã lên lịch') Object.assign(r, reminderTimes(booking(r.bookingCode)));
+  return [200, db.settings];
+}
 
 // ------------------------------------------------------------------ routes (docs/api/README.md, mục 6)
 
@@ -450,25 +799,25 @@ const routes = [
   ['POST', '/api/conversations/:id/proposals', ['admin'], postProposal],
   ['POST', '/api/proposals/:id/answer', ['customer'], answerProposal],
   ['POST', '/api/bookings', ['admin'], postBooking],
-  ['GET', '/api/bookings', ['customer', 'admin'], notYet],
-  ['GET', '/api/bookings/:code', ['customer', 'admin', 'staff'], notYet],
-  ['PATCH', '/api/bookings/:code', ['admin'], notYet],
-  ['POST', '/api/bookings/:code/cancel', ['admin'], notYet],
-  ['POST', '/api/bookings/:code/payments', ['customer'], notYet],
-  ['GET', '/api/payments/:id', ['customer'], notYet],
-  ['POST', '/api/payments/:id/result', ['customer'], notYet],
-  ['GET', '/api/reminders', ['customer'], notYet],
-  ['GET', '/api/jobs', ['staff'], notYet],
-  ['PATCH', '/api/jobs/:id', ['staff'], notYet],
-  ['POST', '/api/bookings/:code/photos', ['staff'], notYet],
-  ['GET', '/api/bookings/:code/photos', ['customer', 'admin', 'staff'], notYet],
-  ['PUT', '/api/bookings/:code/selection', ['customer'], notYet],
-  ['PUT', '/api/bookings/:code/final-link', ['admin'], notYet],
-  ['POST', '/api/bookings/:code/receive', ['customer'], notYet],
-  ['GET', '/api/admins', ['superadmin'], notYet],
-  ['POST', '/api/admins', ['superadmin'], notYet],
-  ['GET', '/api/settings', ['superadmin'], notYet],
-  ['PUT', '/api/settings', ['superadmin'], notYet],
+  ['GET', '/api/bookings', ['customer', 'admin'], listBookings],
+  ['GET', '/api/bookings/:code', ['customer', 'admin', 'staff'], getBooking],
+  ['PATCH', '/api/bookings/:code', ['admin'], patchBooking],
+  ['POST', '/api/bookings/:code/cancel', ['admin'], cancelBooking],
+  ['POST', '/api/bookings/:code/payments', ['customer'], createPayment],
+  ['GET', '/api/payments/:id', ['customer'], getPayment],
+  ['POST', '/api/payments/:id/result', ['customer'], paymentResult],
+  ['GET', '/api/reminders', ['customer'], listReminders],
+  ['GET', '/api/jobs', ['staff'], listJobs],
+  ['PATCH', '/api/jobs/:id', ['staff'], patchJob],
+  ['POST', '/api/bookings/:code/photos', ['staff'], uploadPhoto],
+  ['GET', '/api/bookings/:code/photos', ['customer', 'admin', 'staff'], getPhotos],
+  ['PUT', '/api/bookings/:code/selection', ['customer'], putSelection],
+  ['PUT', '/api/bookings/:code/final-link', ['admin'], putFinalLink],
+  ['POST', '/api/bookings/:code/receive', ['customer'], receivePhotos],
+  ['GET', '/api/admins', ['superadmin'], listAdmins],
+  ['POST', '/api/admins', ['superadmin'], createAdmin],
+  ['GET', '/api/settings', ['superadmin'], getSettings],
+  ['PUT', '/api/settings', ['superadmin'], putSettings],
 ].map(([method, template, roles, handler]) => {
   const names = [];
   const re = new RegExp('^' + template.replace(/:(\w+)/g, (_, n) => { names.push(n); return '([^/]+)'; }) + '/?$');

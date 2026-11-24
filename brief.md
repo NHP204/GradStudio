@@ -460,3 +460,32 @@ KIỂM TRA TRƯỚC KHI BÁO XONG:
 2. In: git diff --stat (chỉ có mock/), và git diff -- docs/api (phải trống).
 3. Chứng minh không có import ngoài node:* trong mock/server.mjs.
 Không commit.
+
+## Prompt 9: Mock — endpoint 06–11
+
+Đọc CLAUDE.md, docs/api/ (README.md và 06–11), docs/pa3/po-decisions.md, mock/server.mjs và mock/data/.
+
+Chỉ sửa mock/server.mjs và mock/data/*.json. KHÔNG sửa docs/api/ hay file nào khác.
+Hợp đồng thiếu hoặc mâu thuẫn thì DỪNG và báo, không tự sửa hợp đồng.
+
+Làm các endpoint của 06-bookings.md, 07-payments.md, 08-reminders.md, 09-jobs.md, 10-photos.md, 11-admin.md —
+đúng body, đúng câu trả lời, đúng thứ tự kiểm tra lỗi, đúng các quyết định PO:
+- Booking: giá = giá gói do server tính, gửi kèm price/deposit/remainder/paid → 400 (PO #6);
+  tạo cần proposal Đã đồng ý; PATCH đổi giờ kiểm tra trùng (409 kèm reasons/suggestions), giữ trạng thái (PO #5);
+  hủy chỉ admin, chỉ khi Chờ cọc 30% hoặc Đã đặt lịch, nhả người/phòng, xóa nhắc lịch, giữ khoản đã thu (PO #3).
+- Thanh toán: mã PAY-1, PAY-2… tăng dần; redirectUrl "/test-payment/<id>"; failed giữ nguyên booking,
+  có message (PO #7); deposit success kiểm tra lại người/phòng → Đã đặt lịch, tạo việc được giao và nhắc lịch
+  (hoặc slotHeld false + reason nếu giờ đã bị chiếm, PO #8); khoản đã trả → 409; remainder chỉ khi đã chọn ảnh.
+- Việc: chỉ việc của mình (403), 3 trạng thái, không đổi trạng thái booking (PO #2).
+- Ảnh: upload multipart field "file" — tự đọc multipart bằng Buffer (không thư viện), kiểm tra
+  Content-Type của phần file (image/jpeg, image/png) và kích thước ≤ 5 MB, sai → 400 fields.file;
+  nội dung ảnh không cần lưu, chỉ thêm một ảnh mới vào danh sách (p-41…).
+  Selection ≤ limit, khóa sau khi remainder Đã thanh toán → 409 (PO #9).
+  Nhận ảnh chỉ khi remainder đã trả và có finalLink → booking Hoàn thành, hội thoại Hoàn thành (PO #4).
+- Superadmin: chỉ xem và tạo admin (PO #1), admin mới đăng nhập được ngay; cài đặt có kiểm tra 400.
+
+KIỂM TRA TRƯỚC KHI BÁO XONG:
+1. Khởi động mock MỚI, chạy node tools/contract-check.mjs → 0 FAIL, in toàn bộ kết quả.
+2. Chạy lại contract-check lần 2 sau khi KHỞI ĐỘNG LẠI mock → vẫn 0 FAIL (chứng minh dữ liệu về như ban đầu).
+3. In git diff --stat (chỉ mock/) và git diff -- docs/api (phải trống).
+Không commit.

@@ -273,3 +273,29 @@ nằm trong `<fieldset>`; avatar chữ cái đầu; tên khách dài xuống dò
   thử tay MOCK_MODE error (login 200, request khác 500 SERVER), empty (`messages: []` trong hội thoại), slow (~2,0 s), token sau khi
   khởi động lại, 404 đường dẫn lạ, 401 token sai, header `application/json; charset=utf-8`, log "POST /api/auth/login 401";
   `git diff -- docs/api` trống; `grep import mock/server.mjs` chỉ có `node:http`, `node:fs`, `node:path`, `node:url`; không có package.json.
+
+## 2026-11-24 — Mock: endpoint 06–11 (Prompt 9)
+
+- Công cụ: Claude CLI.
+- Yêu cầu: Prompt 9 trong brief.md — làm trong `mock/server.mjs` các endpoint của 06-bookings, 07-payments, 08-reminders,
+  09-jobs, 10-photos, 11-admin theo hợp đồng và PO #1–#9; không sửa `docs/api/`.
+- Giữ lại (Kept): GET/PATCH/cancel booking (đổi giờ kiểm tra trùng không tính chính booking, 409 kèm `reasons`/`suggestions`,
+  giữ trạng thái; hủy nhả người/phòng, xoá nhắc lịch và việc, giữ `paid`); thanh toán PAY-n, thất bại giữ booking + `message`,
+  cọc thành công kiểm tra lại → giữ lịch, tạo việc và nhắc lịch (giờ bị chiếm → `slotHeld: false` + `reason`, PO #8);
+  multipart đọc bằng Buffer, kiểm `Content-Type` và ≤ 5 MB; chọn ảnh ≤ limit, khoá sau 70%; Nhận ảnh → booking và hội thoại
+  Hoàn thành; tạo Admin đăng nhập được ngay; cài đặt kiểm 400, đổi `reminderHoursBefore` tính lại nhắc lịch chưa gửi.
+- Đã sửa (Changed): không.
+- Loại bỏ (Rejected): không có.
+- Tự làm (By hand): không.
+- Lỗi/thiếu sót phát hiện: lần chạy contract-check đầu tiên trợ lý đọc được 51 FAIL vì một mock cũ còn giữ cổng 3001
+  (mock mới báo EADDRINUSE, contract-check gửi tới mock cũ có dữ liệu đã đổi). Trợ lý nhận ra qua log mock và việc c-linh có sẵn 7 tin,
+  tắt mock cũ, thêm bước dừng khi cổng bận rồi chạy lại. Thử tay bằng curl trong Git Bash gửi tiếng Việt sai mã hoá (400 ở shootType)
+  — lỗi của shell, chạy lại bằng `fetch` của Node thì đúng. Chưa thử được PO #8 vì Trang (GS-1022) không có tài khoản demo.
+  Giờ trong ví dụ 05 (17:40/17:45) và 11 (18:00) khác đồng hồ mock: chỉ là `note`, không FAIL.
+- Điểm trợ lý tự quyết (chờ duyệt): nhãn khung bận khi giữ lịch "Makeup/Chụp <loại chụp> · <mã>"; ghi chú việc sinh từ loại chụp
+  và tên gói, đổi giờ giữ ghi chú/trạng thái việc; 409 khi đổi giờ booking Hoàn thành/Đã hủy; phần `file` phải có `filename`,
+  kiểm loại trước rồi kích thước; id Admin trùng thêm `-2`, `-3`.
+- Đã kiểm tra: mock mới + contract-check → 84/84, 0 FAIL; khởi động lại mock + contract-check lần 2 → 84/84, 0 FAIL, kết quả giống hệt;
+  thử tay (fetch): Admin mới đăng nhập 200; hủy GS-1023 nhả lịch Mai/Tuấn/Phòng A, `paid` 3.675.000, nhắc lịch và việc rỗng;
+  cọc GS-1024 → giữ Mai 13–14, Tuấn 14–16, Phòng B, nhắc lịch gửi 23/10 13:00, có j-1024-*; đổi sang 16:00 → lịch và nhắc lịch tính lại;
+  `git diff --stat` chỉ `mock/server.mjs`; `git diff -- docs/api` trống; import chỉ `node:*`.
