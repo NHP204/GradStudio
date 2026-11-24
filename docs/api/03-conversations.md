@@ -27,11 +27,12 @@ Dạng lỗi, mã lỗi, token và tên trạng thái: xem `README.md` mục 2, 
 | Trường | Kiểu | Ý nghĩa |
 |---|---|---|
 | `id` | string | ví dụ `m-linh-1` |
-| `type` | string | `text` (tin thường) hoặc `request` (yêu cầu đặt chụp). Loại khác do file tạo ra nó định nghĩa. |
+| `type` | string | `text` (tin thường), `request` (yêu cầu đặt chụp) hoặc `proposal` (đề xuất giờ của Admin, xem `05-proposals.md`) |
 | `from` | object | `{id, name, role}` của người gửi; `role` là `customer` hoặc `admin` |
 | `text` | string | nội dung; với `request` là `note` của yêu cầu (có thể rỗng) |
 | `sentAt` | string | thời điểm gửi |
 | `request` | object hoặc null | với `type` = `request`: đối tượng `bookingRequest`; còn lại `null` |
+| `proposal` | object hoặc null | với `type` = `proposal`: đối tượng `proposal` (`05-proposals.md`); còn lại `null` |
 
 **`bookingRequest`**
 
@@ -168,8 +169,8 @@ Content-Type: application/json
   "bookingId": null,
   "updatedAt": "2026-10-22T17:25:00+07:00",
   "messages": [
-    {"id": "m-linh-1", "type": "text", "from": {"id": "u-linh", "name": "Nguyễn Thùy Linh", "role": "customer"}, "text": "Gói tốt nghiệp có makeup còn lịch 24/10 lúc 09:00 không?", "sentAt": "2026-10-22T17:20:00+07:00", "request": null},
-    {"id": "m-linh-2", "type": "text", "from": {"id": "u-thao", "name": "Thảo", "role": "admin"}, "text": "Để mình kiểm tra lịch cho bạn nhé", "sentAt": "2026-10-22T17:25:00+07:00", "request": null}
+    {"id": "m-linh-1", "type": "text", "from": {"id": "u-linh", "name": "Nguyễn Thùy Linh", "role": "customer"}, "text": "Gói tốt nghiệp có makeup còn lịch 24/10 lúc 09:00 không?", "sentAt": "2026-10-22T17:20:00+07:00", "request": null, "proposal": null},
+    {"id": "m-linh-2", "type": "text", "from": {"id": "u-thao", "name": "Thảo", "role": "admin"}, "text": "Để mình kiểm tra lịch cho bạn nhé", "sentAt": "2026-10-22T17:25:00+07:00", "request": null, "proposal": null}
   ]
 }}
 ```
@@ -222,7 +223,7 @@ Content-Type: application/json
 HTTP/1.1 201 Created
 Content-Type: application/json
 
-{"message": {"id": "m-khoa-2", "type": "text", "from": {"id": "u-thao", "name": "Thảo", "role": "admin"}, "text": "Khoảng 45 phút bạn nhé.", "sentAt": "2026-10-22T17:30:00+07:00", "request": null},
+{"message": {"id": "m-khoa-2", "type": "text", "from": {"id": "u-thao", "name": "Thảo", "role": "admin"}, "text": "Khoảng 45 phút bạn nhé.", "sentAt": "2026-10-22T17:30:00+07:00", "request": null, "proposal": null},
  "conversation": {"id": "c-khoa", "status": "Đang tư vấn", "updatedAt": "2026-10-22T17:30:00+07:00"}}
 ```
 
@@ -240,7 +241,7 @@ Content-Type: application/json
 HTTP/1.1 201 Created
 Content-Type: application/json
 
-{"message": {"id": "m-linh-3", "type": "text", "from": {"id": "u-thao", "name": "Thảo", "role": "admin"}, "text": "Mai bận buổi sáng, mình đang xem giờ khác cho bạn.", "sentAt": "2026-10-22T17:31:00+07:00", "request": null},
+{"message": {"id": "m-linh-3", "type": "text", "from": {"id": "u-thao", "name": "Thảo", "role": "admin"}, "text": "Mai bận buổi sáng, mình đang xem giờ khác cho bạn.", "sentAt": "2026-10-22T17:31:00+07:00", "request": null, "proposal": null},
  "conversation": {"id": "c-linh", "status": "Đang tư vấn", "updatedAt": "2026-10-22T17:31:00+07:00"}}
 ```
 
@@ -258,7 +259,7 @@ Content-Type: application/json
 HTTP/1.1 201 Created
 Content-Type: application/json
 
-{"message": {"id": "m-linh-4", "type": "text", "from": {"id": "u-linh", "name": "Nguyễn Thùy Linh", "role": "customer"}, "text": "Dạ em chờ ạ.", "sentAt": "2026-10-22T17:32:00+07:00", "request": null},
+{"message": {"id": "m-linh-4", "type": "text", "from": {"id": "u-linh", "name": "Nguyễn Thùy Linh", "role": "customer"}, "text": "Dạ em chờ ạ.", "sentAt": "2026-10-22T17:32:00+07:00", "request": null, "proposal": null},
  "conversation": {"id": "c-linh", "status": "Đang tư vấn", "updatedAt": "2026-10-22T17:32:00+07:00"}}
 ```
 
@@ -339,7 +340,7 @@ HTTP/1.1 201 Created
 Content-Type: application/json
 
 {"message": {"id": "m-linh-5", "type": "request", "from": {"id": "u-linh", "name": "Nguyễn Thùy Linh", "role": "customer"}, "text": "", "sentAt": "2026-10-22T17:33:00+07:00",
-   "request": {"id": "br-1", "shootType": "Tốt nghiệp cá nhân", "packageId": "pkg-tn-premium", "packageName": "Gói Tốt nghiệp Premium", "date": "2026-10-24", "shootStart": "09:00", "makeupStart": "08:00", "extras": ["makeup"], "note": ""}},
+   "request": {"id": "br-1", "shootType": "Tốt nghiệp cá nhân", "packageId": "pkg-tn-premium", "packageName": "Gói Tốt nghiệp Premium", "date": "2026-10-24", "shootStart": "09:00", "makeupStart": "08:00", "extras": ["makeup"], "note": ""}, "proposal": null},
  "conversation": {"id": "c-linh", "status": "Đang tư vấn", "updatedAt": "2026-10-22T17:33:00+07:00"}}
 ```
 
@@ -404,3 +405,5 @@ Content-Type: application/json
 ```
 
 ## Changes
+
+- 2026-11-24 — Thêm trường `proposal` (object hoặc null) vào đối tượng `message` và loại tin `proposal`; thêm `"proposal": null` vào mọi tin trong các ví dụ. Lý do: `05-proposals.md` đưa đề xuất giờ vào chat như tin `type: "proposal"`, mọi tin cần cùng tên trường. Chưa có front end gọi endpoint này.

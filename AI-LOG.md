@@ -131,3 +131,20 @@ nằm trong `<fieldset>`; avatar chữ cái đầu; tên khách dài xuống dò
   câu trả lời do máy chủ tạo theo mẫu; tạo đề xuất trùng lịch hoặc khi đã có đề xuất đang chờ → 409; không kiểm tra trùng lại khi khách trả lời.
 - Đã kiểm tra: `git status` chỉ có 2 file mới trong `docs/api/` (và brief.md); script node: 11 request đều có answer ngay sau,
   JSON parse được, không có `…` trong body request; chưa chạy contract-check vì chưa có `mock/server.mjs`.
+
+## 2026-11-24 — Hợp đồng: sửa 03 (trường `proposal`) và bảng endpoint README
+
+- Công cụ: Claude CLI.
+- Yêu cầu: "ok sửa cả hai luôn" — sửa hai thiếu sót trợ lý báo sau Prompt 3: thêm trường `proposal` vào tin nhắn
+  trong `03-conversations.md`, và bổ sung bảng endpoint trong `docs/api/README.md`.
+- Giữ lại (Kept): `message` có thêm `proposal` (object hoặc null), `type` có thêm `proposal`; 7 tin trong ví dụ của 03 có
+  `"proposal": null`; bảng README từ 2 lên 12 dòng (01–05 và POST /api/bookings, ghi "06-bookings.md (chưa viết)" thay vì link
+  tới file chưa có); mỗi file có một dòng `## Changes` ghi ngày, nội dung, lý do.
+- Đã sửa (Changed): không.
+- Loại bỏ (Rejected): không có.
+- Tự làm (By hand): không.
+- Lỗi/thiếu sót còn lại: bảng vẫn thiếu 19 dòng so với 31 — danh sách 31 endpoint chưa được đưa cho trợ lý, trợ lý không tự đặt;
+  ghi chú `CHƯA ĐỦ` trong README đã cập nhật số dòng còn thiếu. Mục log Prompt 1 và message của commit 5a00631 ghi "bảng 31 endpoint"
+  là chưa đúng với nội dung file lúc đó (chỉ có 2 dòng).
+- Đã kiểm tra: `git diff -- docs/api` chỉ đổi `03-conversations.md` và `README.md`; script node đối chiếu mọi ví dụ trong `docs/api/*.md`
+  với bảng: 12 dòng, mọi ví dụ có trong bảng, mọi dòng có ví dụ, JSON parse được (0 lỗi); chưa chạy contract-check vì chưa có `mock/server.mjs`.

@@ -99,11 +99,25 @@ Giá trị trạng thái được gửi đúng nguyên văn chuỗi tiếng Vi�
 
 ## 6. Bảng endpoint
 
-<!-- CHƯA ĐỦ: bảng phải có đúng 31 dòng theo danh sách ở bước 1.1. Danh sách đó chưa được dán vào yêu cầu, nên chỉ có 2 dòng chắc chắn (auth). Bổ sung 29 dòng còn lại trước khi commit. -->
+<!-- CHƯA ĐỦ: bảng phải có đúng 31 dòng theo danh sách ở bước 1.1 (danh sách đó chưa được dán vào yêu cầu nào). Hiện có 12 dòng: các endpoint đã mô tả trong 01–05 và POST /api/bookings (ví dụ 409 ở 05, mô tả đầy đủ ở 06). Còn 19 dòng. -->
+
+"chủ" = chỉ khách là chủ hội thoại / booking của tài nguyên đó.
 
 | Method | Path | Vai trò | Bước | File |
 |---|---|---|---|---|
 | `POST` | `/api/auth/login` | Khách vãng lai | G2 | [01-auth.md](01-auth.md) |
 | `GET` | `/api/auth/me` | customer, admin, staff, superadmin | G2 | [01-auth.md](01-auth.md) |
+| `GET` | `/api/catalogue` | Khách vãng lai | G1 | [02-catalogue.md](02-catalogue.md) |
+| `GET` | `/api/conversations` | customer (của mình), admin | G3, G4 | [03-conversations.md](03-conversations.md) |
+| `GET` | `/api/conversations/:id` | customer (chủ), admin | G3, G4 | [03-conversations.md](03-conversations.md) |
+| `POST` | `/api/conversations/:id/messages` | customer (chủ), admin | G3, G4 | [03-conversations.md](03-conversations.md) |
+| `POST` | `/api/booking-requests` | customer | G3 | [03-conversations.md](03-conversations.md) |
+| `GET` | `/api/schedule` | admin | G5 | [04-schedule.md](04-schedule.md) |
+| `POST` | `/api/schedule/check` | admin | G5 | [04-schedule.md](04-schedule.md) |
+| `POST` | `/api/conversations/:id/proposals` | admin | G5 | [05-proposals.md](05-proposals.md) |
+| `POST` | `/api/proposals/:id/answer` | customer (chủ) | G6 | [05-proposals.md](05-proposals.md) |
+| `POST` | `/api/bookings` | admin | G6 | 06-bookings.md (chưa viết) |
 
 ## Changes
+
+- 2026-11-24 — Bảng endpoint: thêm 10 dòng cho các endpoint đã mô tả trong 02–05 và `POST /api/bookings`. Lý do: contract-check FAIL mọi ví dụ có endpoint không nằm trong bảng. Chưa có front end gọi các endpoint này.
