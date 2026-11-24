@@ -56,3 +56,31 @@ nằm trong `<fieldset>`; avatar chữ cái đầu; tên khách dài xuống dò
 - Changed: không — lần trả lời đầu đạt.
 - Rejected: không có.
 - By hand: không.
+
+
+
+## PA#3
+
+## 2026-11-24 — File quy ước cho PA#3 (CLAUDE.md)
+
+- Công cụ:  Claude CLI
+- Yêu cầu: Dựa vào các file đã cung cấp viết lại file Claude.md cho PA#3
+- Giữ lại (Kept): stack React + Vite + React Router, CSS thuần; mục API (chỉ gọi endpoint trong hợp đồng,
+  đường dẫn tương đối `/api`); mục Never (không sửa `docs/api/`, `mock/`; không demo control; không ảnh người thật).
+- Đã sửa (Changed): thay toàn bộ quy tắc PA#2 (trang tĩnh, không JavaScript); thêm mục Phạm vi để không sửa
+  các trang PA#2 ở gốc repo.
+- Loại bỏ (Rejected): Không.
+- Tự làm (By hand):  không.
+
+## 2026-11-24 — Hợp đồng: README và 01-auth (Prompt 1)
+
+- Công cụ: Claude CLI.
+- Yêu cầu: Prompt 1 trong brief.md — `docs/api/README.md` (base path, xác thực, dạng lỗi chung, Status values,
+  bảng 31 endpoint), `docs/api/01-auth.md`, bảng Demo accounts trong `FRONTEND.md`.
+- Giữ lại (Kept): Tất cả.
+- Đã sửa (Changed): Không
+- Loại bỏ (Rejected): không có.
+- Tự làm (By hand): không.
+- Đã kiểm tra: `git diff --stat` chỉ có `docs/api/README.md`, `docs/api/01-auth.md`, `FRONTEND.md`;
+  `node tools/contract-check.mjs` không có lỗi cấu trúc (chỉ ECONNREFUSED vì chưa có mock);
+  đối chiếu bảng endpoint với `docs/pa3/po-decisions.md` (không có endpoint đặt trạng thái hội thoại, không sửa/xóa admin).

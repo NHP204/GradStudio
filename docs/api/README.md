@@ -1,0 +1,109 @@
+# GradStudio API — hợp đồng
+
+Đây là nguồn sự thật duy nhất cho mọi request giữa `client/` và máy chủ (mock ở PA#3, Express ở PA#4).
+Mỗi tài nguyên có một file riêng trong `docs/api/`; bảng ở mục 6 chỉ tới file đó.
+
+## 1. Base path
+
+Mọi endpoint bắt đầu bằng `/api`. Front end chỉ gọi đường dẫn tương đối (`/api/...`), không bao giờ `http://localhost:3001/...`.
+
+Body của request và câu trả lời là JSON (`Content-Type: application/json`), trừ khi file của endpoint ghi khác (upload `multipart/form-data`).
+
+## 2. Xác thực
+
+- Lấy token bằng `POST /api/auth/login` (xem `01-auth.md`).
+- Mọi request cần đăng nhập gửi header:
+
+  ```text
+  Authorization: Bearer <token>
+  ```
+
+- Ở PA#3 token có dạng `token-<userId>`, ví dụ `token-u-linh`. Token vẫn dùng được sau khi mock khởi động lại.
+- Thiếu header, header sai dạng hoặc token không ứng với tài khoản nào → `401 UNAUTHENTICATED`.
+- Token hợp lệ nhưng vai trò không được gọi endpoint đó (cột *Vai trò* ở mục 6) → `403 FORBIDDEN`.
+- Endpoint có vai trò *Khách vãng lai* không cần header.
+
+Vai trò trong trường `role`: `customer`, `admin`, `staff`, `superadmin`.
+
+## 3. Dạng lỗi chung
+
+Mọi câu trả lời lỗi của toàn bộ API có đúng một dạng:
+
+```json
+{
+  "error": {
+    "code": "VALIDATION",
+    "message": "Dữ liệu chưa hợp lệ.",
+    "fields": {"email": "Vui lòng nhập email."}
+  }
+}
+```
+
+| Trường | Kiểu | Ý nghĩa |
+|---|---|---|
+| `error.code` | string | một trong các mã ở bảng dưới |
+| `error.message` | string | câu tiếng Việt hiển thị được cho người dùng |
+| `error.fields` | object | luôn có; với `VALIDATION` mỗi khoá là tên trường của body/query, giá trị là thông báo cho trường đó; các mã khác là `{}` |
+
+| `code` | HTTP | Khi nào |
+|---|---|---|
+| `VALIDATION` | 400 Bad Request | body/query thiếu trường bắt buộc, sai kiểu, vượt giới hạn, hoặc body không phải JSON |
+| `UNAUTHENTICATED` | 401 Unauthorized | chưa đăng nhập, token sai; hoặc sai email/mật khẩu khi đăng nhập |
+| `FORBIDDEN` | 403 Forbidden | đã đăng nhập nhưng vai trò hoặc chủ sở hữu không khớp |
+| `NOT_FOUND` | 404 Not Found | không có tài nguyên với id đó, hoặc đường dẫn không có trong bảng |
+| `CONFLICT` | 409 Conflict | hành động trái trạng thái hiện tại (trùng lịch, đã thanh toán, đã khoá…) |
+| `SERVER` | 500 Internal Server Error | lỗi máy chủ; mock trả lỗi này cho mọi request trừ đăng nhập khi `MOCK_MODE=error` |
+
+Mã thành công: `200 OK` cho đọc và cập nhật, `201 Created` khi tạo mới.
+
+## 4. Status values
+
+Giá trị trạng thái được gửi đúng nguyên văn chuỗi tiếng Việt dưới đây (có dấu, có khoảng trắng). Front end hiển thị đúng chuỗi này, không tự đổi tên.
+
+**Hội thoại** (`conversation.status`) — hệ thống tự chuyển, Admin không đặt tay (PO #4):
+
+| Giá trị | Khi nào |
+|---|---|
+| `Chưa trả lời` | khách vừa gửi tin, Admin chưa trả lời |
+| `Đang tư vấn` | Admin trả lời lần đầu |
+| `Đã chốt lịch` | khách đồng ý giờ đề xuất; giữ nguyên tới khi booking gắn với hội thoại thành Hoàn thành |
+| `Hoàn thành` | booking gắn với hội thoại thành `Hoàn thành` (sau Nhận ảnh) |
+
+**Booking** (`booking.status`):
+
+| Giá trị | Khi nào |
+|---|---|
+| `Chờ cọc 30%` | Admin vừa tạo booking; chưa giữ chỗ |
+| `Đã đặt lịch` | cọc 30% thành công và kiểm tra lại tài nguyên không trùng; giữ chỗ |
+| `Hoàn thành` | khách bấm Nhận ảnh |
+| `Đã hủy` | Admin hủy khi booking đang `Chờ cọc 30%` hoặc `Đã đặt lịch` (PO #3) |
+
+**Việc được giao** (`job.status`) — dùng chung cho makeup, chụp ảnh, chỉnh ảnh (PO #2):
+
+| Giá trị |
+|---|
+| `Chưa bắt đầu` |
+| `Đang làm` |
+| `Hoàn thành` |
+
+**Khoản thanh toán** (`payment.status`) — cho từng khoản cọc 30% và còn lại 70%:
+
+| Giá trị |
+|---|
+| `Chưa thanh toán` |
+| `Đã thanh toán` |
+
+## 5. Thứ tự file
+
+`contract-check` gửi file này trước, rồi các file khác theo thứ tự chữ cái, từ trên xuống, tới một mock vừa khởi động. Các file được đánh số (`01-auth.md`, `02-…`) theo thứ tự của luồng G1–G11.
+
+## 6. Bảng endpoint
+
+<!-- CHƯA ĐỦ: bảng phải có đúng 31 dòng theo danh sách ở bước 1.1. Danh sách đó chưa được dán vào yêu cầu, nên chỉ có 2 dòng chắc chắn (auth). Bổ sung 29 dòng còn lại trước khi commit. -->
+
+| Method | Path | Vai trò | Bước | File |
+|---|---|---|---|---|
+| `POST` | `/api/auth/login` | Khách vãng lai | G2 | [01-auth.md](01-auth.md) |
+| `GET` | `/api/auth/me` | customer, admin, staff, superadmin | G2 | [01-auth.md](01-auth.md) |
+
+## Changes
