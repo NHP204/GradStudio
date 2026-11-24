@@ -84,3 +84,25 @@ nằm trong `<fieldset>`; avatar chữ cái đầu; tên khách dài xuống dò
 - Đã kiểm tra: `git diff --stat` chỉ có `docs/api/README.md`, `docs/api/01-auth.md`, `FRONTEND.md`;
   `node tools/contract-check.mjs` không có lỗi cấu trúc (chỉ ECONNREFUSED vì chưa có mock);
   đối chiếu bảng endpoint với `docs/pa3/po-decisions.md` (không có endpoint đặt trạng thái hội thoại, không sửa/xóa admin).
+
+## 2026-11-24 — Hợp đồng: 02-catalogue và 03-conversations (Prompt 2)
+
+- Công cụ: Claude CLI.
+- Yêu cầu: Prompt 2 trong brief.md — `docs/api/02-catalogue.md` (GET /api/catalogue) và
+  `docs/api/03-conversations.md` (GET /api/conversations, GET /api/conversations/:id,
+  POST /api/conversations/:id/messages, POST /api/booking-requests), 13 ví dụ đúng thứ tự trong prompt.
+- Giữ lại (Kept): dạng lỗi chung `{"error": {"code", "message", "fields"}}`; trạng thái hội thoại tự chuyển,
+  không có endpoint đặt trạng thái (PO #4); câu trả lời gửi tin trả `conversation.status` sau khi gửi;
+  extras không có trường giá (PO #6), booking request không có ô giá; yêu cầu đặt chụp hiện trong hội thoại
+  như tin `type: "request"` có `makeupStart` = `shootStart` − 60 phút; id và giờ gửi cố định (`m-linh-3`…, 17:30–17:33).
+- Đã sửa (Changed): trợ lý tự bỏ một mục "Ví dụ: không gửi token" rỗng ở giữa file 03 (ví dụ 401 đã nằm cuối file theo thứ tự prompt).
+- Loại bỏ (Rejected): không có.
+- Tự làm (By hand): không.
+- Lỗi/thiếu sót phát hiện: trợ lý báo bảng endpoint trong `docs/api/README.md` (commit 5a00631) vẫn chỉ có 2 dòng auth,
+  không có 5 endpoint của Prompt 2 — contract-check sẽ FAIL "không có trong bảng" cho các ví dụ này. Prompt 2 không cho sửa
+  README nên chưa sửa; cần bổ sung bảng 31 dòng ở một yêu cầu riêng. Trợ lý cũng báo: tên `Linh` trong 01-auth lệch với
+  `Nguyễn Thùy Linh` trong hội thoại; khách chưa có hội thoại chỉ mở được hội thoại qua POST /api/booking-requests.
+- Điểm trợ lý tự quyết (chờ duyệt): thêm gói `pkg-ky-yeu-lop` và `pkg-cv-co-ban`; `shootTypes` theo dịch vụ;
+  ảnh minh hoạ `/illustrations/*.svg`; 3 đánh giá tự viết; không kiểm tra ngày quá khứ; thứ tự kiểm tra 401 → 403 → 404 → 403 chủ → 400.
+- Đã kiểm tra: `git status` chỉ có 2 file mới trong `docs/api/`; script node parse JSON của mọi khối `http` (0 lỗi, không có `…` trong body request);
+  chưa chạy contract-check vì chưa có `mock/server.mjs`.
