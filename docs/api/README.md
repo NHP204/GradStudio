@@ -126,9 +126,7 @@ Giá trị trạng thái được gửi đúng nguyên văn chuỗi tiếng Vi�
 
 ## 6. Bảng endpoint
 
-<!-- CHƯA ĐỦ: bảng phải có đúng 31 dòng theo danh sách ở bước 1.1. Danh sách đó không có trong yêu cầu nào, kể cả Prompt 1 của brief.md (chỉ có dòng giữ chỗ). Hiện có 16 dòng: các endpoint đã mô tả trong 01–06. Còn 15 dòng (07–11). -->
-
-"chủ" = chỉ khách là chủ hội thoại / booking của tài nguyên đó.
+31 endpoint. "chủ" = chỉ khách là chủ hội thoại / booking của tài nguyên đó.
 
 | Method | Path | Vai trò | Bước | File |
 |---|---|---|---|---|
@@ -148,6 +146,21 @@ Giá trị trạng thái được gửi đúng nguyên văn chuỗi tiếng Vi�
 | `GET` | `/api/bookings/:code` | customer (chủ), admin, staff (được giao) | G7, G10 | [06-bookings.md](06-bookings.md) |
 | `PATCH` | `/api/bookings/:code` | admin | G10 | [06-bookings.md](06-bookings.md) |
 | `POST` | `/api/bookings/:code/cancel` | admin | G10 | [06-bookings.md](06-bookings.md) |
+| `POST` | `/api/bookings/:code/payments` | customer (chủ) | G7, G9 | [07-payments.md](07-payments.md) |
+| `GET` | `/api/payments/:id` | customer (chủ) | G7, G9 | [07-payments.md](07-payments.md) |
+| `POST` | `/api/payments/:id/result` | customer (chủ) | G7, G9 | [07-payments.md](07-payments.md) |
+| `GET` | `/api/reminders` | customer (của mình) | G7 | [08-reminders.md](08-reminders.md) |
+| `GET` | `/api/jobs` | staff (của mình) | G8 | [09-jobs.md](09-jobs.md) |
+| `PATCH` | `/api/jobs/:id` | staff (được giao) | G8 | [09-jobs.md](09-jobs.md) |
+| `POST` | `/api/bookings/:code/photos` | staff (được giao) | G8 | [10-photos.md](10-photos.md) |
+| `GET` | `/api/bookings/:code/photos` | customer (chủ), staff (được giao), admin | G8, G9 | [10-photos.md](10-photos.md) |
+| `PUT` | `/api/bookings/:code/selection` | customer (chủ) | G9 | [10-photos.md](10-photos.md) |
+| `PUT` | `/api/bookings/:code/final-link` | admin | G10 | [10-photos.md](10-photos.md) |
+| `POST` | `/api/bookings/:code/receive` | customer (chủ) | G9 | [10-photos.md](10-photos.md) |
+| `GET` | `/api/admins` | superadmin | G11 | [11-admin.md](11-admin.md) |
+| `POST` | `/api/admins` | superadmin | G11 | [11-admin.md](11-admin.md) |
+| `GET` | `/api/settings` | superadmin | G11 | [11-admin.md](11-admin.md) |
+| `PUT` | `/api/settings` | superadmin | G11 | [11-admin.md](11-admin.md) |
 
 ## Changes
 

@@ -409,3 +409,10 @@ VÍ DỤ — đúng thứ tự, nối tiếp 01–08:
 kể cả mảng 30/31 photoIds viết đủ); giá trị cố định. Cuối mỗi file có "## Changes" (trống).
 
 Không đặt thêm endpoint ngoài bảng. Trả về toàn bộ 3 file, kèm danh sách điểm bạn tự quyết.
+
+## Prompt 7 — Hợp đồng: bổ sung 15 dòng bảng endpoint
+
+ok thêm 15 dòng vào bảng rồi commit
+
+(Ngữ cảnh: sau Prompt 6, trợ lý báo 15 endpoint của 07–11 chưa có trong bảng endpoint của docs/api/README.md
+vì Prompt 5 và 6 không cho sửa bảng; 16 + 15 = 31 dòng.)

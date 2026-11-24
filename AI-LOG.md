@@ -237,3 +237,14 @@ nằm trong `<fieldset>`; avatar chữ cái đầu; tên khách dài xuống dò
 - Đã kiểm tra: script node — 29 request đều có answer, JSON parse được, mảng `photoIds` đếm đúng 31/30/30 phần tử không lặp;
   `node tools/contract-check.mjs` — 84 ví dụ trong 12 file, 16/16 dòng bảng có ví dụ, FAIL do ECONNREFUSED và ví dụ ngoài bảng như trên;
   không có lỗi đọc khối curl.
+
+## 2026-11-24 — Hợp đồng: bảng endpoint đủ 31 dòng (Prompt 7)
+
+- Công cụ: Claude CLI.
+- Yêu cầu: Prompt 7 trong brief.md — thêm 15 dòng của 07–11 vào bảng endpoint `docs/api/README.md` rồi commit.
+- Giữ lại (Kept): 15 dòng mới (Vai trò, Bước, File đúng như từng file 07–11); bỏ ghi chú `CHƯA ĐỦ`, thay bằng "31 endpoint".
+- Đã sửa (Changed): không.
+- Loại bỏ (Rejected): không có.
+- Tự làm (By hand): không.
+- Đã kiểm tra: `git diff` chỉ đổi `docs/api/README.md`; `node tools/contract-check.mjs` — 84 ví dụ trong 12 file,
+  "every endpoint in the table has an example (31/31)", không còn ví dụ nào ngoài bảng; 84 FAIL đều là ECONNREFUSED (chưa có mock).
