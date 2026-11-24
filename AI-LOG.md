@@ -77,13 +77,19 @@ nằm trong `<fieldset>`; avatar chữ cái đầu; tên khách dài xuống dò
 - Công cụ: Claude CLI.
 - Yêu cầu: Prompt 1 trong brief.md — `docs/api/README.md` (base path, xác thực, dạng lỗi chung, Status values,
   bảng 31 endpoint), `docs/api/01-auth.md`, bảng Demo accounts trong `FRONTEND.md`.
-- Giữ lại (Kept): Tất cả.
+- Giữ lại (Kept): Tất cả những gì trợ lý viết: base path, xác thực, dạng lỗi chung, Status values, `01-auth.md`
+  với 5 ví dụ, bảng Demo accounts.
 - Đã sửa (Changed): Không
 - Loại bỏ (Rejected): không có.
 - Tự làm (By hand): không.
+- Lỗi/thiếu sót: prompt còn nguyên dòng giữ chỗ `[dán bảng 31 endpoint ở bước 1.1]`, danh sách 31 endpoint không được dán.
+  Trợ lý dừng đúng quy tắc CLAUDE.md, không tự đặt endpoint: bảng chỉ có 2 dòng auth kèm ghi chú `CHƯA ĐỦ`.
+  Tôi không đọc kỹ phần này nên commit 5a00631 vẫn ghi "31-endpoint table" (không sửa lại history).
+  Bảng được bổ sung lên 12 dòng ở commit 04169e6; còn thiếu 19 dòng.
 - Đã kiểm tra: `git diff --stat` chỉ có `docs/api/README.md`, `docs/api/01-auth.md`, `FRONTEND.md`;
   `node tools/contract-check.mjs` không có lỗi cấu trúc (chỉ ECONNREFUSED vì chưa có mock);
-  đối chiếu bảng endpoint với `docs/pa3/po-decisions.md` (không có endpoint đặt trạng thái hội thoại, không sửa/xóa admin).
+  đối chiếu 2 dòng auth của bảng với `docs/pa3/po-decisions.md`.
+- Đính chính (2026-11-24, sau Prompt 3): mục này ban đầu ghi bảng có 31 endpoint; đã sửa cho đúng nội dung file lúc commit.
 
 ## 2026-11-24 — Hợp đồng: 02-catalogue và 03-conversations (Prompt 2)
 
