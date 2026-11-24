@@ -106,3 +106,28 @@ nằm trong `<fieldset>`; avatar chữ cái đầu; tên khách dài xuống dò
   ảnh minh hoạ `/illustrations/*.svg`; 3 đánh giá tự viết; không kiểm tra ngày quá khứ; thứ tự kiểm tra 401 → 403 → 404 → 403 chủ → 400.
 - Đã kiểm tra: `git status` chỉ có 2 file mới trong `docs/api/`; script node parse JSON của mọi khối `http` (0 lỗi, không có `…` trong body request);
   chưa chạy contract-check vì chưa có `mock/server.mjs`.
+
+## 2026-11-24 — Hợp đồng: 04-schedule và 05-proposals (Prompt 3)
+
+- Công cụ: Claude CLI.
+- Yêu cầu: Prompt 3 trong brief.md — `docs/api/04-schedule.md` (GET /api/schedule, POST /api/schedule/check) và
+  `docs/api/05-proposals.md` (POST /api/conversations/:id/proposals, POST /api/proposals/:id/answer), 11 ví dụ đúng thứ tự prompt,
+  kèm ví dụ POST /api/bookings → 409 trước khi khách đồng ý.
+- Giữ lại (Kept): kiểm tra trùng chỉ theo người và phòng (PO #10); check luôn 200 với `clash`, `reasons` bằng chữ, `suggestions`
+  có `makeup {start,end,staff}` và `shoot {start,end,staff,room}`; giờ ngoài 08:00–20:00 → 400 `fields.shootStart`;
+  proposal `Chờ khách trả lời` / `Đã đồng ý` / `Đã từ chối`, đề xuất là tin `type: "proposal"`; accept → hội thoại `Đã chốt lịch`
+  (PO #4), decline → hội thoại không đổi; trả lời lần hai → 409.
+- Đã sửa (Changed): không.
+- Loại bỏ (Rejected): không có.
+- Tự làm (By hand): không.
+- Lỗi/thiếu sót phát hiện:
+  - Trợ lý báo: tin nhắn cần thêm trường `proposal` (null với tin thường) nhưng ví dụ message trong `03-conversations.md` chưa có
+    → contract-check sẽ FAIL các ví dụ của 03 khi mock trả trường này. Chưa sửa 03 vì Prompt 3 không cho; cần một yêu cầu riêng kèm dòng `## Changes`.
+  - Bảng endpoint trong `docs/api/README.md` vẫn chỉ có 2 dòng auth; 4 endpoint mới và POST /api/bookings chưa có trong bảng.
+  - Dữ liệu mẫu cho thấy 13:00 cũng trống (Mai rảnh từ 12:00), nên `suggestions` của ví dụ 09:00 là 13:00, 14:00, 15:00 chứ không bắt đầu ở 14:00;
+    ví dụ 09:00 có thêm lý do thứ hai: Tuấn bận 10:00–12:00 trùng khung chụp 09:00–11:00.
+- Điểm trợ lý tự quyết (chờ duyệt): khung `[start, end)`; booking Chờ cọc và đề xuất không làm bận; `staffIds` đúng 1 thợ chụp
+  và 1 makeup khi có makeup; `shootStart` phút :00/:30; gợi ý tối đa 3, cùng người và phòng, bước 60 phút; câu chat của đề xuất và
+  câu trả lời do máy chủ tạo theo mẫu; tạo đề xuất trùng lịch hoặc khi đã có đề xuất đang chờ → 409; không kiểm tra trùng lại khi khách trả lời.
+- Đã kiểm tra: `git status` chỉ có 2 file mới trong `docs/api/` (và brief.md); script node: 11 request đều có answer ngay sau,
+  JSON parse được, không có `…` trong body request; chưa chạy contract-check vì chưa có `mock/server.mjs`.

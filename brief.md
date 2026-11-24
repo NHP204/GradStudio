@@ -116,3 +116,64 @@ Cuối mỗi file có "## Changes" (trống).
 
 Không đặt thêm endpoint ngoài bảng. Trả về toàn bộ 2 file, kèm danh sách điểm bạn tự quyết
 (tên trường, giới hạn) để tôi duyệt.
+
+## Prompt 3 — Hợp đồng: kiểm tra trùng lịch và đề xuất giờ
+
+Đọc CLAUDE.md, docs/api/README.md, các file docs/api/01–03, docs/pa3/po-decisions.md và
+tools/contract-check-README.md.
+
+Chỉ tạo 2 file: docs/api/04-schedule.md và docs/api/05-proposals.md. Không sửa file nào khác.
+
+ENDPOINT:
+- GET  /api/schedule?date=YYYY-MM-DD          — admin: lịch nhân viên và phòng trong ngày
+- POST /api/schedule/check                    — admin: kiểm tra trùng cho một giờ
+- POST /api/conversations/:id/proposals       — admin: đề xuất giờ trong chat
+- POST /api/proposals/:id/answer              — khách chủ hội thoại: đồng ý hoặc từ chối
+Mỗi endpoint ghi đủ: ai được gọi, tham số, body (kiểu, bắt buộc, giới hạn), thành công, mọi lỗi áp dụng.
+
+QUY TẮC NGHIỆP VỤ:
+- Kiểm tra trùng CHỈ theo người và phòng, không kiểm tra trang phục (quyết định PO số 10).
+- shootStart là giờ bắt đầu CHỤP; gói pkg-tn-premium chụp 2 giờ; có extra "makeup" thì makeup 60 phút ngay trước.
+- Kết quả check luôn trả 200: { clash: true|false, reasons: [chuỗi tiếng Việt nói rõ ai/phòng nào bận
+  khung nào], suggestions: [giờ trống thay thế, mỗi cái có makeup {start,end,staff}, shoot {start,end,staff,room}] }.
+  Lý do bằng CHỮ, không chỉ cờ màu.
+- Proposal có trạng thái: Chờ khách trả lời, Đã đồng ý, Đã từ chối. Đề xuất được thêm vào chat như tin loại "proposal".
+- Khách đồng ý → hội thoại thành Đã chốt lịch (quyết định PO số 4). Từ chối → hội thoại giữ nguyên.
+- Trả lời một proposal không còn "Chờ khách trả lời" → 409.
+- Giờ phải nằm trong giờ mở cửa 08:00–20:00 → ngoài khung là 400.
+
+DỮ LIỆU BAN ĐẦU CỦA MOCK (ngày 24/10/2026):
+- Nhân viên: u-mai (Mai, makeup), u-tuan (Tuấn, thợ chụp), u-ha (Hà, thợ chụp).
+- Phòng: room-a (Phòng A), room-b (Phòng B).
+- Bận: Mai 08:00–12:00 "Makeup Kỷ yếu 12A3 · GS-1023"; Tuấn 10:00–12:00 "Chụp Kỷ yếu 12A3 · GS-1023";
+  Phòng A 10:00–12:00 "GS-1023"; Hà 09:00–11:00 "Gia đình · Nguyễn"; Phòng A 15:00–17:00 "Cặp đôi".
+- Vì vậy chụp 09:00 (makeup 08:00–09:00) trùng vì Mai bận 08:00–12:00; chụp 14:00 (makeup 13:00–14:00 Mai,
+  chụp 14:00–16:00 Tuấn, Phòng B) không trùng.
+
+VÍ DỤ — đúng thứ tự, nối tiếp 01–03:
+04-schedule.md:
+  1. thao: GET /api/schedule?date=2026-10-24 → 200, mỗi nhân viên/phòng có danh sách khung bận kèm nhãn đầy đủ.
+  2. thao: POST /api/schedule/check {date 2026-10-24, shootStart 09:00, packageId pkg-tn-premium, extras ["makeup"],
+     staffIds ["u-mai","u-tuan"], roomId "room-b"} → 200, clash true, reasons "Mai bận 08:00–12:00 (GS-1023)…",
+     suggestions có 14:00.
+  3. thao: cùng body nhưng shootStart 14:00 → 200, clash false, reasons [], suggestions [].
+  4. thao: shootStart 22:00 → 400, fields.shootStart.
+  5. linh: POST /api/schedule/check → 403.
+05-proposals.md:
+  1. thao: POST /api/conversations/c-linh/proposals {date 2026-10-24, shootStart 14:00, packageId pkg-tn-premium,
+     extras ["makeup"], staffIds ["u-mai","u-tuan"], roomId "room-b"} → 201, proposal id "p-1",
+     Chờ khách trả lời; tin trong chat "14:00 còn lịch nha Linh. Makeup 13:00–14:00, chụp 14:00–16:00. Bạn chốt giờ này không?"
+  2. thao: POST /api/bookings {conversationId c-linh, proposalId p-1, packageId pkg-tn-premium,
+     shootType "Tốt nghiệp cá nhân", extras ["makeup"]} → 409 "Khách chưa đồng ý giờ đề xuất".
+     (Endpoint này thuộc 06-bookings.md, ví dụ lỗi đặt ở đây vì phải chạy TRƯỚC khi khách đồng ý.)
+  3. thao: POST /api/proposals/p-1/answer → 403 (chỉ khách trả lời).
+  4. linh: POST /api/proposals/p-1/answer {answer "maybe"} → 400, fields.answer.
+  5. linh: POST /api/proposals/p-1/answer {answer "accept"} → 200, proposal Đã đồng ý, hội thoại c-linh Đã chốt lịch,
+     chat thêm "Dạ em chốt lịch 14:00 ạ."
+  6. linh: POST /api/proposals/p-1/answer {answer "accept"} → 409.
+Ghi trong phần mô tả: answer "decline" → proposal Đã từ chối, hội thoại không đổi, admin đề xuất giờ khác.
+
+ĐỊNH DẠNG: như contract-check README; {{token:<tên>}}; "…" chỉ trong khối answer; giá trị cố định.
+Cuối mỗi file có "## Changes" (trống).
+
+Không đặt thêm endpoint ngoài bảng. Trả về toàn bộ 2 file, kèm danh sách điểm bạn tự quyết.
