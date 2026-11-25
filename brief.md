@@ -1,5 +1,9 @@
 # Brief — PA#3
 
+> Ghi chú đọc: một số prompt nhắc tới prompt khác theo cách đánh số của bản hướng dẫn tôi dùng lúc soạn,
+> lệch 2 so với số trong file này: "Prompt 11" (quy tắc form) = Prompt 13 ở đây; "Prompt 12" (đề xuất giờ) = Prompt 14;
+> "Prompt 13" (kết quả thanh toán) = Prompt 15. Nội dung các prompt giữ nguyên như đã gửi.
+
 ## Quy tắc
 
 Áp dụng cho mọi prompt bên dưới (đã ghi trong CLAUDE.md, trợ lý đọc trước mỗi yêu cầu):
@@ -178,7 +182,7 @@ Cuối mỗi file có "## Changes" (trống).
 
 Không đặt thêm endpoint ngoài bảng. Trả về toàn bộ 2 file, kèm danh sách điểm bạn tự quyết.
 
-## Promt 4 - Hợp đồng: booking (tạo, xem, đổi giờ, hủy)
+## Prompt 4 - Hợp đồng: booking (tạo, xem, đổi giờ, hủy)
 
 Đọc CLAUDE.md, docs/api/README.md, các file docs/api/01–05, docs/pa3/po-decisions.md và
 tools/contract-check-README.md.
@@ -594,7 +598,7 @@ Hoàn thành khi: mở "/" khi chưa đăng nhập thấy đủ 5 phần từ AP
 tải được không reload), empty hiện câu rỗng cho từng danh sách; 360/768/1280 không cuộn ngang.
 In git diff --stat và git diff -- docs/api mock (phải trống). Không commit.
 
-Prompt 13: G3–G4, khách hỏi và admin trả lời
+## Prompt 13: G3–G4, khách hỏi và admin trả lời
 
 Đọc CLAUDE.md, docs/api/README.md, docs/api/02-catalogue.md, docs/api/03-conversations.md,
 docs/pa3/po-decisions.md (số 4, 6), docs/pa3/rubric.pdf (G3, G4, tiêu chí 2, 3, 4).

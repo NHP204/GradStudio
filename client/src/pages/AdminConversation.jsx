@@ -12,8 +12,12 @@ import { extraNamesOf, latestRequestOf, proposalsOf, withSentMessage } from '../
 import { useApiData } from '../useApiData.js'
 import { usePageTitle } from '../usePageTitle.js'
 
-// Ngày xem lịch khi hội thoại chưa có yêu cầu hay đề xuất nào: ngày của câu chuyện trong brief (Prompt 14).
-const FALLBACK_DATE = '2026-10-24'
+// Ngày xem lịch khi hội thoại chưa có yêu cầu hay đề xuất nào: hôm nay theo giờ máy, dạng YYYY-MM-DD giờ địa phương
+// (không dùng toISOString — đổi sang UTC sẽ lệch ngày ở múi giờ +07:00 trước 07:00 sáng).
+function todayLocal() {
+  const d = new Date()
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+}
 
 // G4–G6 — Admin mở một hội thoại: chat + trả lời (03), kiểm tra trùng và đề xuất giờ (04, 05),
 // Booking mới (06), lịch tài nguyên (04). Trạng thái hội thoại chỉ đọc, tự chuyển theo API (PO #4).
@@ -29,7 +33,7 @@ export default function AdminConversation() {
   const proposals = proposalsOf(conversation)
   const request = latestRequestOf(conversation)
   const lastProposal = proposals.length ? proposals[proposals.length - 1] : null
-  const defaultDate = lastProposal?.date || request?.date || FALLBACK_DATE
+  const defaultDate = lastProposal?.date || request?.date || todayLocal()
 
   const [calendarDate, setCalendarDate] = useState(null)
   const calDate = conversation ? calendarDate || defaultDate : null

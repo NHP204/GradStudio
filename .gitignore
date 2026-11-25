@@ -1,0 +1,4 @@
+node_modules/
+*.log
+mock-log.txt
+test-results/

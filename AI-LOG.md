@@ -706,3 +706,22 @@ nằm trong `<fieldset>`; avatar chữ cái đầu; tên khách dài xuống dò
   vẫn 21:00; thao mở hai màn → không có quyền. Slow / error / empty: đang tải / lỗi + Thử lại / "Chưa có tài khoản Admin nào." (cài đặt vẫn
   mở). 360/768/1280: không cuộn ngang, một `<h1>`, landmark, nút ≥ 44px, chữ ≥ 16px, label đủ; console không lỗi. `npm run lint` sạch;
   `git diff -- docs/api mock` trống.
+
+## 2026-11-25 — Rà soát cuối PA#3
+
+- Công cụ: Claude CLI.
+- Yêu cầu: prompt rà soát cuối trong brief.md.
+- Đã sửa (Changed): brief.md chỉ sửa định dạng tiêu đề ("Promt 4" → "Prompt 4"; thêm "## " cho tiêu đề Prompt 13) và thêm ghi chú
+  đối chiếu số prompt ngay dưới "# Brief — PA#3", không sửa nội dung prompt; AdminConversation.jsx bỏ ngày mặc định viết cứng 2026-10-24,
+  dùng ngày hôm nay (giờ địa phương, YYYY-MM-DD, không qua toISOString) khi hội thoại chưa có ngày — ngày của đề xuất / yêu cầu vẫn được ưu
+  tiên; FRONTEND.md mục 4: GET /api/catalogue đã có sẵn ở mọi route có gọi (`/`, `/chat`, `/booking-request`, `/bookings/GS-1024` và dòng
+  `?payment=` "như /bookings/GS-1024", `/admin/conversations/c-linh`, `/admin/bookings/GS-1023` và dòng GS-1024 "như GS-1023") nên không
+  phải thêm; đối chiếu cột Endpoint của từng route với các lời gọi `apiFetch` / `useApiData` trong code (kể cả lời gọi có điều kiện
+  `GET /api/conversations/:id` ở `/chat`, `GET /api/schedule?date=` ở c-linh) — khớp, không chỗ nào phải sửa; ghi rõ PAY-x ở dòng gallery
+  ("PAY-3 khi đi trọn luồng G1→G11, PAY-1 nếu Bảo trả trước"); thêm .gitignore gốc (node_modules/, *.log, mock-log.txt, test-results/ —
+  không file nào đang track bị bỏ qua).
+- Ghi chú: form đổi lịch không tự kiểm giờ mở cửa vì admin không đọc được /api/settings (chỉ superadmin), dựa vào lỗi 400 của API; lỗi
+  400 của ô link file không kích hoạt được qua giao diện vì client chặn trước, API có ví dụ 400 trong docs/api/10-photos.md và
+  contract-check PASS. client/dist chưa build lại sau thay đổi của AdminConversation.jsx (prompt chỉ cho sửa 5 file) — cần
+  `npm run build` trước khi nộp.
+- Đã kiểm tra: 
