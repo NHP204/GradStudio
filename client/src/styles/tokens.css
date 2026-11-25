@@ -1,0 +1,61 @@
+/* ==========================================================
+   GradStudio — biến thiết kế (lấy từ css/style.css của PA#2)
+   Mobile first: base (360px) → @media (min-width: 768px) → @media (min-width: 1280px)
+   (CSS không cho dùng biến trong @media, nên hai breakpoint viết thẳng 768px / 1280px.)
+   ========================================================== */
+
+:root {
+  /* Thang khoảng cách */
+  --s-1: 4px;
+  --s-2: 8px;
+  --s-3: 12px;
+  --s-4: 16px;
+  --s-5: 24px;
+  --s-6: 32px;
+  --s-7: 48px;
+  --s-8: 64px;
+
+  /* Màu */
+  --c-bg: #f7f2ea;            /* nền kem */
+  --c-surface: #fffdf9;       /* thẻ */
+  --c-surface-alt: #efe6d8;
+  --c-text: #2a1f17;          /* chữ chính: 14.6:1 trên --c-bg */
+  --c-muted: #5e4d3f;         /* chữ phụ: 7.6:1 trên --c-bg */
+  --c-accent: #8a5a1c;        /* nâu vàng: chữ trắng 5.9:1, trên --c-bg 5.3:1 */
+  --c-accent-hover: #6f4713;
+  --c-accent-soft: #fbf1e3;
+  --c-accent-light: #e8c88a;  /* vàng nhạt trên nền tối: >= 5.4:1 */
+  --c-dark: #1e1610;          /* footer */
+  --c-on-dark: #ffffff;
+  --c-on-dark-muted: #ddd0c1; /* 11:1 trên --c-dark */
+  --c-border: #e3d7c6;
+  --c-input-border: #8c7a68;  /* viền ô nhập: 4:1 trên nền trắng */
+  --c-success: #256332;       /* 6.2:1 trên --c-success-soft */
+  --c-success-soft: #e7f2e9;
+  --c-danger: #a1261b;        /* lỗi: 6.7:1 trên --c-bg, 6.4:1 trên --c-danger-soft */
+  --c-danger-soft: #fbeae7;
+
+  /* Không tải font ngoài (máy chấm chặn mạng ngoài localhost): dùng font hệ thống. */
+  --font-body: "Be Vietnam Pro", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-display: "Playfair Display", Georgia, "Times New Roman", serif;
+
+  --radius: 16px;
+  --radius-sm: 8px;
+  --radius-pill: 999px;
+  --content-max: 75rem; /* 1200px */
+  --narrow-max: 30rem;
+  --gutter: var(--s-4);
+  --tap: 44px;          /* chiều cao tối thiểu của nút và link đứng riêng */
+}
+
+@media (min-width: 768px) {
+  :root {
+    --gutter: var(--s-5);
+  }
+}
+
+@media (min-width: 1280px) {
+  :root {
+    --gutter: var(--s-6);
+  }
+}

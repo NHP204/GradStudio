@@ -53,7 +53,19 @@ npx vite preview       # xem bản build ở http://localhost:4173
 
 ## 4. Routes
 
-(bổ sung từ bước 3 — mỗi route một dòng: Đường dẫn | Vai trò | Bước | Endpoint)
+`BrowserRouter`: đường dẫn hiển thị đúng như cột đầu. Mọi route mở thẳng được (máy chủ tĩnh / `vite preview` trả `index.html` cho mọi đường dẫn không phải file).
+Khi trình duyệt còn token trong `localStorage`, mở thẳng bất kỳ route nào cũng gọi `GET /api/auth/me` đúng một lần để khôi phục phiên (có trạng thái đang tải, lỗi + Thử lại).
+Route của vai trò: chưa đăng nhập → `/login?next=<đường dẫn>`, đăng nhập xong quay lại; sai vai trò → màn "Bạn không có quyền xem trang này".
+
+| Đường dẫn | Vai trò | Bước | Endpoint |
+|---|---|---|---|
+| `/` | Khách vãng lai, mọi vai trò | G1 (tạm: tiêu đề + link Đăng nhập) | — |
+| `/login` | Khách vãng lai | G2 | `POST /api/auth/login` |
+| `/bookings` | customer (trang chủ của vai trò) | G2 (tạm), G7 | `GET /api/auth/me` |
+| `/admin/conversations` | admin (trang chủ của vai trò) | G2 (tạm), G4 | `GET /api/auth/me` |
+| `/staff/jobs` | staff (trang chủ của vai trò) | G2 (tạm), G8 | `GET /api/auth/me` |
+| `/superadmin/admins` | superadmin (trang chủ của vai trò) | G2 (tạm), G11 | `GET /api/auth/me` |
+| đường dẫn khác, ví dụ `/abc` | mọi người | — | — (màn 404 kèm link về trang chủ) |
 
 ## 5. Product owner decisions
 
@@ -78,7 +90,14 @@ Quyết định của nhóm ở chỗ brief và PO chưa nói (không phải quy
 
 ## 6. Libraries
 
-(bổ sung từ bước 3 — mỗi thư viện một dòng lý do)
+| Thư viện | Vì sao |
+|---|---|
+| `react`, `react-dom` | React app tạo bằng Vite (`npm create vite`, template `react`), theo rubric. |
+| `react-router-dom` | Routing bằng `BrowserRouter`: route mở thẳng được, `<Link>` thật, nút Back hoạt động, chặn route theo vai trò. |
+| Không có thư viện form | Form tự viết bằng state React: kiểm tra theo giới hạn trong `docs/api/`, lỗi cạnh từng trường với `aria-describedby`. |
+| CSS thuần, không framework | `client/src/styles/`: biến màu, thang `--s-1`…`--s-8`, breakpoint 768/1280, nút và form lấy từ `css/style.css` của PA#2. Không tải font ngoài (dùng font hệ thống). |
+
+Công cụ phát triển (devDependencies của template Vite, không vào bản build): `vite`, `@vitejs/plugin-react`, `eslint` + `@eslint/js`, `eslint-plugin-react-hooks`, `eslint-plugin-react-refresh`, `globals` (lint), `@types/react`, `@types/react-dom`.
 
 ## 7. Not done
 

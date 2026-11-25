@@ -461,7 +461,7 @@ KIỂM TRA TRƯỚC KHI BÁO XONG:
 3. Chứng minh không có import ngoài node:* trong mock/server.mjs.
 Không commit.
 
-## Prompt 9: Mock — endpoint 06–11
+## Prompt 9: Các endpoint 06–11
 
 Đọc CLAUDE.md, docs/api/ (README.md và 06–11), docs/pa3/po-decisions.md, mock/server.mjs và mock/data/.
 
@@ -489,3 +489,51 @@ KIỂM TRA TRƯỚC KHI BÁO XONG:
 2. Chạy lại contract-check lần 2 sau khi KHỞI ĐỘNG LẠI mock → vẫn 0 FAIL (chứng minh dữ liệu về như ban đầu).
 3. In git diff --stat (chỉ mock/) và git diff -- docs/api (phải trống).
 Không commit.
+
+## Prompt 10: khung app và G2 (đăng nhập, đăng xuất, phân quyền)
+
+Đọc CLAUDE.md, docs/api/README.md, docs/api/01-auth.md, FRONTEND.md (Demo accounts),
+docs/pa3/rubric.pdf (mục "What you build", tiêu chí 2, 3, 4) và docs/pa3/brief.pdf (mục Fix these).
+
+Làm khung app trong client/ và bước G2. Chỉ sửa trong client/ (và FRONTEND.md mục 4, 6 như bên dưới).
+KHÔNG sửa docs/api/ hay mock/. KHÔNG thêm thư viện nào ngoài react, react-dom, react-router-dom.
+Chỉ gọi endpoint của 01-auth.md. Thiếu gì thì dừng và báo.
+
+1. Dọn trang mẫu của Vite (logo, App.css, counter).
+2. client/vite.config.js: chuyển tiếp /api tới http://localhost:3001 ở CẢ server.proxy VÀ preview.proxy.
+3. CSS thuần trong client/src/styles/: lấy biến màu, thang khoảng cách --s-1…--s-8, breakpoint 768/1280,
+   kiểu nút và form từ css/style.css của PA#2 (gốc repo). Không dùng ảnh người thật.
+4. client/src/api.js: hàm apiFetch(path, options) — chỉ đường dẫn tương đối /api/...; tự gắn
+   Authorization: Bearer <token> khi đã đăng nhập; gửi/nhận JSON; lỗi đọc theo dạng lỗi chung trong README
+   và ném ApiError {status, code, message, fields, reasons, suggestions}.
+5. AuthContext + hook useAuth(): user, token, login(email, password), logout().
+   Token lưu localStorage; khi tải lại trang thì gọi GET /api/auth/me để khôi phục user; 401 thì xóa token.
+   logout xóa user, token và localStorage.
+6. Hook useApiData(path) trả {data, loading, error, retry} — gửi đúng MỘT request mỗi lần tải;
+   retry tải lại không reload trang. Component <DataState> hiển thị: đang tải (có chữ, role="status"),
+   lỗi (thông báo + nút "Thử lại"), rỗng (thông báo do màn truyền vào). Mọi màn sau này đều dùng hai thứ này.
+7. Router (BrowserRouter) và layout chung: header (logo là link về trang chủ, nav theo vai trò, tên người dùng,
+   nút Đăng xuất), main, footer. Mỗi màn có đúng một <h1>.
+   - <RequireRole roles={[...]}>: chưa đăng nhập → /login?next=<đường dẫn hiện tại>, đăng nhập xong quay lại đúng
+     đường dẫn đó; sai vai trò → màn "Bạn không có quyền xem trang này" kèm link về trang chủ của vai trò.
+   - Đường dẫn lạ → màn 404 kèm link về trang chủ.
+   - Trang chủ sau đăng nhập theo vai trò: customer → /bookings, admin → /admin/conversations,
+     staff → /staff/jobs, superadmin → /superadmin/admins. Tạm thời mỗi trang này chỉ có <h1> và một câu
+     "Màn này làm ở bước Gx" — sẽ thay ở các prompt sau. KHÔNG có dữ liệu viết cứng.
+   - Trang / (catalogue, G1) tạm thời là <h1> GradStudio và link Đăng nhập — làm ở prompt sau.
+   - Không có demo control: đổi vai trò chỉ bằng đăng xuất rồi đăng nhập.
+8. Màn /login (G2): một ô email (type="email") và một ô mật khẩu, mỗi ô có <label> hiển thị, một nút submit.
+   Kiểm tra trước khi gửi theo 01-auth.md; từ lần gửi đầu, lỗi hiện cạnh từng ô và gắn aria-describedby;
+   lỗi 400 từ API hiện đúng ở ô tương ứng; 401 hiện "Email hoặc mật khẩu không đúng"; giữ nguyên dữ liệu đã nhập;
+   nút submit bị khóa và hiện "Đang đăng nhập…" khi đang chờ.
+9. FRONTEND.md: mục 4 Routes — bảng (Đường dẫn | Vai trò | Bước | Endpoint) cho các route vừa có;
+   mục 6 Libraries — react-router-dom (routing), không thư viện form, CSS thuần.
+
+Hoàn thành khi:
+- npm run dev: đăng nhập được cả 6 tài khoản demo, mỗi vai trò về đúng trang chủ, đăng xuất về /;
+- reload ở trang chủ vai trò vẫn đăng nhập; mở thẳng /admin/conversations khi chưa đăng nhập → /login → quay lại;
+  linh mở /admin/conversations → màn không có quyền; /abc → 404;
+- MOCK_MODE=slow: khôi phục phiên hiện trạng thái đang tải; MOCK_MODE=error: đăng nhập vẫn được;
+- npm run build và npx vite preview chạy được, /api vẫn tới mock;
+- 360/768/1280 không cuộn ngang, nút >= 44px.
+In git diff --stat và git diff -- docs/api mock (phải trống). Không commit.

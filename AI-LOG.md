@@ -299,3 +299,43 @@ nằm trong `<fieldset>`; avatar chữ cái đầu; tên khách dài xuống dò
   thử tay (fetch): Admin mới đăng nhập 200; hủy GS-1023 nhả lịch Mai/Tuấn/Phòng A, `paid` 3.675.000, nhắc lịch và việc rỗng;
   cọc GS-1024 → giữ Mai 13–14, Tuấn 14–16, Phòng B, nhắc lịch gửi 23/10 13:00, có j-1024-*; đổi sang 16:00 → lịch và nhắc lịch tính lại;
   `git diff --stat` chỉ `mock/server.mjs`; `git diff -- docs/api` trống; import chỉ `node:*`.
+
+## 2026-11-25 — Client: khung app và G2 đăng nhập (Prompt 10)
+
+- Công cụ: Claude CLI.
+- Yêu cầu: Prompt 10 trong brief.md — dựng `client/` (Vite + React + react-router-dom), dọn trang mẫu, proxy `/api` ở `server` và
+  `preview`, CSS thuần từ PA#2, `api.js` (apiFetch + ApiError), AuthContext + `useAuth()`, `useApiData` + `<DataState>`, router với
+  `RequireRole`, màn không có quyền, 404, 4 trang chủ tạm theo vai trò, màn `/login` (G2); FRONTEND.md mục 4 và 6.
+- Giữ lại (Kept): `apiFetch` chỉ nhận `/api/...`, gắn `Bearer`, đọc lỗi theo dạng chung, 401 khi đã gửi token thì xoá phiên;
+  token trong localStorage, tải lại trang gọi `GET /api/auth/me` đúng một lần (khoá bằng ref, StrictMode không gửi thêm), 401 xoá token,
+  lỗi khác hiện lỗi + Thử lại và giữ token; `useApiData` một request mỗi lần tải, `retry` không reload; `RequireRole` → `/login?next=`,
+  `next` chỉ nhận đường dẫn trong app; form đăng nhập `noValidate`, kiểm tra theo 01-auth.md, lỗi cạnh từng ô có `aria-describedby`,
+  focus ô lỗi đầu, 400 về đúng ô, 401 "Email hoặc mật khẩu không đúng.", giữ dữ liệu, nút khoá + "Đang đăng nhập…"; avatar chữ cái đầu;
+  không tải Google Fonts (máy chấm chặn mạng ngoài → lỗi console).
+- Đã sửa (Changed):
+  1. Đăng xuất từ `/bookings` không về `/` mà sang `/login?next=%2Fbookings`. Phát hiện bằng script Chrome headless (CDP) chạy
+     6 tài khoản: cả 6 dòng "logout → /" FAIL. Nguyên nhân: React Router cập nhật vị trí trong transition, `logout()` chạy ngay nên
+     `RequireRole` kịp render với user rỗng. Sửa: đặt `logout()` và `navigate('/')` trong cùng `startTransition`.
+  2. Lúc đang khôi phục phiên, header không có `<nav>` (script liệt kê landmark ở MOCK_MODE=slow chỉ thấy header, main, footer).
+     Sửa: hiện nav khách khi chưa có user.
+  3. `npx eslint .` (cấu hình ESLint của template) báo 2 lỗi: Login đọc ref trong render (`inputRefs` là object) và
+     `AuthContext.jsx` vừa export component vừa export hook. Sửa: focus ô lỗi theo `id`; tách `auth/context.js` và `auth/useAuth.js`.
+- Loại bỏ (Rejected): không có.
+- Tự làm (By hand): không.
+- Lỗi/thiếu sót phát hiện: trong lúc trợ lý đang làm, client đã được commit dở dang (reflog: `13c89e5`, `2d87247`, rồi `9757afe` +
+  `7604042`); `7604042` tên "Vite React scaffold" nhưng chứa toàn bộ code Prompt 10, `9757afe` tên "how to run the mock" nhưng chứa
+  mục 4–6 FRONTEND của Prompt 10, và working tree bị trả lại các file mẫu (App.css, index.css, assets, icons.svg) — trợ lý xoá lại.
+  Hai commit đó được gộp (reset --soft về `0cdaabe`) thành commit này, nên prompt này không có commit "trước khi giao cho trợ lý" riêng.
+  Kiểm tra mức chữ ≥ 16px và tap ≥ 44px chỉ đo các màn hiện có (chưa có màn dữ liệu).
+- Điểm trợ lý tự quyết (chờ duyệt): logo về `/` (không về trang chủ vai trò); nav khách và khách hàng có "Dịch vụ" → `/`;
+  header ẩn link "Đăng nhập" khi đang ở `/login`; đã đăng nhập mà mở `/login` thì chuyển về trang chủ vai trò; thông báo lỗi định dạng
+  email riêng của client ("Email không đúng định dạng, ví dụ linh@gradstudio.test."); màu lỗi `--c-danger` #a1261b (6.7:1 trên nền);
+  `client/.gitignore` bỏ dòng `dist` vì rubric nộp `client/dist/`.
+- Đã kiểm tra: script CDP (Chrome headless, không cài thêm gói) trên `npm run dev` và trên `npm run build` + `npx vite preview`:
+  65/65 PASS — 6 tài khoản về đúng trang chủ, reload giữ phiên, đăng xuất về `/` và localStorage rỗng; `/admin/conversations` chưa
+  đăng nhập → `/login?next=%2Fadmin%2Fconversations` → quay lại; Linh mở trang đó → "Bạn không có quyền xem trang này" + link
+  `/bookings`; `/abc` → 404; mọi màn ở 360/768/1280: không cuộn ngang, nút/link ≥ 44px, chữ ≥ 16px, một `<h1>`,
+  header/nav/main/footer. MOCK_MODE=slow: nút "Đang đăng nhập…", reload hiện "Đang khôi phục phiên đăng nhập…".
+  MOCK_MODE=error: đăng nhập 200, reload → `/me` 500 → lỗi + Thử lại (token giữ); đổi mock về normal, Thử lại → khôi phục không reload.
+  Log mock: mỗi lần mở trang đúng một `GET /api/auth/me`, bấm submit hai lần liền chỉ một `POST /api/auth/login`.
+  Console chỉ có dòng 401 do script cố ý nhập sai mật khẩu. `npx eslint .` sạch; `git diff -- docs/api mock` trống.
