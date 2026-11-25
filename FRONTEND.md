@@ -65,8 +65,10 @@ Route của vai trò: chưa đăng nhập → `/login?next=<đường dẫn>`, �
 | `/login` | Khách vãng lai | G2 | `POST /api/auth/login` |
 | `/bookings` | customer (trang chủ của vai trò) | G7 | `GET /api/bookings`; lọc `?status=Chờ cọc 30%` … trên dữ liệu đã tải |
 | `/bookings/GS-1024` | customer (chủ booking) | G7, after G6 (Admin tạo GS-1024) | `GET /api/bookings/:code`, `POST /api/bookings/:code/payments` (Thanh toán cọc → `redirectUrl`), `GET /api/catalogue` (tên dịch vụ thêm) |
-| `/test-payment/PAY-1` | customer (chủ booking) | G7, after G7 (có sau khi bấm Thanh toán cọc) — cổng thanh toán thử | `GET /api/payments/:id`, `POST /api/payments/:id/result` → về `/bookings/:code?payment=<id>`; id không có → thông báo + link |
+| `/test-payment/PAY-1` | customer (chủ booking) | G7, G9, after G7 (có sau khi bấm Thanh toán cọc / 70%) — cổng thanh toán thử | `GET /api/payments/:id`, `POST /api/payments/:id/result` → cọc về `/bookings/:code?payment=<id>`, phần còn lại về `/bookings/:code/gallery?payment=<id>`; id không có → thông báo + link |
 | `/bookings/GS-1024?payment=PAY-1` | customer (chủ booking) | G7, after G7 (sau khi có kết quả thanh toán) | như `/bookings/GS-1024` + `GET /api/payments/:id` (thông báo kết quả, Thử lại) |
+| `/bookings/GS-1023/gallery` | customer (chủ booking): bao | G9 | `GET /api/bookings/:code`, `GET /api/bookings/:code/photos`, `PUT /api/bookings/:code/selection` (lưu ảnh chọn), `POST /api/bookings/:code/payments` (`kind: remainder` → `redirectUrl`), `POST /api/bookings/:code/receive` (Nhận ảnh) |
+| `/bookings/GS-1023/gallery?payment=PAY-3` | customer (chủ booking): bao | G9, after G9 (có sau khi bấm Thanh toán 70% còn lại) | như `/bookings/GS-1023/gallery` + `GET /api/payments/:id` (thông báo kết quả, Thử lại); cổng `/test-payment/:id` trả khoản `remainder` về đây |
 | `/reminders` | customer | G7 | `GET /api/reminders` |
 | `/admin/conversations` | admin (trang chủ của vai trò) | G4 | `GET /api/conversations`; lọc `?status=Chưa trả lời` … trên dữ liệu đã tải |
 | `/admin/conversations/c-linh` | admin | G4–G6 | `GET /api/conversations/:id`, `POST /api/conversations/:id/messages`, `GET /api/catalogue`, `GET /api/schedule?date=`, `POST /api/schedule/check`, `POST /api/conversations/:id/proposals`, `POST /api/bookings`; id không có → "Không tìm thấy hội thoại." |

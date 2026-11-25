@@ -230,3 +230,70 @@
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
+
+/* ---------- G9: chọn ảnh ---------- */
+.gallery-page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-4);
+}
+
+.counter {
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+
+.photo-pick {
+  padding: var(--s-3);
+}
+
+.pick {
+  position: relative;
+  border: 2px solid var(--c-border);
+  border-radius: var(--radius-sm);
+  background: var(--c-surface);
+}
+
+.pick--on {
+  border-color: var(--c-accent);
+  background: var(--c-accent-soft);
+}
+
+.pick input {
+  position: absolute;
+  top: var(--s-2);
+  left: var(--s-2);
+  width: 1.5rem;
+  height: 1.5rem;
+  margin: 0;
+  accent-color: var(--c-accent);
+}
+
+.pick label {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-1);
+  min-height: var(--tap);
+  padding: var(--s-1);
+  cursor: pointer;
+}
+
+.pick img {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: var(--radius-sm);
+}
+
+.pick__text {
+  padding: 0 var(--s-1);
+  font-weight: 500;
+}
+
+.pick--on .pick__text {
+  font-weight: 600;
+}
+
+.photo-pick:disabled .pick label {
+  cursor: not-allowed;
+}

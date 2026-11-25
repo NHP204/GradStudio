@@ -7,6 +7,7 @@ import AdminConversations from './pages/AdminConversations.jsx'
 import BookingDetail from './pages/BookingDetail.jsx'
 import BookingRequest from './pages/BookingRequest.jsx'
 import CustomerChat from './pages/CustomerChat.jsx'
+import Gallery from './pages/Gallery.jsx'
 import Home from './pages/Home.jsx'
 import Login from './pages/Login.jsx'
 import MyBookings from './pages/MyBookings.jsx'
@@ -36,6 +37,14 @@ export default function App() {
           element={
             <RequireRole roles={['customer']}>
               <BookingDetail />
+            </RequireRole>
+          }
+        />
+        <Route
+          path="bookings/:code/gallery"
+          element={
+            <RequireRole roles={['customer']}>
+              <Gallery />
             </RequireRole>
           }
         />

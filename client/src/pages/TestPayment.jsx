@@ -9,7 +9,8 @@ import { useApiData } from '../useApiData.js'
 import { usePageTitle } from '../usePageTitle.js'
 
 // Cổng thanh toán THỬ (07-payments.md). Đây là redirectUrl của PA#3; ở PA#4 cổng thật thay route này.
-// GET /api/payments/:id → hai nút → POST /api/payments/:id/result {outcome} → quay về /bookings/:code?payment=<id>
+// GET /api/payments/:id → hai nút → POST /api/payments/:id/result {outcome} → quay về /bookings/:code?payment=<id> (cọc)
+// hoặc /bookings/:code/gallery?payment=<id> (phần còn lại 70%)
 // như một cổng thật redirect về (kết quả POST đi kèm qua location.state).
 export default function TestPayment() {
   const { id } = useParams()
@@ -46,7 +47,9 @@ function Gateway({ payment }) {
   const [error, setError] = useState('')
   const pendingRef = useRef(false)
   const bookingUrl = `/bookings/${encodeURIComponent(payment.bookingCode)}`
-  const resultUrl = `${bookingUrl}?payment=${encodeURIComponent(payment.id)}`
+  // Như cổng thật trả về đúng trang của cửa hàng theo loại khoản: cọc → booking, phần còn lại 70% → gallery.
+  const returnUrl = payment.kind === 'remainder' ? `${bookingUrl}/gallery` : bookingUrl
+  const resultUrl = `${returnUrl}?payment=${encodeURIComponent(payment.id)}`
 
   async function send(outcome) {
     if (pendingRef.current) return
@@ -129,7 +132,7 @@ function Gateway({ payment }) {
             </button>
           </div>
           <p>
-            <Link to={bookingUrl}>Hủy, quay lại booking {payment.bookingCode}</Link>
+            <Link to={returnUrl}>Hủy, quay lại booking {payment.bookingCode}</Link>
           </p>
         </>
       )}

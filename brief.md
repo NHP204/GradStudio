@@ -776,3 +776,42 @@ reload vẫn Đang làm; tuan chọn file PDF hoặc ảnh > 5 MB → lỗi cạ
 tuan upload PNG nhỏ → ảnh mới xuất hiện; mai mở /staff/bookings/GS-1023/photos → đúng theo API (403 hoặc được xem);
 MOCK_MODE slow/error/empty; mở thẳng và reload; 360/768/1280.
 In git diff --stat và git diff -- docs/api mock (phải trống). Không commit.
+
+## Prompt 17: G9, gallery, chọn ảnh, trả 70%, Nhận ảnh
+
+Đọc CLAUDE.md, docs/api/README.md, 06-bookings.md, 07-payments.md, 10-photos.md,
+docs/pa3/po-decisions.md (số 4, 7, 9), docs/pa3/rubric.pdf (G9, tiêu chí 4).
+
+QUY TẮC CHUNG: chỉ sửa trong client/ và FRONTEND.md mục 4. KHÔNG sửa docs/api/ hay mock/.
+Chỉ gọi endpoint của 06, 07, 10; thiếu thì DỪNG và báo. Dùng apiFetch, useAuth, useApiData, <DataState>.
+Không dữ liệu viết cứng. Không thêm thư viện. Tiếng Việt NFC. Một <h1> mỗi màn, landmark, nút >= 44px.
+Dùng lại trang /test-payment/:id và cách hiện kết quả thanh toán của Prompt 13.
+
+1. /bookings/:code/gallery — khách chủ booking, G9: GET /api/bookings/:code và GET /api/bookings/:code/photos.
+   Từ /bookings/:code có <Link> "Xem và chọn ảnh" khi booking Đã đặt lịch hoặc Hoàn thành.
+2. Chọn ảnh: lưới ảnh, mỗi ảnh là một checkbox có <label> (ảnh có alt + "Chọn ảnh p-01"), trong <fieldset>
+   có <legend>. Bộ đếm "Đã chọn x/30" trong vùng aria-live (30 = limit từ API, không viết cứng).
+   Vượt limit → lỗi bằng chữ, không gửi. Nút "Lưu ảnh đã chọn" → PUT /api/bookings/:code/selection;
+   400/409 hiện bằng chữ. Được đổi lại cho tới khi trả xong 70% (PO số 9).
+   Khi locked = true: checkbox bị khóa và ghi rõ "Danh sách ảnh đã khóa vì bạn đã thanh toán 70%."
+3. Trả 70%: khi cọc đã trả, phần còn lại Chưa thanh toán và đã lưu ảnh chọn → nút
+   "Thanh toán 70% còn lại (1.260.000đ hoặc số tiền theo API)" → POST /api/bookings/:code/payments {kind "remainder"}
+   → redirectUrl → /test-payment/:id → kết quả về /bookings/:code/gallery?payment=<id>.
+   Chưa lưu ảnh: nút khóa kèm lý do "Hãy lưu ảnh đã chọn trước khi thanh toán."
+   Thất bại: "Thanh toán không thành công, booking vẫn chờ thanh toán 70%." + nút Thử lại (PO số 7).
+   Sửa trang /test-payment/:id để quay về đúng nơi theo loại khoản: deposit → /bookings/:code?payment=<id>,
+   remainder → /bookings/:code/gallery?payment=<id>.
+4. Nhận ảnh: khi có finalLink, hiện link file (mở tab mới, rel="noopener"). Nút "Nhận ảnh" → POST
+   /api/bookings/:code/receive → booking Hoàn thành; hiện "Đã nhận ảnh — buổi chụp Hoàn thành."
+   Khi chưa đủ điều kiện, nút khóa và ghi lý do: "Cần thanh toán 70% còn lại" và/hoặc
+   "Studio chưa gửi link file hoàn thiện". 409 hiện bằng chữ.
+5. Rỗng (MOCK_MODE empty): "Studio chưa đưa ảnh xem trước lên."
+
+FRONTEND.md mục 4: /bookings/GS-1023/gallery (G9, bao); /bookings/GS-1023/gallery?payment=PAY-3 (G9, after G9 —
+có sau khi bấm thanh toán 70%); kèm endpoint.
+
+Hoàn thành khi (mock vừa khởi động, đăng nhập bao): chọn 31 ảnh → lỗi, không gửi; chọn 30, lưu; thanh toán 70% →
+Thất bại → thông báo + Thử lại → Thành công → danh sách khóa; đăng xuất, thao thêm link file (tạm qua đúng endpoint
+nếu màn G10 chưa có — hoặc kiểm bước này sau Prompt 16); bao bấm Nhận ảnh → Hoàn thành, và hội thoại c-bao
+Hoàn thành; mở thẳng và reload; MOCK_MODE slow/error/empty; 360/768/1280.
+In git diff --stat và git diff -- docs/api mock (phải trống). Không commit.

@@ -587,3 +587,46 @@ nằm trong `<fieldset>`; avatar chữ cái đầu; tên khách dài xuống dò
   chữ ≥ 16px, label đủ; console không lỗi. Đối chiếu 50 đường dẫn `/illustrations/…` trong `mock/data` + `mock/server.mjs`: đều có file trong
   `client/public` (41 trong `previews/`); `http://localhost:5173/illustrations/previews/p-01.svg` → 200 `image/svg+xml`, hình hiển thị đúng.
   `npm run lint` sạch; `git diff -- docs/api mock` trống.
+
+## 2026-11-25 — Client: G9, gallery, chọn ảnh, trả 70%, Nhận ảnh (Prompt 17)
+
+- Công cụ: Claude CLI.
+- Yêu cầu: Prompt 17 trong brief.md — `/bookings/:code/gallery` (GET booking + GET photos; link "Xem và chọn ảnh" từ `/bookings/:code`
+  khi Đã đặt lịch / Hoàn thành); chọn ảnh bằng checkbox có label trong `<fieldset>`, bộ đếm "Đã chọn x/limit" trong `aria-live`, vượt
+  limit → lỗi, không gửi, `PUT /api/bookings/:code/selection`, khoá khi `locked`; trả 70% qua `/test-payment/:id`, quay về
+  `/bookings/:code/gallery?payment=<id>`, thất bại + Thử lại (PO #7); `/test-payment/:id` quay về theo loại khoản; Nhận ảnh
+  (`POST /api/bookings/:code/receive`), link file mở tab mới; rỗng "Studio chưa đưa ảnh xem trước lên."; FRONTEND.md mục 4.
+- Giữ lại (Kept): `pages/Gallery.jsx` — một trạng thái chung cho hai request (403/404 không Thử lại); `SelectionForm`: mỗi ảnh
+  `<input type=checkbox>` + `<label>` chứa `<img alt>` và "Chọn ảnh p-xx", bộ đếm "Đã chọn x/{limit}" kèm "· đã lưu" / "· chưa lưu",
+  cho tạm chọn quá limit để báo lỗi ngay, lưu thì không gửi; gửi `photoIds` theo thứ tự bộ ảnh; 400 `photoIds` cạnh fieldset, 409 bằng
+  chữ; đồng bộ ô chọn khi danh sách đã lưu đổi theo API; `locked` → fieldset `disabled` + "Danh sách ảnh đã khóa vì bạn đã thanh toán
+  70%."; booking khác Đã đặt lịch → chỉ xem. `RemainderPayment`: "Thanh toán 70% còn lại (8.575.000đ)" từ `booking.remainder`, khoá +
+  lý do qua `aria-describedby` ("Hãy lưu ảnh đã chọn trước khi thanh toán." khi chưa lưu). `Receive`: link `finalLink` `target=_blank`
+  `rel="noopener noreferrer"`, nút khoá + lý do "Cần thanh toán 70% còn lại; Studio chưa gửi link file hoàn thiện.", thành công →
+  "Đã nhận ảnh — buổi chụp Hoàn thành." trong `aria-live`. Tách `components/PaymentResult.jsx` và `components/PayButton.jsx` từ
+  `BookingDetail.jsx` để màn cọc (G7) và màn 70% (G9) dùng chung; `PaymentResult` thêm câu "Thanh toán 70% còn lại thành công — danh
+  sách ảnh đã chọn được khóa."; `TestPayment.jsx`: `kind = remainder` → về gallery, cọc → về booking.
+- Đã sửa (Changed): `SelectionForm` ban đầu dựng lại bằng `key` theo danh sách đã lưu và chỉ tắt trạng thái chờ khi lỗi → lưu lại cùng
+  danh sách thì `key` không đổi, nút kẹt "Đang lưu…", và câu "Đã lưu …" mất khi dựng lại → trợ lý thấy khi đọc lại code, sửa: tắt chờ
+  trong `finally`, bỏ `key`, đồng bộ ô chọn khi danh sách từ API đổi.
+- Loại bỏ (Rejected): không có.
+- Tự làm (By hand): không. Bước Admin thêm link file (G10 chưa có màn) chạy qua đúng endpoint `PUT /api/bookings/:code/final-link`
+  trong script, như prompt cho phép.
+- Lỗi/thiếu sót phát hiện: lần chạy đầu, cổng 3001 đã có mock của người dùng (PID 2832, chạy từ cmd.exe lúc 13:40) → mock của trợ lý
+  không khởi động được (EADDRINUSE) và script chạy trên mock của người dùng, làm đổi dữ liệu trong bộ nhớ của mock đó (GS-1023 lưu 30
+  ảnh, PAY-1 thất bại, PAY-2 thành công, có link file, Hoàn thành; c-bao Hoàn thành) — đã báo người dùng, không tắt mock đó; 3 FAIL lần đó
+  do log của trợ lý rỗng và bộ ảnh của mock kia khác. Các lần sau chạy mock riêng `PORT=3101` + `vite preview` cổng 4174 với cấu hình
+  tạm trong scratchpad (proxy `/api` → 3101), không sửa `client/vite.config.js`.
+- Điểm trợ lý tự quyết (chờ duyệt): nút 70% khoá cả khi có thay đổi chọn ảnh chưa lưu (cùng lý do); cho tạm chọn quá limit để thấy lỗi;
+  booking Hoàn thành vẫn mở gallery để xem; câu "Bạn đã nhận ảnh — buổi chụp Hoàn thành." khi mở lại sau khi đã nhận.
+- Đã kiểm tra: `npm run build` + `vite preview` (cổng 4174) + mock riêng vừa khởi động (cổng 3101) + script CDP (Chrome headless),
+  đăng nhập bao. Normal 39/39 PASS: link "Xem và chọn ảnh"; "Đã chọn 0/30" trong `aria-live`; fieldset + legend, 40 checkbox có label
+  "Chọn ảnh p-xx" + ảnh có alt; nút 70% khoá + "Hãy lưu ảnh đã chọn trước khi thanh toán.", ghi 8.575.000đ; Nhận ảnh khoá + hai lý do;
+  chọn 31 → "Đã chọn 31/30" + "Chọn tối đa 30 ảnh (bạn đang chọn 31).", Lưu → không PUT; bỏ 1 → 30, Lưu 2 lần → một PUT, "Đã lưu 30 ảnh.";
+  reload còn 30; trả 70% → cổng thử "Phần còn lại 70% · 8.575.000đ" → Thất bại → `/bookings/GS-1023/gallery?payment=PAY-1`, câu PO #7 +
+  Thử lại, chưa khoá (cả reload, mở thẳng) → Thử lại → PAY-2 → Thành công → khoá + câu khoá, không còn nút 70%, Nhận ảnh chỉ thiếu link
+  (cả reload); Thảo thêm link → link tab mới `noopener`, Nhận ảnh 2 lần → một POST, "Đã nhận ảnh — buổi chụp Hoàn thành.", Hoàn thành
+  (cả reload); `/chat` c-bao Hoàn thành; Linh mở gallery của Bảo → lỗi quyền, không Thử lại. Chạy lại kịch bản cọc Prompt 15 sau khi sửa
+  `/test-payment`: 51/51 PASS. Slow / error / empty: đang tải / lỗi + Thử lại / "Studio chưa đưa ảnh xem trước lên.". 360/768/1280: không
+  cuộn ngang, một `<h1>`, landmark, nút ≥ 44px, chữ ≥ 16px, label đủ; console không lỗi. `npm run lint` sạch; `git diff -- docs/api mock`
+  trống.
