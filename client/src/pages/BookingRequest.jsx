@@ -2,7 +2,7 @@ import { useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { apiFetch } from '../api.js'
 import DataState from '../components/DataState.jsx'
-import { formatDuration, formatPrice } from '../format.js'
+import { formatDuration, formatPrice, isRealDate } from '../format.js'
 import { useApiData } from '../useApiData.js'
 import { usePageTitle } from '../usePageTitle.js'
 
@@ -36,17 +36,8 @@ export default function BookingRequest() {
 
 // Giới hạn theo hợp đồng POST /api/booking-requests.
 const NOTE_MAX = 500
-const DATE_RE = /^(\d{4})-(\d{2})-(\d{2})$/
 const TIME_RE = /^([01]\d|2[0-3]):[0-5]\d$/
 const FIELDS = ['shootType', 'packageId', 'date', 'shootStart', 'extras', 'note']
-
-function isRealDate(value) {
-  const m = DATE_RE.exec(value)
-  if (!m) return false
-  const [y, mo, d] = [Number(m[1]), Number(m[2]), Number(m[3])]
-  const dt = new Date(Date.UTC(y, mo - 1, d))
-  return dt.getUTCFullYear() === y && dt.getUTCMonth() === mo - 1 && dt.getUTCDate() === d
-}
 
 function serviceOfShootType(services, shootType) {
   return services.find((s) => s.shootTypes?.includes(shootType)) || null

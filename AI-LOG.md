@@ -446,3 +446,56 @@ nằm trong `<fieldset>`; avatar chữ cái đầu; tên khách dài xuống dò
   đặt…", "Chưa có hội thoại nào.", "Hội thoại chưa có tin nhắn nào.". Mọi route × chế độ × 360/768/1280: không cuộn ngang, một `<h1>`,
   không nhảy heading, đủ landmark, nút/link/ô ≥ 44px, chữ ≥ 16px, ô nào cũng có label, console không lỗi. `npm run lint` sạch;
   `git diff -- docs/api mock` trống.
+
+## 2026-11-25 — Client: G5–G6, kiểm tra trùng, đề xuất giờ, tạo booking (Prompt 14)
+
+- Công cụ: Claude CLI.
+- Yêu cầu: Prompt 14 trong brief.md — mở rộng `/admin/conversations/:id`: lịch tài nguyên (`GET /api/schedule`, `<table>` có
+  `<caption>`, khung bận đủ chữ), kiểm tra trùng (`POST /api/schedule/check`, kết quả bằng chữ trong `aria-live`, giờ gợi ý), nút
+  "Đề xuất giờ này cho khách" (`POST /api/conversations/:id/proposals`), form Booking mới (`POST /api/bookings`, giá chỉ đọc, nút khoá
+  kèm lý do tới khi khách đồng ý); phía khách `/chat`: thẻ đề xuất + "Đồng ý giờ này" / "Từ chối" (`POST /api/proposals/:id/answer`);
+  cả trang cuộn, không cột cuộn riêng (Fix these); thứ tự ở 360px chat → kiểm tra → booking → lịch; FRONTEND.md mục 4.
+- Giữ lại (Kept): `components/admin/ScheduleCheck.jsx` — ô Ngày, Giờ bắt đầu chụp (`step=1800`), Gói (`<optgroup>`), Dịch vụ thêm
+  (`<fieldset>`), Thợ makeup (khoá khi không có makeup), Thợ chụp, Phòng; kiểm tra trước khi gửi theo body *slot* của 04 (phút 00/30,
+  cả slot gồm makeup trong giờ mở cửa từ `openingHours`); form → `staffIds`; lỗi 400 `staffIds` hiện ở ô thợ; kết quả "Trùng lịch" /
+  "Không trùng" + `reasons` nguyên văn + gợi ý "14:00 — makeup 13:00–14:00 · Mai; chụp 14:00–16:00 · Tuấn · Phòng B"; 409 khi đề xuất hiện
+  `error.reasons`/`error.suggestions`; nút đề xuất khoá + lý do khi đang có đề xuất "Chờ khách trả lời".
+  `components/admin/BookingForm.jsx` — gói, dịch vụ thêm, ngày, makeup, chụp lấy từ đề xuất "Đã đồng ý" (hợp đồng bắt trùng với đề xuất),
+  Admin chỉ chọn loại buổi chụp; giá gói / cọc 30% (làm tròn xuống 1.000đ như 06) / còn lại 70% chỉ đọc; nút "Tạo booking" khoá, lý do
+  "Khách chưa đồng ý giờ đề xuất — chưa tạo booking được." gắn `aria-describedby`, hoặc "Hội thoại này đã có booking …" + link; tạo xong
+  hiện "Đã tạo booking GS-1024 · Chờ cọc 30%" + giá từ câu trả lời + `<Link>` `/admin/bookings/GS-1024`.
+  `components/admin/ResourceCalendar.jsx` — cột Nhân viên / phòng (`<th scope="row">`), Việc, Khung bận (danh sách "giờ + nhãn", "Trống
+  cả ngày"); khung cuộn ngang `role="region"` + `tabIndex=0`; ô "Ngày xem lịch" + nút "Xem lịch". `ProposalCard.jsx` (thẻ đề xuất cho
+  cả hai phía), `ProposalAnswer.jsx` (khoá bằng ref, lỗi 409 hiện bằng chữ), `conversation.js` (`withProposalAnswer`, `proposalsOf`,
+  `latestRequestOf`, `extraNamesOf`); `pages/AdminBookingPending.jsx` (trang tạm `/admin/bookings/:code`, làm ở G10).
+- Đã sửa (Changed):
+  1. ESLint `react-refresh/only-export-components`: `windowText` export từ `ProposalCard.jsx` → chuyển sang `format.js`
+     (cùng `toMinutes`, `fromMinutes`, `isRealDate`; `BookingRequest.jsx` bỏ bản `isRealDate` riêng).
+  2. `ScheduleCheck` có prop `extraNames` không dùng và class khung `check` trùng class hàng checkbox `.check` → bỏ prop, đổi tên
+     `schedule-check`.
+  3. Câu lý do viết lệch brief ("chưa tạo được booking") → sửa đúng nguyên văn "chưa tạo booking được".
+- Loại bỏ (Rejected): không có.
+- Tự làm (By hand): không.
+- Lỗi/thiếu sót phát hiện: lần chạy đầu, script kiểm tra cho rằng loại buổi chụp được chọn sẵn, nhưng trên mock mới c-linh chưa có yêu cầu
+  đặt chụp và dịch vụ Tốt nghiệp có hai loại, nên form đúng là để trống (bấm "Tạo booking" → lỗi cạnh ô, không gửi) — sửa script, không
+  sửa app. Chỉ kiểm được MOCK_MODE=error khi cả màn lỗi (hội thoại lỗi trước); lỗi riêng của lịch hoặc catalogue khi hội thoại tải được
+  chưa kiểm bằng mock. Ô ngày trong ảnh chụp hiện "10/24/2026" do Chrome headless chạy locale en-US.
+- Điểm trợ lý tự quyết (chờ duyệt): ngày mặc định của lịch = ngày của đề xuất/yêu cầu gần nhất, không có thì `2026-10-24` (hằng
+  `FALLBACK_DATE` theo brief); kiểm tra xong thì lịch chuyển sang ngày vừa kiểm tra; danh sách nhân viên/phòng của form kiểm tra lấy từ lần
+  tải lịch đầu tiên và giữ lại (đổi ngày xem lịch không làm mất form); form kiểm tra điền sẵn giờ, gói, dịch vụ thêm từ đề xuất/yêu cầu gần
+  nhất, thợ và phòng để trống bắt Admin chọn; loại buổi chụp chọn sẵn chỉ khi có yêu cầu cùng dịch vụ hoặc dịch vụ chỉ có một loại; bảng
+  lịch dạng danh sách khung bận theo hàng (không lưới giờ) để không cắt chữ; ở 1280px hai cột (chat | kiểm tra + booking), lịch nằm dưới
+  chiếm cả bề ngang; route tạm `/admin/bookings/:code`.
+- Đã kiểm tra: `npm run build` + `npx vite preview` + script CDP (Chrome headless), mock vừa khởi động. Normal 45/45 PASS: thứ tự phần
+  Tin nhắn > Kiểm tra trùng lịch và gợi ý giờ > Booking mới > Lịch tài nguyên; không phần tử nào cuộn dọc riêng; lịch 24/10/2026 có
+  "08:00–12:00 Makeup Kỷ yếu 12A3 · GS-1023", hàng Mai, Tuấn, Hà, Phòng A, Phòng B; form kiểm tra trống → lỗi cạnh 4 ô; 19:00 → lỗi giờ
+  mở cửa trước khi gửi; 09:00 → "Trùng lịch", "Mai bận 08:00–12:00 (GS-1023) — trùng khung makeup 08:00–09:00.", gợi ý 14:00; đề xuất
+  14:00 hiện ngay trong chat (Chờ khách trả lời, 13:00–14:00 · Mai, 14:00–16:00 · Tuấn · Phòng B); "Tạo booking" khoá + lý do; Linh
+  thấy "Đồng ý giờ này" / "Từ chối", không nút mô phỏng; đồng ý → Đã đồng ý, Đã chốt lịch, "Dạ em chốt lịch 14:00 ạ." (cả sau reload);
+  Thảo: Đã chốt lịch, giá 1.800.000đ / 540.000đ / 1.260.000đ, chọn "Tốt nghiệp cá nhân", tạo GS-1024 · Chờ cọc 30%, link mở trang tạm
+  (cả sau reload), mở lại c-linh → khoá vì đã có GS-1024; c-bao 17:00 ngày 26/10 → Không trùng, lịch chuyển 26/10, đề xuất, Bảo từ chối
+  → Đã từ chối, hội thoại giữ Đã chốt lịch; ô chọn ngày → lịch 25/10. Log mock: mỗi lần bấm hai lần liền (kiểm tra, đề xuất, đồng ý,
+  tạo booking) chỉ một POST. Slow: c-linh và `/chat` hiện "Đang tải hội thoại…" rồi tải xong; error: lỗi + Thử lại; empty: "Hội thoại
+  chưa có tin nhắn nào.", "Chưa có nhân viên hay phòng nào để xếp lịch.", "Chưa có nhân viên hay phòng nào trong lịch.", câu rỗng của
+  `/chat`. 360/768/1280: không cuộn ngang trang, lịch không cắt chữ, một `<h1>`, không nhảy heading, landmark, nút/ô ≥ 44px, chữ ≥ 16px,
+  label đủ; console không lỗi. `npm run lint` sạch; `git diff -- docs/api mock` trống.

@@ -1,11 +1,13 @@
 import { formatDate, formatDateTime, initialOf } from '../format.js'
+import ProposalCard from './ProposalCard.jsx'
 
 /**
  * Tin nhắn của một hội thoại, cũ nhất trước (03-conversations.md).
  * - viewerId: id người đang xem → tin của mình ghi "Bạn".
  * - extraNames: { makeup: 'Makeup', … } lấy từ GET /api/catalogue; thiếu thì hiện id.
+ * - proposalActions(proposal): nút dưới thẻ đề xuất (màn của khách: Đồng ý / Từ chối).
  */
-export default function MessageList({ messages, viewerId, extraNames = {} }) {
+export default function MessageList({ messages, viewerId, extraNames = {}, proposalActions }) {
   return (
     <ol className="messages">
       {messages.map((m) => {
@@ -30,9 +32,12 @@ export default function MessageList({ messages, viewerId, extraNames = {} }) {
             </p>
             {m.type === 'request' && m.request ? (
               <RequestCard request={m.request} extraNames={extraNames} />
+            ) : m.type === 'proposal' && m.proposal ? (
+              <ProposalCard proposal={m.proposal} text={m.text} extraNames={extraNames}>
+                {proposalActions?.(m.proposal)}
+              </ProposalCard>
             ) : (
               <div className="message__body">
-                {m.type === 'proposal' && <p className="message__kind">Đề xuất giờ chụp</p>}
                 <p className="message__text">{m.text}</p>
               </div>
             )}

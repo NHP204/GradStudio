@@ -642,3 +642,53 @@ Hoàn thành khi: linh gửi tin và gửi yêu cầu, thấy ngay trong /chat; 
 mở và trả lời; thao trả lời c-khoa thì c-khoa thành Đang tư vấn; gửi form trống/sai hiện lỗi cạnh ô;
 bấm gửi hai lần nhanh chỉ một request trong log mock; mở thẳng từng route và reload; MOCK_MODE slow/error/empty;
 360/768/1280. In git diff --stat và git diff -- docs/api mock (phải trống). Không commit.
+
+## Prompt 14: G5–G6, kiểm tra trùng, đề xuất giờ, tạo booking
+
+Đọc CLAUDE.md, docs/api/README.md, 02-catalogue.md, 03-conversations.md, 04-schedule.md, 05-proposals.md,
+06-bookings.md (phần POST /api/bookings), docs/pa3/po-decisions.md (số 4, 6, 10),
+docs/pa3/rubric.pdf (G5, G6, Fix these), docs/pa3/brief.pdf (Fix these).
+
+QUY TẮC CHUNG: chỉ sửa trong client/ và FRONTEND.md mục 4. KHÔNG sửa docs/api/ hay mock/.
+Chỉ gọi endpoint của 02–06; thiếu thì DỪNG và báo. Dùng apiFetch, useAuth, useApiData, <DataState>.
+Không dữ liệu viết cứng. Không thêm thư viện. Tiếng Việt NFC. Một <h1> mỗi màn, landmark, nút >= 44px.
+QUY TẮC FORM: như Prompt 11 (label hiển thị, lỗi cạnh từng ô + aria-describedby, lỗi 400 theo error.fields,
+giữ dữ liệu, khóa nút khi đang gửi, cập nhật từ câu trả lời của API không reload).
+
+Mở rộng /admin/conversations/:id (admin). Cả trang cuộn bình thường, KHÔNG có cột cuộn riêng
+(Fix these: form bị cắt). Thứ tự ở 360px: chat → kiểm tra trùng và gợi ý → form Booking mới → lịch tài nguyên;
+1280px có thể 2–3 cột nhưng không cột nào cuộn riêng.
+
+1. Lịch tài nguyên (G5): GET /api/schedule?date=<ngày của yêu cầu/đề xuất gần nhất, mặc định 2026-10-24>;
+   ô chọn ngày để xem ngày khác. Hiển thị bằng <table> có <caption>, hàng là nhân viên/phòng, mỗi khung bận ghi
+   ĐỦ CHỮ (giờ + nhãn, vd. "08:00–12:00 Makeup Kỷ yếu 12A3 · GS-1023") — không cắt chữ, không chỉ tô màu.
+   Bảng nằm trong khung cuộn ngang riêng ở 360px; chữ xuống dòng, không dùng "…".
+2. Kiểm tra trùng (G5): form gồm Ngày, Giờ bắt đầu chụp, Gói, Dịch vụ thêm, Thợ makeup, Thợ chụp, Phòng
+   (các lựa chọn lấy từ API: catalogue và lịch tài nguyên) → POST /api/schedule/check.
+   Kết quả bằng CHỮ trong một vùng aria-live: "Trùng lịch" hoặc "Không trùng", từng lý do (vd. "Mai bận
+   08:00–12:00"), và các giờ trống gợi ý. Mỗi giờ gợi ý (và kết quả không trùng) có nút "Đề xuất giờ này cho khách"
+   → POST /api/conversations/:id/proposals → đề xuất hiện ngay trong chat.
+   409 trùng lịch từ API: hiện error.reasons và error.suggestions bằng chữ.
+3. Đề xuất trong chat: tin loại "proposal" hiển thị thẻ: ngày, makeup (giờ, người), chụp (giờ, người, phòng),
+   trạng thái đề xuất (Chờ khách trả lời / Đã đồng ý / Đã từ chối).
+4. Form Booking mới (G6): hội thoại, loại buổi chụp, gói, dịch vụ thêm, giờ theo đề xuất đã đồng ý.
+   Giá chỉ để ĐỌC (giá gói từ catalogue, cọc 30%, còn lại 70%) — KHÔNG có ô nhập giá (PO số 6).
+   Nút "Tạo booking" BỊ KHÓA khi chưa có đề xuất Đã đồng ý, và ngay cạnh nút ghi lý do bằng chữ:
+   "Khách chưa đồng ý giờ đề xuất — chưa tạo booking được." (gắn aria-describedby).
+   Khi khách đã đồng ý → nút mở → POST /api/bookings → hiện "Đã tạo booking GS-1024 · Chờ cọc 30%" kèm
+   <Link> tới /admin/bookings/GS-1024 (route làm ở Prompt 16, tạm có thể là trang tạm — không link tới #).
+   409/400 từ API hiện bằng chữ.
+5. Phía khách /chat (G6): thẻ đề xuất đang "Chờ khách trả lời" có hai nút "Đồng ý giờ này" và "Từ chối"
+   → POST /api/proposals/:id/answer {answer "accept"|"decline"}. Sau khi trả lời, thẻ và trạng thái hội thoại
+   cập nhật từ câu trả lời (Đồng ý → Đã chốt lịch). Không có nút "mô phỏng" nào.
+6. Trạng thái hội thoại luôn chỉ đọc, đổi tự động theo API (PO số 4).
+7. Không có demo control. Đổi vai trò = đăng xuất rồi đăng nhập.
+
+FRONTEND.md mục 4: cập nhật dòng /admin/conversations/c-linh (G4–G6, thêm endpoint 04, 05, 06) và /chat (G3, G6).
+
+Hoàn thành khi (mock vừa khởi động): thao mở c-linh, kiểm tra 09:00 → thấy "Mai bận 08:00–12:00" và gợi ý 14:00
+bằng chữ; đề xuất 14:00; "Tạo booking" khóa kèm lý do; đăng xuất, linh mở /chat, đồng ý; đăng xuất, thao mở lại
+c-linh: hội thoại Đã chốt lịch, "Tạo booking" mở, tạo được GS-1024 Chờ cọc 30% giá 1.800.000đ;
+thử "Từ chối" trên một đề xuất khác thì hội thoại giữ nguyên; lịch tài nguyên đọc được đủ chữ ở 360/768/1280;
+MOCK_MODE slow/error/empty; mở thẳng và reload. In git diff --stat và git diff -- docs/api mock (phải trống).
+Không commit.

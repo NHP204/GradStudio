@@ -3,15 +3,17 @@ import { useAuth } from '../auth/useAuth.js'
 import DataState from '../components/DataState.jsx'
 import MessageForm from '../components/MessageForm.jsx'
 import MessageList from '../components/MessageList.jsx'
+import ProposalAnswer from '../components/ProposalAnswer.jsx'
 import StatusTag from '../components/StatusTag.jsx'
-import { useExtraNames, withSentMessage } from '../conversation.js'
+import { useExtraNames, withProposalAnswer, withSentMessage } from '../conversation.js'
 import { useApiData } from '../useApiData.js'
 import { usePageTitle } from '../usePageTitle.js'
 
 const EMPTY_TEXT = 'Chưa có tin nhắn nào. Hãy hỏi studio về gói bạn quan tâm.'
 
-// G3 — khách chat với studio. GET /api/conversations (0 hoặc 1 hội thoại của khách)
-// → GET /api/conversations/:id → POST /api/conversations/:id/messages.
+// G3, G6 — khách chat với studio. GET /api/conversations (0 hoặc 1 hội thoại của khách)
+// → GET /api/conversations/:id → POST /api/conversations/:id/messages;
+// đề xuất "Chờ khách trả lời" có nút Đồng ý / Từ chối → POST /api/proposals/:id/answer.
 export default function CustomerChat() {
   usePageTitle('Chat với studio')
   const { user } = useAuth()
@@ -73,7 +75,19 @@ export default function CustomerChat() {
               {data.conversation.messages.length === 0 ? (
                 <p className="state state--empty">{EMPTY_TEXT}</p>
               ) : (
-                <MessageList messages={data.conversation.messages} viewerId={user?.id} extraNames={extraNames} />
+                <MessageList
+                  messages={data.conversation.messages}
+                  viewerId={user?.id}
+                  extraNames={extraNames}
+                  proposalActions={(proposal) =>
+                    proposal.status === 'Chờ khách trả lời' ? (
+                      <ProposalAnswer
+                        proposal={proposal}
+                        onAnswered={(result) => detail.setData((d) => withProposalAnswer(d, result))}
+                      />
+                    ) : null
+                  }
+                />
               )}
               <MessageForm
                 conversationId={data.conversation.id}

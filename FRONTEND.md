@@ -60,12 +60,13 @@ Route của vai trò: chưa đăng nhập → `/login?next=<đường dẫn>`, �
 | Đường dẫn | Vai trò | Bước | Endpoint |
 |---|---|---|---|
 | `/` | công khai | G1 | `GET /api/catalogue` |
-| `/chat` | customer | G3 | `GET /api/conversations`, `GET /api/conversations/:id`, `POST /api/conversations/:id/messages`, `GET /api/catalogue` (tên dịch vụ thêm) |
+| `/chat` | customer | G3, G6 | `GET /api/conversations`, `GET /api/conversations/:id`, `POST /api/conversations/:id/messages`, `POST /api/proposals/:id/answer` (Đồng ý / Từ chối đề xuất), `GET /api/catalogue` (tên dịch vụ thêm) |
 | `/booking-request` | customer | G3 | `GET /api/catalogue`, `POST /api/booking-requests` (xong → `/chat`) |
 | `/login` | Khách vãng lai | G2 | `POST /api/auth/login` |
 | `/bookings` | customer (trang chủ của vai trò) | G2 (tạm), G7 | `GET /api/auth/me` |
 | `/admin/conversations` | admin (trang chủ của vai trò) | G4 | `GET /api/conversations`; lọc `?status=Chưa trả lời` … trên dữ liệu đã tải |
-| `/admin/conversations/c-linh` | admin | G4 | `GET /api/conversations/:id`, `POST /api/conversations/:id/messages`, `GET /api/catalogue` (tên dịch vụ thêm); id không có → "Không tìm thấy hội thoại." |
+| `/admin/conversations/c-linh` | admin | G4–G6 | `GET /api/conversations/:id`, `POST /api/conversations/:id/messages`, `GET /api/catalogue`, `GET /api/schedule?date=`, `POST /api/schedule/check`, `POST /api/conversations/:id/proposals`, `POST /api/bookings`; id không có → "Không tìm thấy hội thoại." |
+| `/admin/bookings/GS-1024` | admin | G10 (tạm: tiêu đề + câu "làm ở bước G10"); có sau G6 (tạo booking) | — |
 | `/staff/jobs` | staff (trang chủ của vai trò) | G2 (tạm), G8 | `GET /api/auth/me` |
 | `/superadmin/admins` | superadmin (trang chủ của vai trò) | G2 (tạm), G11 | `GET /api/auth/me` |
 | đường dẫn khác, ví dụ `/abc` | mọi người | — | — (màn 404 kèm link về trang chủ) |

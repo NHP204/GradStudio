@@ -1,6 +1,7 @@
 import { Route, Routes } from 'react-router-dom'
 import Layout from './components/Layout.jsx'
 import RequireRole from './components/RequireRole.jsx'
+import AdminBookingPending from './pages/AdminBookingPending.jsx'
 import AdminConversation from './pages/AdminConversation.jsx'
 import AdminConversations from './pages/AdminConversations.jsx'
 import BookingRequest from './pages/BookingRequest.jsx'
@@ -53,6 +54,14 @@ export default function App() {
           element={
             <RequireRole roles={['admin']}>
               <AdminConversation />
+            </RequireRole>
+          }
+        />
+        <Route
+          path="admin/bookings/:code"
+          element={
+            <RequireRole roles={['admin']}>
+              <AdminBookingPending />
             </RequireRole>
           }
         />

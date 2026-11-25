@@ -32,3 +32,31 @@ export function formatDateTime(iso) {
   const m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(String(iso))
   return m ? `${m[4]}:${m[5]}, ${m[3]}/${m[2]}/${m[1]}` : String(iso)
 }
+
+/** "HH:MM" → số phút từ 00:00; sai dạng → NaN. */
+export function toMinutes(hhmm) {
+  const m = /^(\d{2}):(\d{2})$/.exec(String(hhmm))
+  return m ? Number(m[1]) * 60 + Number(m[2]) : NaN
+}
+
+/** số phút → "HH:MM". */
+export function fromMinutes(total) {
+  const h = Math.floor(total / 60)
+  const m = total % 60
+  return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`
+}
+
+/** Ngày "YYYY-MM-DD" có thật trên lịch. */
+export function isRealDate(value) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(value))
+  if (!m) return false
+  const [y, mo, d] = [Number(m[1]), Number(m[2]), Number(m[3])]
+  const dt = new Date(Date.UTC(y, mo - 1, d))
+  return dt.getUTCFullYear() === y && dt.getUTCMonth() === mo - 1 && dt.getUTCDate() === d
+}
+
+/** Một khung đã xếp: "13:00–14:00 · Mai" hoặc "14:00–16:00 · Tuấn · Phòng B". */
+export function windowText(w) {
+  if (!w) return ''
+  return [`${w.start}–${w.end}`, w.staff?.name, w.room?.name].filter(Boolean).join(' · ')
+}
