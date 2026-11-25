@@ -396,3 +396,53 @@ nằm trong `<fieldset>`; avatar chữ cái đầu; tên khách dài xuống dò
   lại mock ở normal rồi bấm Thử lại → tải được, không reload (log: một `GET /api/catalogue 200`); empty — 4 câu rỗng riêng.
   Mọi chế độ và độ rộng: không cuộn ngang, một `<h1>`, header/nav/main/footer, không nút/link đứng riêng nào < 44px.
   Log mock: mỗi lần mở trang đúng một `GET /api/catalogue`. `npm run lint` sạch; `git diff -- docs/api mock` trống.
+
+## 2026-11-25 — Client: G3–G4, khách hỏi và admin trả lời (Prompt 13)
+
+- Công cụ: Claude CLI.
+- Yêu cầu: Prompt 13 trong brief.md — `/chat` (khách: hội thoại, tin nhắn, gửi tin), `/booking-request` (form yêu cầu đặt chụp từ
+  catalogue, không ô giá), `/admin/conversations` (danh sách + lọc theo trạng thái), `/admin/conversations/:id` (đọc + trả lời, trạng thái
+  chỉ đọc theo PO #4); nav theo vai trò; quy tắc form chung (label, kiểm tra theo hợp đồng, lỗi cạnh ô + `aria-describedby`, lỗi 400 về
+  đúng ô, giữ dữ liệu, khoá nút khi chờ); FRONTEND.md mục 4.
+- Giữ lại (Kept): `pages/CustomerChat.jsx` — `GET /api/conversations` → `GET /api/conversations/:id`; trạng thái bằng chữ
+  (`components/StatusTag.jsx`, tên từ `statuses.js` đúng README mục 4); `components/MessageList.jsx` — `<ol>`, người gửi ("Bạn" cho tin
+  của mình, "· Studio" cho admin), `<time>`, tin `request` thành thẻ `<dl>` (loại, gói, ngày, giờ chụp, makeup bắt đầu, dịch vụ thêm,
+  ghi chú); `components/MessageForm.jsx` — 1–1000 ký tự sau trim, đếm ký tự, `useId`, khoá bằng ref + `disabled`, "Đang gửi…",
+  `role="status"` "Đã gửi tin nhắn."; màn cập nhật bằng `setData` + `withSentMessage` (`conversation.js`) từ câu trả lời 201, trạng thái
+  mới lấy từ `conversation.status` của API. `pages/BookingRequest.jsx` — select loại buổi chụp (`<optgroup>` theo dịch vụ), gói lọc theo
+  dịch vụ của loại đã chọn (một gói thì chọn sẵn), ngày `type="date"` kiểm ngày có thật, giờ `type="time"` HH:MM, checkbox dịch vụ thêm
+  trong `<fieldset>`/`<legend>`, ghi chú ≤ 500; giá gói chỉ đọc trong hint; thành công → `/chat` với thông báo qua `location.state`.
+  `pages/AdminConversations.jsx` — bộ lọc là `<Link ?status=…>` trong `<nav>` có `aria-current` (Back/reload giữ bộ lọc), mỗi hội
+  thoại một `<Link>` tới `/admin/conversations/:id`. `pages/AdminConversation.jsx` — 403/404 không có Thử lại, link "← Tất cả hội thoại".
+  `styles/chat.css`; nav khách thêm "Chat với studio"; route `admin/conversations/:id`.
+- Đã sửa (Changed):
+  1. `/chat` sập (trang trắng, `TypeError: Cannot read properties of null (reading 'conversation')`). Phát hiện bằng script CDP: 5 kiểm tra
+     đầu FAIL, log mock có `GET /api/conversations` nhưng không có `GET /api/conversations/c-linh`. Nguyên nhân: lỗi của `useApiData`
+     (từ Prompt 10) — khi `path` đổi từ `null` sang đường dẫn, lần render trước khi effect chạy trả `loading: false, data: null`, nên
+     `<DataState>` render nội dung. Sửa: state ghi `key` (= path#attempt); key khác key hiện tại thì hook trả `loading: true`.
+     Ảnh hưởng mọi màn dùng hook (cũng đúng khi đổi id trên cùng route).
+  2. `BookingRequest` định nghĩa component `FieldError` bên trong component → đổi thành hàm `fieldError(name)`.
+- Loại bỏ (Rejected): không có.
+- Tự làm (By hand): không.
+- Lỗi/thiếu sót phát hiện: khách CHƯA có hội thoại không gửi tin được — hợp đồng 03 không có endpoint tạo hội thoại bằng tin nhắn
+  (chỉ `POST /api/booking-requests` tạo); trợ lý không tự đặt endpoint, `/chat` hiện câu rỗng và hướng sang gửi yêu cầu (linh, bao đã
+  có hội thoại). Tin `proposal` tạm hiện như tin thường có nhãn "Đề xuất giờ chụp" (brief ghi "để Prompt 12 làm", Prompt 12 đã qua).
+  Khi kiểm tra, cổng 3001 và 4173 còn mock + preview do trợ lý để sót từ Prompt 12 (`kill $!` trong Git Bash không dừng tiến trình
+  node) → trợ lý xem lệnh của từng PID rồi dừng, các lần sau chạy bằng `Start-Process -PassThru` của PowerShell. Script kiểm tra có
+  một ô viết `|| true` (luôn PASS) — đã bỏ và chạy lại; lần đầu chạy slow/error/empty, script xoá localStorage ở `about:blank` → sửa script.
+- Điểm trợ lý tự quyết (chờ duyệt): `/chat` và `/admin/conversations/:id` gọi thêm `GET /api/catalogue` (không chặn màn) để hiện tên
+  dịch vụ thêm thay vì viết cứng, lỗi thì hiện id; bộ lọc là link `?status=` thay vì nút; tin cuối loại `request` trong danh sách hiện
+  "Đã gửi yêu cầu đặt chụp"; câu "lịch chỉ được giữ sau khi đặt cọc 30%" ở đầu form yêu cầu; nhãn "Dịch vụ thêm (không tính thêm tiền)"
+  (PO #6); `<h2>` "Tin nhắn" ẩn khỏi mắt (chỉ cho trình đọc màn hình); `/chat` và `/booking-request` chỉ cho customer.
+- Đã kiểm tra: `npm run build` + `npx vite preview` + script CDP (Chrome headless). Normal 49/49 PASS: Linh gửi tin (rỗng → lỗi cạnh ô
+  + `aria-invalid` + `aria-describedby`; 1001 ký tự → lỗi; bấm 2 lần + `requestSubmit` → một POST; nút khoá "Đang gửi…"; tin hiện, ô
+  xoá, không reload); `/booking-request` trống → lỗi cạnh 4 ô, focus ô đầu; ghi chú 501 → lỗi; giữ dữ liệu; gửi → `/chat` + thẻ yêu cầu
+  "Tốt nghiệp cá nhân, Gói Tốt nghiệp Premium, 24/10/2026, 09:00, makeup 08:00, Makeup"; Linh mở `/admin/conversations` → không có quyền;
+  chưa đăng nhập mở c-linh → `/login?next=%2Fadmin%2Fconversations%2Fc-linh`; Thảo: c-linh đầu danh sách, lọc Chưa trả lời (URL,
+  `aria-current`, reload, Back), c-khoa trả lời → Đang tư vấn (cả sau reload), mở thẳng c-linh đủ tin, trả lời vẫn Đang tư vấn,
+  `c-khong-co` → "Không tìm thấy hội thoại." không Thử lại; Linh thấy trả lời của studio. Log mock: 4 POST cho 4 lần gửi, mỗi lần mở
+  trang không request lặp. Slow: 4 route hiện đang tải rồi tải xong (`/chat` 6,2 s = `/me` → danh sách → chi tiết, mỗi bước 2 s);
+  error: 4 route lỗi + Thử lại; empty: "Chưa có tin nhắn nào. Hãy hỏi studio về gói bạn quan tâm.", "Studio chưa có gói chụp nào để
+  đặt…", "Chưa có hội thoại nào.", "Hội thoại chưa có tin nhắn nào.". Mọi route × chế độ × 360/768/1280: không cuộn ngang, một `<h1>`,
+  không nhảy heading, đủ landmark, nút/link/ô ≥ 44px, chữ ≥ 16px, ô nào cũng có label, console không lỗi. `npm run lint` sạch;
+  `git diff -- docs/api mock` trống.

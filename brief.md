@@ -593,3 +593,52 @@ Hoàn thành khi: mở "/" khi chưa đăng nhập thấy đủ 5 phần từ AP
 (kiểm bằng npx vite preview); MOCK_MODE slow hiện đang tải, error hiện lỗi + Thử lại (về normal, Thử lại
 tải được không reload), empty hiện câu rỗng cho từng danh sách; 360/768/1280 không cuộn ngang.
 In git diff --stat và git diff -- docs/api mock (phải trống). Không commit.
+
+Prompt 13: G3–G4, khách hỏi và admin trả lời
+
+Đọc CLAUDE.md, docs/api/README.md, docs/api/02-catalogue.md, docs/api/03-conversations.md,
+docs/pa3/po-decisions.md (số 4, 6), docs/pa3/rubric.pdf (G3, G4, tiêu chí 2, 3, 4).
+
+QUY TẮC CHUNG: chỉ sửa trong client/ và FRONTEND.md mục 4. KHÔNG sửa docs/api/ hay mock/.
+Chỉ gọi endpoint của 02 và 03; thiếu thì DỪNG và báo. Dùng apiFetch, useAuth, useApiData, <DataState>.
+Không dữ liệu viết cứng. Không thêm thư viện. Tiếng Việt NFC. Một <h1> mỗi màn, landmark, nút >= 44px.
+
+QUY TẮC FORM (mọi form trong prompt này): mỗi ô có <label> hiển thị; kiểm tra theo giới hạn trong hợp đồng
+trước khi gửi; từ lần gửi đầu, lỗi hiện CẠNH từng ô, gắn aria-describedby; lỗi 400 từ API hiện đúng ô
+theo error.fields; giữ nguyên dữ liệu đã nhập sau lỗi; nút gửi bị khóa và đổi chữ khi đang chờ.
+Sau khi gửi thành công, màn cập nhật từ câu trả lời của API, không reload trang.
+
+1. /chat — khách (customer), G3:
+   - GET /api/conversations lấy hội thoại của khách, rồi GET /api/conversations/:id lấy tin nhắn.
+   - Hiện trạng thái hội thoại (chỉ đọc, đúng tên: Chưa trả lời, Đang tư vấn, Đã chốt lịch, Hoàn thành).
+   - Tin nhắn là <ol>, mỗi tin ghi người gửi và giờ (<time>); tin loại "request" hiển thị thành thẻ tóm tắt
+     yêu cầu (loại buổi chụp, gói, ngày, giờ, dịch vụ thêm); tin loại "proposal" để Prompt 12 làm.
+   - Form gửi tin: <label> "Tin nhắn", 1–1000 ký tự → POST /api/conversations/:id/messages.
+   - Link "Gửi yêu cầu đặt chụp" → /booking-request.
+   - Rỗng: "Chưa có tin nhắn nào. Hãy hỏi studio về gói bạn quan tâm."
+   - Chat là nội dung chính của trang, không phải khung nổi; ở 360px không che gì.
+2. /booking-request — khách, G3:
+   - GET /api/catalogue để lấy loại buổi chụp, gói, dịch vụ thêm cho các ô chọn.
+   - Form: Loại buổi chụp (select), Gói (select), Ngày (type="date"), Giờ bắt đầu chụp (type="time"),
+     Dịch vụ thêm (checkbox trong <fieldset> có <legend>), Ghi chú (textarea ≤ 500).
+     KHÔNG có ô giá; hiển thị giá gói chỉ để đọc (lấy từ catalogue).
+   - POST /api/booking-requests; thành công → chuyển sang /chat, yêu cầu vừa gửi hiện trong hội thoại.
+3. /admin/conversations — admin, G4:
+   - GET /api/conversations; danh sách mỗi hội thoại: tên khách, tin cuối, thời gian, trạng thái bằng CHỮ.
+   - Lọc theo trạng thái bằng các nút/link "Tất cả / Chưa trả lời / Đang tư vấn / Đã chốt lịch / Hoàn thành"
+     (lọc trên dữ liệu đã tải, không có số đếm viết cứng).
+   - Mỗi hội thoại là <Link> tới /admin/conversations/:id.
+4. /admin/conversations/:id — admin, G4 (Prompt 12 sẽ thêm kiểm tra trùng, đề xuất, form booking vào màn này):
+   - GET /api/conversations/:id; tin nhắn như màn khách; trạng thái chỉ đọc — KHÔNG có ô đổi trạng thái (PO số 4).
+   - Form trả lời → POST /api/conversations/:id/messages; trạng thái mới lấy từ câu trả lời
+     (vd. Chưa trả lời → Đang tư vấn khi trả lời lần đầu).
+   - Mở thẳng /admin/conversations/c-linh sau khi đăng nhập phải hiện đủ, không cần bấm từ danh sách.
+5. Nav theo vai trò: khách có "Dịch vụ", "Chat với studio", "Lịch chụp của tôi"; admin có "Hội thoại".
+
+FRONTEND.md mục 4: thêm /chat, /booking-request, /admin/conversations, /admin/conversations/c-linh
+(vai trò, G3/G4, endpoint gọi).
+
+Hoàn thành khi: linh gửi tin và gửi yêu cầu, thấy ngay trong /chat; thao thấy c-linh trong danh sách,
+mở và trả lời; thao trả lời c-khoa thì c-khoa thành Đang tư vấn; gửi form trống/sai hiện lỗi cạnh ô;
+bấm gửi hai lần nhanh chỉ một request trong log mock; mở thẳng từng route và reload; MOCK_MODE slow/error/empty;
+360/768/1280. In git diff --stat và git diff -- docs/api mock (phải trống). Không commit.

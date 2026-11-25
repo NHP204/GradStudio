@@ -1,6 +1,10 @@
 import { Route, Routes } from 'react-router-dom'
 import Layout from './components/Layout.jsx'
 import RequireRole from './components/RequireRole.jsx'
+import AdminConversation from './pages/AdminConversation.jsx'
+import AdminConversations from './pages/AdminConversations.jsx'
+import BookingRequest from './pages/BookingRequest.jsx'
+import CustomerChat from './pages/CustomerChat.jsx'
 import Home from './pages/Home.jsx'
 import Login from './pages/Login.jsx'
 import NotFound from './pages/NotFound.jsx'
@@ -24,7 +28,7 @@ export default function App() {
           path="chat"
           element={
             <RequireRole roles={['customer']}>
-              <Placeholder title="Chat với studio" step="G3" />
+              <CustomerChat />
             </RequireRole>
           }
         />
@@ -32,7 +36,7 @@ export default function App() {
           path="booking-request"
           element={
             <RequireRole roles={['customer']}>
-              <Placeholder title="Gửi yêu cầu đặt chụp" step="G3" />
+              <BookingRequest />
             </RequireRole>
           }
         />
@@ -40,7 +44,15 @@ export default function App() {
           path="admin/conversations"
           element={
             <RequireRole roles={['admin']}>
-              <Placeholder title="Hội thoại" step="G4" />
+              <AdminConversations />
+            </RequireRole>
+          }
+        />
+        <Route
+          path="admin/conversations/:id"
+          element={
+            <RequireRole roles={['admin']}>
+              <AdminConversation />
             </RequireRole>
           }
         />

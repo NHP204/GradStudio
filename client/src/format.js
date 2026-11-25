@@ -26,3 +26,9 @@ export function formatDate(isoDate) {
 export function initialOf(name) {
   return String(name || '?').trim().charAt(0).toUpperCase() || '?'
 }
+
+/** "2026-10-22T17:20:00+07:00" → "17:20, 22/10/2026" (giờ của studio, đọc thẳng chuỗi, không đổi múi giờ). */
+export function formatDateTime(iso) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(String(iso))
+  return m ? `${m[4]}:${m[5]}, ${m[3]}/${m[2]}/${m[1]}` : String(iso)
+}

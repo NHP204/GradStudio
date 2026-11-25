@@ -18,6 +18,7 @@ export const ROLE_LABEL = {
 export const ROLE_NAV = {
   customer: [
     { to: '/', label: 'Dịch vụ', end: true },
+    { to: '/chat', label: 'Chat với studio' },
     { to: '/bookings', label: 'Lịch chụp của tôi' },
   ],
   admin: [{ to: '/admin/conversations', label: 'Hội thoại' }],
