@@ -136,3 +136,97 @@
     grid-template-areas: "main side";
   }
 }
+
+/* ---------- G8: việc của nhân viên, ảnh xem trước ---------- */
+.job-groups {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-6);
+}
+
+.job-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+}
+
+.job-list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s-4);
+}
+
+.job {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+  height: 100%;
+}
+
+.job__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-2);
+}
+
+.job__note {
+  color: var(--c-muted);
+}
+
+.job__form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+}
+
+.input--file {
+  padding-block: var(--s-2);
+}
+
+.photo-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--s-3);
+}
+
+.photo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-1);
+  margin: 0;
+}
+
+.photo img {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border: 1px solid var(--c-border);
+  border-radius: var(--radius-sm);
+  background: var(--c-surface-alt);
+}
+
+.photo figcaption {
+  color: var(--c-muted);
+}
+
+@media (min-width: 768px) {
+  .job-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .photo-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1280px) {
+  .job-list {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .photo-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}

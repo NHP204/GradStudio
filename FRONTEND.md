@@ -71,7 +71,8 @@ Route của vai trò: chưa đăng nhập → `/login?next=<đường dẫn>`, �
 | `/admin/conversations` | admin (trang chủ của vai trò) | G4 | `GET /api/conversations`; lọc `?status=Chưa trả lời` … trên dữ liệu đã tải |
 | `/admin/conversations/c-linh` | admin | G4–G6 | `GET /api/conversations/:id`, `POST /api/conversations/:id/messages`, `GET /api/catalogue`, `GET /api/schedule?date=`, `POST /api/schedule/check`, `POST /api/conversations/:id/proposals`, `POST /api/bookings`; id không có → "Không tìm thấy hội thoại." |
 | `/admin/bookings/GS-1024` | admin | G10 (tạm: tiêu đề + câu "làm ở bước G10"); có sau G6 (tạo booking) | — |
-| `/staff/jobs` | staff (trang chủ của vai trò) | G2 (tạm), G8 | `GET /api/auth/me` |
+| `/staff/jobs` | staff (trang chủ của vai trò): mai, tuan | G8 | `GET /api/jobs`, `PATCH /api/jobs/:id` (đổi trạng thái việc) |
+| `/staff/bookings/GS-1023/photos` | staff được giao trong booking: tuan (mai cũng được giao GS-1023 — việc makeup) | G8 | `GET /api/bookings/:code`, `GET /api/bookings/:code/photos`, `POST /api/bookings/:code/photos` (FormData `file`, kiểm JPG/PNG ≤ 5 MB trước khi gửi); không được giao → "Bạn không được giao buổi chụp này." |
 | `/superadmin/admins` | superadmin (trang chủ của vai trò) | G2 (tạm), G11 | `GET /api/auth/me` |
 | đường dẫn khác, ví dụ `/abc` | mọi người | — | — (màn 404 kèm link về trang chủ) |
 

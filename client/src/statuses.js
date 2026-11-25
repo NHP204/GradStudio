@@ -3,6 +3,8 @@ export const CONVERSATION_STATUSES = ['Chưa trả lời', 'Đang tư vấn', '�
 
 export const BOOKING_STATUSES = ['Chờ cọc 30%', 'Đã đặt lịch', 'Hoàn thành', 'Đã hủy']
 
+export const JOB_STATUSES = ['Chưa bắt đầu', 'Đang làm', 'Hoàn thành']
+
 const TONE = {
   // hội thoại
   'Chưa trả lời': 'attention',
@@ -13,6 +15,9 @@ const TONE = {
   'Chờ cọc 30%': 'progress',
   'Đã đặt lịch': 'done',
   'Đã hủy': 'attention',
+  // việc được giao
+  'Chưa bắt đầu': 'neutral',
+  'Đang làm': 'progress',
   // khoản thanh toán, lần thanh toán
   'Chưa thanh toán': 'progress',
   'Đã thanh toán': 'done',

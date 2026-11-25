@@ -23,7 +23,7 @@ export const ROLE_NAV = {
     { to: '/reminders', label: 'Nhắc lịch' },
   ],
   admin: [{ to: '/admin/conversations', label: 'Hội thoại' }],
-  staff: [{ to: '/staff/jobs', label: 'Việc được giao' }],
+  staff: [{ to: '/staff/jobs', label: 'Việc của tôi' }],
   superadmin: [{ to: '/superadmin/admins', label: 'Tài khoản Admin' }],
 }
 

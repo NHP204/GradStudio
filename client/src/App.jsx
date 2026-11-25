@@ -13,6 +13,8 @@ import MyBookings from './pages/MyBookings.jsx'
 import NotFound from './pages/NotFound.jsx'
 import Placeholder from './pages/Placeholder.jsx'
 import Reminders from './pages/Reminders.jsx'
+import StaffJobs from './pages/StaffJobs.jsx'
+import StaffPhotos from './pages/StaffPhotos.jsx'
 import TestPayment from './pages/TestPayment.jsx'
 
 export default function App() {
@@ -97,7 +99,15 @@ export default function App() {
           path="staff/jobs"
           element={
             <RequireRole roles={['staff']}>
-              <Placeholder title="Việc được giao" step="G8" />
+              <StaffJobs />
+            </RequireRole>
+          }
+        />
+        <Route
+          path="staff/bookings/:code/photos"
+          element={
+            <RequireRole roles={['staff']}>
+              <StaffPhotos />
             </RequireRole>
           }
         />

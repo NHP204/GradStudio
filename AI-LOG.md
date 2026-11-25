@@ -546,3 +546,44 @@ nằm trong `<fieldset>`; avatar chữ cái đầu; tên khách dài xuống dò
   2 lần chỉ một POST. Slow / error / empty: 4 route đang tải / lỗi + Thử lại / câu rỗng (PAY-1 không có → thông báo + link).
   360/768/1280 mọi route: không cuộn ngang, một `<h1>`, landmark, nút ≥ 44px, chữ ≥ 16px; console không lỗi. Chạy lại sau khi sửa
   điểm 2–3: 51/51 PASS. `npm run lint` sạch; `git diff -- docs/api mock` trống.
+
+## 2026-11-25 — Client: G8, việc của nhân viên và upload ảnh xem trước (Prompt 16)
+
+- Công cụ: Claude CLI.
+- Yêu cầu: Prompt 16 trong brief.md — `/staff/jobs` (GET /api/jobs, mỗi việc một `<article>`, nhóm theo ngày, xếp theo giờ, đổi trạng
+  thái bằng `<select>` "Trạng thái" + "Lưu" → PATCH /api/jobs/:id, không nói gì về trạng thái booking — PO #2, link "Thêm ảnh xem trước"
+  cho Chụp ảnh / Chỉnh ảnh); `/staff/bookings/:code/photos` (GET booking + GET photos, form upload kiểm JPG/PNG ≤ 5 MB trước khi gửi,
+  POST FormData `file`, lưới ảnh có alt + số ảnh, 403 "Bạn không được giao buổi chụp này."); nav "Việc của tôi"; FRONTEND.md mục 4.
+- Giữ lại (Kept): `pages/StaffJobs.jsx` — nhóm theo `date` (việc Chỉnh ảnh không có ngày ở nhóm cuối "Chưa có ngày — làm sau khi khách
+  chọn ảnh"), trong nhóm xếp theo `start`; thẻ: loại · mã booking, ngày, giờ, nơi, khách, mã booking, ghi chú, trạng thái chữ; mỗi thẻ một
+  form riêng (id theo job), khoá bằng ref + `disabled`, "Đang lưu…", `role="status"` "Đã lưu: …", 400 `status` cạnh ô; cập nhật danh sách
+  bằng `setData` từ `job` trong câu trả lời (bỏ qua `booking` của câu trả lời). `pages/StaffPhotos.jsx` — một trạng thái chung cho hai
+  request (403/404 không Thử lại; 403 → câu của prompt); thông tin buổi chụp; ô file `accept="image/jpeg,image/png"`, kiểm loại theo
+  `file.type` và cỡ `> 5 × 1024 × 1024` ngay khi chọn và khi gửi (sai → lỗi cạnh ô, không request); ô "Mô tả ảnh (không bắt buộc)"
+  ≤ 200 ký tự cho `alt` (có trong hợp đồng 10); 400 `file`/`alt` về đúng ô; thành công → thêm ảnh vào lưới, xoá ô file, "Đã tải lên ảnh
+  p-41."; lưới `<figure>` + `<img alt>` + mã ảnh, tiêu đề "Ảnh đã có (N ảnh)". `statuses.js` thêm `JOB_STATUSES`; CSS trong `booking.css`.
+  41 hình minh hoạ phẳng (không người thật) `client/public/illustrations/previews/p-01.svg` … `p-40.svg` + `placeholder.svg`.
+- Đã sửa (Changed): không có sửa trong app sau lần viết đầu (lint sạch ngay).
+- Loại bỏ (Rejected): không có.
+- Tự làm (By hand): người dùng duyệt 2 điểm: (1) đồng ý thêm 41 hình minh hoạ, yêu cầu đối chiếu đường dẫn và mở thử p-01.svg;
+  (2) giữ quyền upload theo API (Mai — nhân viên makeup của GS-1023 — cũng xem và tải ảnh lên được vì API coi mọi nhân viên có việc trong
+  booking là được giao).
+- Lỗi/thiếu sót phát hiện: `mock/data/photos.json` trỏ tới `/illustrations/previews/p-XX.svg` và mock gán `placeholder.svg` cho ảnh tải
+  lên, nhưng `client/public` chưa có các file này (lưới ảnh sẽ vỡ) → thêm 41 file. Script kiểm tra của trợ lý có hai lỗi, sửa trước lần
+  chạy cuối: một ô kiểm `[...].every(async () => true)` luôn PASS; bước đợi `img.decode()` với ảnh `loading="lazy"` ngoài khung nhìn làm
+  script treo → trợ lý dừng tác vụ, kiểm tra các cổng đã sạch, đổi sang `fetch` từng `src` (200 + `image/svg+xml`). Khi mở thử p-01.svg,
+  cổng 5173 đã có `npm run dev` của người dùng chạy sẵn → kiểm bằng server đó, không tắt.
+- Điểm trợ lý tự quyết (chờ duyệt): thêm ô mô tả ảnh (`alt`); báo lỗi loại/cỡ ngay khi chọn tệp (không chờ bấm gửi); câu lỗi kèm tên tệp
+  hoặc cỡ tệp đã chọn; nhóm "Chưa có ngày" cho Chỉnh ảnh; 404 trên màn ảnh hiện câu của API, không Thử lại.
+- Đã kiểm tra: `npm run build` + `npx vite preview` + script CDP (Chrome headless), mock vừa khởi động; GS-1024 Đã đặt lịch tạo qua API
+  như Prompt 14–15. Normal 38/38 PASS: nav "Việc của tôi"; Mai thấy Makeup GS-1023 (08:00–12:00) và Makeup GS-1024, nhóm 24/10/2026, thẻ đủ
+  chữ, việc makeup không có link ảnh; Mai mở GS-1023/photos → xem được 40 ảnh (đúng API), GS-1021/photos → "Bạn không được giao buổi chụp
+  này." không Thử lại, GS-9999 → không tìm thấy; Tuấn: nhóm 24/10/2026 rồi "Chưa có ngày", thứ tự Chụp 1023, Chụp 1024, Chỉnh 1023, Chỉnh
+  1024, link ảnh đủ; đổi j-1023-shoot sang Đang làm (bấm Lưu 2 lần → một PATCH), không chữ nào về trạng thái booking, reload vẫn Đang làm;
+  trang ảnh: thông tin buổi chụp, 40 ảnh có alt, không ảnh vỡ; chọn PDF → lỗi cạnh ô ngay, gửi → không request; ảnh 6 MB → "Ảnh tối đa 5 MB
+  (tệp đã chọn 6,0 MB).", không request; PNG nhỏ + mô tả → p-41 xuất hiện (41 ảnh, alt đúng, placeholder hiển thị), đúng một POST, reload
+  vẫn 41; khách mở `/staff/jobs` → không có quyền. Log mock: một PATCH, một POST ảnh. Slow / error / empty: hai route đang tải / lỗi +
+  Thử lại / "Bạn chưa có việc nào được giao.", "Chưa có ảnh xem trước.". 360/768/1280: không cuộn ngang, một `<h1>`, landmark, nút ≥ 44px,
+  chữ ≥ 16px, label đủ; console không lỗi. Đối chiếu 50 đường dẫn `/illustrations/…` trong `mock/data` + `mock/server.mjs`: đều có file trong
+  `client/public` (41 trong `previews/`); `http://localhost:5173/illustrations/previews/p-01.svg` → 200 `image/svg+xml`, hình hiển thị đúng.
+  `npm run lint` sạch; `git diff -- docs/api mock` trống.

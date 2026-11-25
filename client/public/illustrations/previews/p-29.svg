@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" width="400" height="300">
+<rect width="400" height="300" fill="#fbf1e3"/>
+<rect x="100" y="50" width="160" height="200" rx="6" fill="#6f4713"/><rect x="114" y="64" width="132" height="172" fill="#fbf1e3"/><circle cx="180" cy="140" r="34" fill="#5e4d3f" opacity="0.7"/><g transform="translate(320 200) scale(1.2)"><polygon points="-26,0 0,-11 26,0 0,11" fill="#6f4713"/><rect x="-13" y="3" width="26" height="9" fill="#6f4713"/></g>
+<text x="388" y="290" text-anchor="end" font-family="sans-serif" font-size="14" fill="#6f4713">p-29</text>
+</svg>

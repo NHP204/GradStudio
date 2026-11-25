@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" width="400" height="300">
+<rect width="400" height="300" fill="#d9d4cc"/>
+<rect y="220" width="400" height="100" fill="#256332" opacity="0.35"/><circle cx="136" cy="110" r="58" fill="#2a1f17"/><g transform="translate(260 90) scale(1.6)"><polygon points="-26,0 0,-11 26,0 0,11" fill="#256332"/><rect x="-13" y="3" width="26" height="9" fill="#256332"/></g>
+<text x="388" y="290" text-anchor="end" font-family="sans-serif" font-size="14" fill="#2a1f17">p-08</text>
+</svg>

@@ -741,3 +741,38 @@ cọc 540.000đ, còn lại 1.260.000đ; thanh toán → trang thử → Thất 
 Thử lại → Thành công → Đã đặt lịch, không còn nút cọc; /reminders có nhắc lịch GS-1024 kèm trạng thái email;
 mở thẳng /test-payment/PAY-9 → thông báo, không trắng; reload ở mọi màn; MOCK_MODE slow/error/empty; 360/768/1280.
 In git diff --stat và git diff -- docs/api mock (phải trống). Không commit.
+
+## Prompt 16: G8, việc của nhân viên và upload ảnh xem trước
+
+Đọc CLAUDE.md, docs/api/README.md, 06-bookings.md (GET /api/bookings/:code), 09-jobs.md, 10-photos.md
+(upload và GET photos), docs/pa3/po-decisions.md (số 2), docs/pa3/rubric.pdf (G8, tiêu chí 4).
+
+QUY TẮC CHUNG: chỉ sửa trong client/ và FRONTEND.md mục 4. KHÔNG sửa docs/api/ hay mock/.
+Chỉ gọi endpoint của 06, 09, 10; thiếu thì DỪNG và báo. Dùng apiFetch, useAuth, useApiData, <DataState>.
+Không dữ liệu viết cứng. Không thêm thư viện. Tiếng Việt NFC. Một <h1> mỗi màn, landmark, nút >= 44px.
+QUY TẮC FORM: như Prompt 11.
+
+1. /staff/jobs — nhân viên (staff), G8, trang chủ của nhân viên: GET /api/jobs.
+   Mỗi việc một <article>: loại việc (Makeup / Chụp ảnh / Chỉnh ảnh), ngày, giờ, nơi (phòng), khách, mã booking,
+   ghi chú, trạng thái bằng chữ. Nhóm theo ngày, sắp theo giờ.
+   Đổi trạng thái: <select> có <label> "Trạng thái" (Chưa bắt đầu / Đang làm / Hoàn thành) + nút "Lưu"
+   → PATCH /api/jobs/:id; cập nhật từ câu trả lời. Đổi trạng thái việc KHÔNG nói gì về trạng thái booking (PO số 2).
+   Việc Chụp ảnh / Chỉnh ảnh có <Link> "Thêm ảnh xem trước" → /staff/bookings/:code/photos.
+   Rỗng: "Bạn chưa có việc nào được giao."
+2. /staff/bookings/:code/photos — nhân viên được giao, G8:
+   GET /api/bookings/:code (thông tin buổi chụp) và GET /api/bookings/:code/photos (ảnh đã có).
+   Form upload: <label> "Ảnh xem trước (JPG hoặc PNG, tối đa 5 MB)", input type="file"
+   accept="image/jpeg,image/png". KIỂM TRA TRƯỚC KHI GỬI theo giới hạn trong 10-photos.md: sai loại hoặc quá 5 MB
+   → lỗi cạnh ô, KHÔNG gửi request. Hợp lệ → POST /api/bookings/:code/photos bằng FormData field "file"
+   (không đặt Content-Type tay). 400 từ API hiện ở ô file. Thành công → ảnh mới hiện trong danh sách.
+   Danh sách ảnh: lưới ảnh có alt, ghi số ảnh. Rỗng: "Chưa có ảnh xem trước."
+   403 (không được giao): hiện "Bạn không được giao buổi chụp này."
+3. Nav của nhân viên: "Việc của tôi".
+
+FRONTEND.md mục 4: /staff/jobs (G8, mai và tuan); /staff/bookings/GS-1023/photos (G8, tuan); kèm endpoint.
+
+Hoàn thành khi: mai thấy việc makeup GS-1023 (và GS-1024 sau G7); tuan đổi việc chụp GS-1023 sang Đang làm,
+reload vẫn Đang làm; tuan chọn file PDF hoặc ảnh > 5 MB → lỗi cạnh ô, log mock KHÔNG có request;
+tuan upload PNG nhỏ → ảnh mới xuất hiện; mai mở /staff/bookings/GS-1023/photos → đúng theo API (403 hoặc được xem);
+MOCK_MODE slow/error/empty; mở thẳng và reload; 360/768/1280.
+In git diff --stat và git diff -- docs/api mock (phải trống). Không commit.

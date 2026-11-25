@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" width="400" height="300">
+<rect width="400" height="300" fill="#f7f2ea"/>
+<polygon points="40,80 140,80 140,140 40,160" fill="#6f4713"/><path d="M150 90 L330 70 M150 130 L340 150" stroke="#5e4d3f" stroke-width="4" stroke-dasharray="8 8"/><rect x="230" y="170" width="110" height="34" rx="17" fill="#f7f2ea" stroke="#6f4713" stroke-width="3"/>
+<text x="388" y="290" text-anchor="end" font-family="sans-serif" font-size="14" fill="#6f4713">p-11</text>
+</svg>
