@@ -22,7 +22,10 @@ export const ROLE_NAV = {
     { to: '/bookings', label: 'Lịch chụp của tôi' },
     { to: '/reminders', label: 'Nhắc lịch' },
   ],
-  admin: [{ to: '/admin/conversations', label: 'Hội thoại' }],
+  admin: [
+    { to: '/admin/conversations', label: 'Hội thoại' },
+    { to: '/admin/bookings', label: 'Booking' },
+  ],
   staff: [{ to: '/staff/jobs', label: 'Việc của tôi' }],
   superadmin: [{ to: '/superadmin/admins', label: 'Tài khoản Admin' }],
 }

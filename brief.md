@@ -815,3 +815,40 @@ Thất bại → thông báo + Thử lại → Thành công → danh sách khóa
 nếu màn G10 chưa có — hoặc kiểm bước này sau Prompt 16); bao bấm Nhận ảnh → Hoàn thành, và hội thoại c-bao
 Hoàn thành; mở thẳng và reload; MOCK_MODE slow/error/empty; 360/768/1280.
 In git diff --stat và git diff -- docs/api mock (phải trống). Không commit.
+
+## Prompt 18: G10, admin quản lý booking
+
+Đọc CLAUDE.md, docs/api/README.md, 04-schedule.md, 06-bookings.md, 10-photos.md (final-link),
+docs/pa3/po-decisions.md (số 3, 5, 6), docs/pa3/rubric.pdf (G10, tiêu chí 4).
+
+QUY TẮC CHUNG: chỉ sửa trong client/ và FRONTEND.md mục 4. KHÔNG sửa docs/api/ hay mock/.
+Chỉ gọi endpoint của 04, 06, 10; thiếu thì DỪNG và báo. Dùng apiFetch, useAuth, useApiData, <DataState>.
+Không dữ liệu viết cứng. Không thêm thư viện. Tiếng Việt NFC. Một <h1> mỗi màn, landmark, nút >= 44px.
+QUY TẮC FORM: như Prompt 11.
+
+1. /admin/bookings — admin, G10: GET /api/bookings. Bảng (<table>, <caption>, trong khung cuộn ngang ở 360px):
+   mã, khách, gói, ngày, trạng thái booking, cọc (Chưa thanh toán / Đã thanh toán), còn lại, đã thu.
+   Mã là <Link> tới /admin/bookings/:code. Lọc theo trạng thái trên dữ liệu đã tải.
+   Rỗng: "Chưa có booking nào."
+2. /admin/bookings/:code — admin, G10: GET /api/bookings/:code. Hiện đủ thông tin như màn khách
+   (gói, mốc, người, phòng, giá, các khoản, đã thu, link hội thoại /admin/conversations/:conversationId).
+3. Đổi lịch (PO số 5): form Ngày + Giờ bắt đầu chụp → PATCH /api/bookings/:code. Không cần khách đồng ý lại.
+   409 trùng lịch: hiện error.reasons và error.suggestions bằng chữ; mỗi gợi ý có nút "Dùng giờ này" điền vào form.
+   Thành công: mốc mới hiện ngay, trạng thái booking giữ nguyên. Booking Hoàn thành/Đã hủy: form khóa kèm lý do.
+4. Hủy booking (PO số 3): chỉ hiện khi Chờ cọc 30% hoặc Đã đặt lịch. Bấm "Hủy booking" → hiện bước xác nhận
+   ngay trên trang (câu cảnh báo + nút "Xác nhận hủy" và "Không hủy") → POST /api/bookings/:code/cancel.
+   Thành công: trạng thái Đã hủy, vẫn hiện khoản đã thu, ghi "Hoàn cọc (nếu có) studio tự xử lý ngoài hệ thống."
+   409 hiện bằng chữ.
+5. Link file hoàn thiện: form <label> "Link file ảnh hoàn thiện" (type="url", phải https://) →
+   PUT /api/bookings/:code/final-link; 400 hiện ở ô. Đã có link thì hiện link và cho sửa.
+6. Form Booking mới ở Prompt 12: link sau khi tạo booking trỏ đúng /admin/bookings/:code.
+7. Nav của admin: "Hội thoại", "Booking".
+
+FRONTEND.md mục 4: /admin/bookings (G10); /admin/bookings/GS-1023 (G10); /admin/bookings/GS-1024 (G10, after G6);
+kèm endpoint.
+
+Hoàn thành khi: thao thấy GS-1021…GS-1023 (và GS-1024 sau G6) kèm trạng thái thanh toán; đổi GS-1024 sang 10:00
+→ lý do trùng bằng chữ + gợi ý; đổi GS-1022 sang 25/10 15:00 thành công, vẫn Chờ cọc 30%; hủy GS-1022 → Đã hủy,
+còn hiện đã thu; GS-1021 không có nút hủy; thêm link file GS-1023 với "ftp://…" → lỗi ở ô, với https → lưu;
+mở thẳng và reload; MOCK_MODE slow/error/empty; 360/768/1280.
+In git diff --stat và git diff -- docs/api mock (phải trống). Không commit.

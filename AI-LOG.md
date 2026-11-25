@@ -630,3 +630,43 @@ nằm trong `<fieldset>`; avatar chữ cái đầu; tên khách dài xuống dò
   `/test-payment`: 51/51 PASS. Slow / error / empty: đang tải / lỗi + Thử lại / "Studio chưa đưa ảnh xem trước lên.". 360/768/1280: không
   cuộn ngang, một `<h1>`, landmark, nút ≥ 44px, chữ ≥ 16px, label đủ; console không lỗi. `npm run lint` sạch; `git diff -- docs/api mock`
   trống.
+
+## 2026-11-25 — Client: G10, Admin quản lý booking (Prompt 18)
+
+- Công cụ: Claude CLI.
+- Yêu cầu: Prompt 18 trong brief.md — `/admin/bookings` (GET /api/bookings, `<table>` có `<caption>` trong khung cuộn ngang, mã là link,
+  lọc trên dữ liệu đã tải, rỗng "Chưa có booking nào."); `/admin/bookings/:code` (thông tin như màn khách + link hội thoại); đổi lịch
+  PATCH (PO #5, 409 kèm lý do + gợi ý + "Dùng giờ này", khoá khi Hoàn thành/Đã hủy); hủy có bước xác nhận trên trang (PO #3); link file
+  hoàn thiện PUT final-link (https, 400 ở ô); link sau khi tạo booking trỏ `/admin/bookings/:code`; nav admin "Hội thoại", "Booking";
+  FRONTEND.md mục 4.
+- Giữ lại (Kept): `pages/AdminBookings.jsx` — một GET, bộ lọc link `?status=`, bảng: Mã (`<th scope="row">` + link ≥ 44px), Khách, Gói,
+  Ngày, Trạng thái, Cọc 30% / Còn lại 70% (số tiền + trạng thái khoản bằng chữ), Đã thu; `role="region"` + `tabIndex=0` cho khung cuộn.
+  `pages/AdminBookingDetail.jsx` — `Reschedule`: Ngày + Giờ bắt đầu chụp điền sẵn, kiểm ngày có thật và phút 00/30 trước khi gửi, 400
+  `date`/`shootStart` về ô, 409 trùng → "Trùng lịch" + `error.message` + `reasons` + `suggestions` (giờ, makeup, chụp bằng chữ) trong
+  `aria-live`, "Dùng giờ này" điền giờ + focus ô; thành công → mốc mới từ câu trả lời + "Đã đổi lịch sang … Trạng thái booking giữ
+  nguyên: …"; Hoàn thành/Đã hủy → fieldset `disabled` + lý do. `FinalLink`: `type="url"`, kiểm `https://`, `new URL`, ≤ 500 ký tự,
+  link hiện tại mở tab mới `noopener`, nút "Lưu link"/"Cập nhật link", khoá khi Đã hủy. `Cancel`: chỉ khi Chờ cọc 30%/Đã đặt lịch;
+  "Hủy booking" → khung xác nhận (câu cảnh báo nêu khoản đã thu, "Xác nhận hủy" / "Không hủy"), focus vào nút xác nhận, "Không hủy" trả
+  focus; thành công → Đã hủy + "Hoàn cọc (nếu có) studio tự xử lý ngoài hệ thống." Tách `components/BookingFacts.jsx`
+  (`BookingSchedule`, `BookingPayments`) từ `BookingDetail.jsx` để màn khách và Admin dùng chung; xoá trang tạm
+  `pages/AdminBookingPending.jsx` (Prompt 14).
+- Đã sửa (Changed): câu xác nhận hủy ban đầu tự gọi `Intl.NumberFormat` → dùng `formatPrice` chung.
+- Loại bỏ (Rejected): không có.
+- Tự làm (By hand): không.
+- Lỗi/thiếu sót phát hiện: form đổi lịch không kiểm giờ mở cửa trước khi gửi (cần thêm GET /api/schedule để biết `openingHours`) — ngoài
+  giờ thì 400 `shootStart` của API hiện ở ô. 400 của API cho ô link không kích hoạt được qua giao diện vì client chặn đúng các giá trị API
+  từ chối. Hai màn chi tiết gọi thêm `GET /api/catalogue` (tên dịch vụ thêm), ngoài 04/06/10 của prompt, như quyết định trước cho
+  `/bookings/:code`. Script kiểm tra có hai dòng selector viết rối (một lần bấm "Lưu link" thừa trước khi đếm request) — sửa trước khi chạy.
+- Điểm trợ lý tự quyết (chờ duyệt): đổi lịch chỉ gửi `date` + `shootStart` (giữ người, phòng); câu cảnh báo hủy nêu rõ hậu quả (nhả
+  người/phòng, xoá nhắc lịch, không đổi lại được); nút hủy màu đỏ có chữ; bảng ghi số booking trong caption.
+- Đã kiểm tra: `npm run build` + `vite preview` (cổng 4174, cấu hình tạm trong scratchpad) + mock riêng vừa khởi động (cổng 3101) + script
+  CDP (Chrome headless); GS-1024 tạo qua API như Prompt 14. Normal 39/39 PASS: nav "Hội thoại", "Booking"; bảng GS-1021…GS-1024 kèm trạng
+  thái từng khoản và đã thu, caption, khung cuộn `overflow-x: auto`, link mã đúng; lọc Chờ cọc 30% → GS-1022, GS-1024; chi tiết GS-1024 đủ
+  mốc, người, phòng, giá, link hội thoại; đổi sang 10:00 (bấm 2 lần → một PATCH 409) → "Mai bận 08:00–12:00 …", "Tuấn bận 10:00–12:00 …" +
+  gợi ý, "Dùng giờ này" điền 13:00, GS-1024 vẫn 14:00 Chờ cọc 30%; GS-1022 → 25/10 15:00: makeup 14:00–15:00, chụp 15:00–17:00, vẫn Chờ cọc
+  30% (cả reload); hủy GS-1022: khung xác nhận + focus, "Không hủy" không gửi, xác nhận 2 lần → một POST, Đã hủy, "Đã thu 0đ" + câu hoàn
+  cọc, đổi lịch và link khoá + lý do (cả reload); GS-1021 không có nút hủy, đổi lịch khoá; GS-1023 "ftp://abc" → "Link phải bắt đầu bằng
+  https://" ở ô, không gửi; https → một PUT, link tab mới, "Cập nhật link" (cả reload); c-linh → link `/admin/bookings/GS-1024` mở màn G10
+  thật; khách mở `/admin/bookings` → không có quyền. Slow / error / empty: đang tải / lỗi + Thử lại / "Chưa có booking nào." (chi tiết vẫn
+  mở). 360/768/1280: không cuộn ngang trang, một `<h1>`, landmark, nút ≥ 44px, chữ ≥ 16px, label đủ; console không lỗi. `npm run lint`
+  sạch; `git diff -- docs/api mock` trống.
