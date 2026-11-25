@@ -852,3 +852,33 @@ Hoàn thành khi: thao thấy GS-1021…GS-1023 (và GS-1024 sau G6) kèm trạn
 còn hiện đã thu; GS-1021 không có nút hủy; thêm link file GS-1023 với "ftp://…" → lỗi ở ô, với https → lưu;
 mở thẳng và reload; MOCK_MODE slow/error/empty; 360/768/1280.
 In git diff --stat và git diff -- docs/api mock (phải trống). Không commit.
+
+## Prompt 19: G11, superadmin
+
+Đọc CLAUDE.md, docs/api/README.md, docs/api/11-admin.md, docs/pa3/po-decisions.md (số 1),
+docs/pa3/rubric.pdf (G11, tiêu chí 4).
+
+QUY TẮC CHUNG: chỉ sửa trong client/ và FRONTEND.md mục 4. KHÔNG sửa docs/api/ hay mock/.
+Chỉ gọi endpoint của 11; thiếu thì DỪNG và báo. Dùng apiFetch, useAuth, useApiData, <DataState>.
+Không dữ liệu viết cứng. Không thêm thư viện. Tiếng Việt NFC. Một <h1> mỗi màn, landmark, nút >= 44px.
+QUY TẮC FORM: như Prompt 11.
+
+1. /superadmin/admins — superadmin, G11, trang chủ của superadmin: GET /api/admins.
+   Danh sách admin (tên, email, ngày tạo). KHÔNG có nút sửa, xóa, khóa (PO số 1).
+   Form "Tạo tài khoản Admin": Họ tên (1–100), Email (type="email"), Mật khẩu (≥ 8 ký tự, type="password")
+   → POST /api/admins. 400: lỗi theo từng ô; 409 email trùng: lỗi ở ô Email. Thành công: admin mới hiện ngay
+   trong danh sách, form được làm trống, thông báo "Đã tạo tài khoản Admin …" trong vùng aria-live.
+   Rỗng: "Chưa có tài khoản Admin nào."
+2. /superadmin/settings — superadmin, G11: GET /api/settings.
+   Form: Giờ mở cửa, Giờ đóng cửa (type="time"), "Gửi nhắc lịch trước buổi chụp (giờ)" (type="number", 1–168)
+   → PUT /api/settings. Kiểm tra trước khi gửi: giờ đóng sau giờ mở, số giờ trong khoảng; 400 theo từng ô.
+   Thành công: "Đã lưu cài đặt."
+3. Nav của superadmin: "Tài khoản Admin", "Cài đặt".
+
+FRONTEND.md mục 4: /superadmin/admins (G11); /superadmin/settings (G11); kèm endpoint.
+
+Hoàn thành khi: superadmin thấy Thảo; tạo admin mới → hiện ngay; tạo lại cùng email → lỗi ở ô Email; mật khẩu "123"
+→ lỗi ở ô; đăng xuất, đăng nhập bằng admin vừa tạo → vào /admin/conversations; đổi giờ đóng cửa 21:00 → lưu,
+reload vẫn 21:00; giờ đóng trước giờ mở → lỗi ở ô; thao mở /superadmin/admins → màn không có quyền;
+MOCK_MODE slow/error/empty; 360/768/1280.
+In git diff --stat và git diff -- docs/api mock (phải trống). Không commit.

@@ -13,10 +13,11 @@ import Home from './pages/Home.jsx'
 import Login from './pages/Login.jsx'
 import MyBookings from './pages/MyBookings.jsx'
 import NotFound from './pages/NotFound.jsx'
-import Placeholder from './pages/Placeholder.jsx'
 import Reminders from './pages/Reminders.jsx'
 import StaffJobs from './pages/StaffJobs.jsx'
 import StaffPhotos from './pages/StaffPhotos.jsx'
+import SuperAdmins from './pages/SuperAdmins.jsx'
+import SuperSettings from './pages/SuperSettings.jsx'
 import TestPayment from './pages/TestPayment.jsx'
 
 export default function App() {
@@ -133,7 +134,15 @@ export default function App() {
           path="superadmin/admins"
           element={
             <RequireRole roles={['superadmin']}>
-              <Placeholder title="Tài khoản Admin" step="G11" />
+              <SuperAdmins />
+            </RequireRole>
+          }
+        />
+        <Route
+          path="superadmin/settings"
+          element={
+            <RequireRole roles={['superadmin']}>
+              <SuperSettings />
             </RequireRole>
           }
         />

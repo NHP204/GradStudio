@@ -162,8 +162,16 @@
   color: var(--c-success);
 }
 
+/* Rỗng: ẩn khỏi mắt nhưng vẫn ở trong cây trợ năng, để vùng aria-live / role=status đọc được câu vừa thêm. */
 .form__status:empty {
-  display: none;
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  border: 0;
 }
 
 /* ---------- Form ---------- */

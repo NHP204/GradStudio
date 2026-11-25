@@ -27,7 +27,10 @@ export const ROLE_NAV = {
     { to: '/admin/bookings', label: 'Booking' },
   ],
   staff: [{ to: '/staff/jobs', label: 'Việc của tôi' }],
-  superadmin: [{ to: '/superadmin/admins', label: 'Tài khoản Admin' }],
+  superadmin: [
+    { to: '/superadmin/admins', label: 'Tài khoản Admin' },
+    { to: '/superadmin/settings', label: 'Cài đặt' },
+  ],
 }
 
 export const GUEST_NAV = [{ to: '/', label: 'Dịch vụ', end: true }]

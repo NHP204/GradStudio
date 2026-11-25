@@ -670,3 +670,39 @@ nằm trong `<fieldset>`; avatar chữ cái đầu; tên khách dài xuống dò
   thật; khách mở `/admin/bookings` → không có quyền. Slow / error / empty: đang tải / lỗi + Thử lại / "Chưa có booking nào." (chi tiết vẫn
   mở). 360/768/1280: không cuộn ngang trang, một `<h1>`, landmark, nút ≥ 44px, chữ ≥ 16px, label đủ; console không lỗi. `npm run lint`
   sạch; `git diff -- docs/api mock` trống.
+
+## 2026-11-25 — Client: G11, Superadmin (Prompt 19)
+
+- Công cụ: Claude CLI.
+- Yêu cầu: Prompt 19 trong brief.md — `/superadmin/admins` (GET /api/admins: tên, email, ngày tạo, không sửa/xoá/khoá — PO #1; form
+  "Tạo tài khoản Admin" Họ tên 1–100, Email, Mật khẩu ≥ 8 → POST /api/admins; 400 theo ô, 409 email trùng ở ô Email; tạo xong hiện ngay,
+  form trống, "Đã tạo tài khoản Admin …" trong `aria-live`; rỗng "Chưa có tài khoản Admin nào."); `/superadmin/settings` (GET/PUT
+  /api/settings: giờ mở, giờ đóng, số giờ nhắc 1–168, kiểm trước khi gửi, 400 theo ô, "Đã lưu cài đặt."); nav "Tài khoản Admin",
+  "Cài đặt"; FRONTEND.md mục 4.
+- Giữ lại (Kept): `pages/SuperAdmins.jsx` — danh sách thẻ (chữ cái đầu, tên, email, "Tạo lúc"), không nút nào ngoài nút tạo; form kiểm
+  tên (trim, ≤ 100), email (dạng, ≤ 254), mật khẩu (8–128) theo POST /api/admins, focus ô lỗi đầu, giữ dữ liệu sau lỗi, khoá bằng ref;
+  409 → `error.message` ở ô Email; thành công → thêm vào danh sách bằng `setData` từ câu trả lời, làm trống form, thông báo `aria-live`.
+  `pages/SuperSettings.jsx` — fieldset "Giờ mở cửa của studio" (2 ô `type="time"`), ô `type="number"` min 1 max 168 step 1; kiểm HH:MM, giờ
+  đóng sau giờ mở, số nguyên 1–168; gửi đủ hai trường; lỗi 400 `openingHours` (một khoá cho cả hai giờ) hiện ở ô giờ đóng, cả hai ô
+  `aria-invalid`; thành công → điền lại từ câu trả lời + "Đã lưu cài đặt.". Route `superadmin/settings`; xoá `pages/Placeholder.jsx`
+  (không còn route nào dùng).
+- Đã sửa (Changed): `.form__status:empty { display: none }` (từ Prompt 13) đưa vùng `aria-live` / `role="status"` ra khỏi cây trợ năng khi
+  rỗng → trình đọc màn hình có thể không đọc câu vừa thêm (gồm "Đã tạo tài khoản Admin …") → đổi thành ẩn khỏi mắt (clip 1px), vẫn trong
+  cây trợ năng; áp dụng cho mọi form dùng lớp này. Thứ tự import trong `App.jsx` sắp lại sau khi thêm.
+- Loại bỏ (Rejected): không có.
+- Tự làm (By hand): không.
+- Lỗi/thiếu sót phát hiện: lỗi ẩn vùng thông báo ở trên tồn tại từ Prompt 13 tới 18 mà các kiểm tra trước không bắt (chỉ kiểm chữ hiện ra,
+  không kiểm vùng có trong cây trợ năng). Chạy lại kịch bản Prompt 13–14 sau khi sửa: Prompt 14 45/45; Prompt 13 có 2 FAIL đều là kỳ vọng
+  nav cũ của script (thiếu "Nhắc lịch" — Prompt 15, "Booking" — Prompt 18), không phải lỗi mới.
+- Điểm trợ lý tự quyết (chờ duyệt): lỗi `openingHours` của API hiện ở ô giờ đóng; câu thông báo tạo Admin kèm email; ở 1280px danh sách và
+  form tạo chia hai cột.
+- Đã kiểm tra: `npm run build` + `vite preview` (cổng 4174, cấu hình tạm) + mock riêng vừa khởi động (cổng 3101) + script CDP (Chrome
+  headless). Normal 27/27 PASS: nav "Tài khoản Admin", "Cài đặt"; thấy Thảo (thao@gradstudio.test, 09:00, 01/09/2026); chỉ có nút "Tạo tài
+  khoản Admin"; vùng thông báo rỗng không `display: none`, `aria-live="polite"`; form trống → lỗi cạnh 3 ô, không gửi; "123" → "Mật khẩu tối
+  thiểu 8 ký tự." ở ô (aria-describedby), giữ tên/email, không gửi; tạo Nguyễn Minh Quân (bấm 2 lần → một POST) → hiện ngay, form trống,
+  "Đã tạo tài khoản Admin Nguyễn Minh Quân (quan@gradstudio.test)."; tạo lại "QUAN@gradstudio.test" → 409 → "Email quan@gradstudio.test đã
+  có tài khoản." ở ô Email + focus; reload còn 2 admin; đăng nhập Quân qua form `/login` → `/admin/conversations`, nav "Hội thoại",
+  "Booking"; cài đặt 08:00/20:00/24; giờ đóng 07:00 → lỗi ở ô, không gửi; số giờ 0, 169 → lỗi; 21:00 → một PUT, "Đã lưu cài đặt.", reload
+  vẫn 21:00; thao mở hai màn → không có quyền. Slow / error / empty: đang tải / lỗi + Thử lại / "Chưa có tài khoản Admin nào." (cài đặt vẫn
+  mở). 360/768/1280: không cuộn ngang, một `<h1>`, landmark, nút ≥ 44px, chữ ≥ 16px, label đủ; console không lỗi. `npm run lint` sạch;
+  `git diff -- docs/api mock` trống.

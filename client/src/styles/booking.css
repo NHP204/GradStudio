@@ -359,3 +359,31 @@
 .break-all {
   overflow-wrap: anywhere;
 }
+
+/* ---------- G11: Superadmin ---------- */
+.admin-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s-6);
+  align-items: start;
+}
+
+.admin-item {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--s-3);
+}
+
+.admin-item__main {
+  min-width: 0;
+}
+
+.admin-item__name {
+  font-weight: 600;
+}
+
+@media (min-width: 1280px) {
+  .admin-layout {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

@@ -77,7 +77,8 @@ Route của vai trò: chưa đăng nhập → `/login?next=<đường dẫn>`, �
 | `/admin/bookings/GS-1024` | admin | G10, after G6 (Admin tạo GS-1024) | như `/admin/bookings/GS-1023` |
 | `/staff/jobs` | staff (trang chủ của vai trò): mai, tuan | G8 | `GET /api/jobs`, `PATCH /api/jobs/:id` (đổi trạng thái việc) |
 | `/staff/bookings/GS-1023/photos` | staff được giao trong booking: tuan (mai cũng được giao GS-1023 — việc makeup) | G8 | `GET /api/bookings/:code`, `GET /api/bookings/:code/photos`, `POST /api/bookings/:code/photos` (FormData `file`, kiểm JPG/PNG ≤ 5 MB trước khi gửi); không được giao → "Bạn không được giao buổi chụp này." |
-| `/superadmin/admins` | superadmin (trang chủ của vai trò) | G2 (tạm), G11 | `GET /api/auth/me` |
+| `/superadmin/admins` | superadmin (trang chủ của vai trò) | G11 | `GET /api/admins`, `POST /api/admins` (tạo Admin; 409 email trùng → lỗi ở ô Email) |
+| `/superadmin/settings` | superadmin | G11 | `GET /api/settings`, `PUT /api/settings` (giờ mở/đóng cửa, số giờ nhắc lịch) |
 | đường dẫn khác, ví dụ `/abc` | mọi người | — | — (màn 404 kèm link về trang chủ) |
 
 ## 5. Product owner decisions
