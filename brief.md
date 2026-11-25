@@ -556,3 +556,40 @@ Yêu cầu:
 Chỉ sửa client/src/styles/ (hoặc index.css) và thêm file font. Không sửa docs/api/, mock/.
 Kiểm tra: npm run build rồi npx vite preview; tắt mạng; các chữ "quyền", "Đã chốt lịch", "Hoàn thành",
 "Chờ cọc 30%", "Nhận ảnh" hiển thị đúng ở <h1> và nút. In git diff --stat.
+
+
+## Prompt 12: G1, trang chủ và catalogue
+
+Đọc CLAUDE.md, docs/api/README.md, docs/api/02-catalogue.md, docs/pa3/rubric.pdf (G1, tiêu chí 1, 3, 6)
+và docs/pa3/brief.pdf (mục Fix these).
+
+QUY TẮC CHUNG: chỉ sửa trong client/ và FRONTEND.md mục 4. KHÔNG sửa docs/api/ hay mock/.
+Chỉ gọi endpoint của file hợp đồng nêu trong prompt; thiếu thì DỪNG và báo. Dùng apiFetch, useAuth,
+useApiData, <DataState> có sẵn. Không dữ liệu viết cứng. Không thêm thư viện. Tiếng Việt dạng NFC.
+Mỗi màn một <h1>, landmark đủ, <button> cho hành động, <Link> cho chuyển màn, nút/link >= 44px ở 360px.
+
+Làm route "/" (G1, công khai, không cần đăng nhập) — thay trang tạm hiện tại:
+- Gọi DUY NHẤT GET /api/catalogue (một request), hiển thị qua <DataState>:
+  đang tải / lỗi + Thử lại / rỗng (mỗi danh sách rỗng có câu riêng, vd. "Chưa có đánh giá nào").
+- Phần giới thiệu ngắn studio, <h1> là tên studio hoặc câu giới thiệu.
+- Dịch vụ (<h2>): mỗi dịch vụ một thẻ <article> với <h3>, giá "từ …" và các gói của nó
+  (tên gói, thời lượng từ durationMinutes, số ảnh chỉnh, giá). Định dạng tiền "1.800.000đ" bằng
+  Intl.NumberFormat('vi-VN'). Kỷ yếu lớp hiển thị "từ 350.000đ/người" như hợp đồng trả.
+- Dịch vụ thêm (<h2>): makeup, thuê áo cử nhân — KHÔNG có giá (quyết định PO số 6).
+- Ảnh mẫu (<h2>): ảnh minh hoạ từ API, có alt; không ảnh người thật.
+- Đánh giá (<h2>): danh sách đánh giá từ API.
+- Quy trình (<h2>): Hỏi → Chốt giờ trong chat → Đặt cọc 30% để giữ lịch → Chụp → Chọn ảnh, trả 70% → Nhận ảnh.
+  Chỉ nói "giữ lịch" ở bước ĐẶT CỌC THÀNH CÔNG, không ở bước chốt giờ (Fix these: hứa quá sớm).
+- Hai lời mời hành động là <Link>: "Chat với studio" → /chat, "Gửi yêu cầu đặt chụp" → /booking-request.
+  Chưa đăng nhập thì RequireRole tự chuyển sang /login?next=… (hai route này làm ở Prompt 11; tạm thời
+  chúng có thể là trang tạm của Prompt 9 — không link tới #).
+- KHÔNG có khung chat nổi đè lên trang.
+- Header công khai: logo về "/", link "Đăng nhập" khi chưa đăng nhập; đã đăng nhập thì nav theo vai trò.
+- Bố cục: 360px một cột; 768px thẻ dịch vụ 2 cột; 1280px 3 cột, nội dung tối đa khoảng 1200px.
+
+FRONTEND.md mục 4: thêm dòng "/" | công khai | G1 | GET /api/catalogue.
+
+Hoàn thành khi: mở "/" khi chưa đăng nhập thấy đủ 5 phần từ API; log mock đúng MỘT GET /api/catalogue
+(kiểm bằng npx vite preview); MOCK_MODE slow hiện đang tải, error hiện lỗi + Thử lại (về normal, Thử lại
+tải được không reload), empty hiện câu rỗng cho từng danh sách; 360/768/1280 không cuộn ngang.
+In git diff --stat và git diff -- docs/api mock (phải trống). Không commit.

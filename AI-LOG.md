@@ -365,3 +365,34 @@ nằm trong `<fieldset>`; avatar chữ cái đầu; tên khách dài xuống dò
   "Chờ cọc 30%", "Nhận ảnh"; CDP `CSS.getPlatformFontsForNode`: mọi <h1> chỉ dùng "Playfair Display Medium (web)", mọi nút
   "Be Vietnam Pro SemiBold (web)", không ký tự nào rơi xuống font hệ thống (14/14 PASS); `document.fonts` nạp đủ 5 kiểu;
   văn bản hiển thị không có ký tự U+0300–U+036F; ảnh chụp 360px đọc đúng dấu.
+
+## 2026-11-25 — Client: G1, trang chủ và catalogue (Prompt 12)
+
+- Công cụ: Claude CLI.
+- Yêu cầu: Prompt 12 trong brief.md — route `/` (G1, công khai) thay trang tạm: đúng một `GET /api/catalogue` qua `<DataState>`
+  (đang tải / lỗi + Thử lại / rỗng có câu riêng cho từng danh sách); giới thiệu studio với một `<h1>`; Dịch vụ (thẻ `<article>` + `<h3>`,
+  giá "từ …", các gói với thời lượng, số ảnh chỉnh, giá), Dịch vụ thêm không có giá (PO #6), Ảnh mẫu, Đánh giá, Quy trình;
+  hai lời mời `<Link>` tới `/chat` và `/booking-request`; không khung chat nổi; lưới 1/2/3 cột ở 360/768/1280; FRONTEND.md mục 4.
+- Giữ lại (Kept): `pages/Home.jsx` — `useApiData('/api/catalogue')`, `<DataState>` cho cả trang và dùng lại `<DataState>` cho từng
+  danh sách ("Studio chưa có dịch vụ nào.", "Chưa có dịch vụ thêm nào.", "Chưa có ảnh mẫu nào.", "Chưa có đánh giá nào.");
+  `format.js` (tiền `Intl.NumberFormat('vi-VN')` + "đ", "/người" theo `priceUnit`; thời lượng "2 giờ", "1 giờ 30 phút"; ngày dd/mm/yyyy
+  đọc thẳng chuỗi; chữ cái đầu); đánh giá hiện chữ cái đầu thay ảnh, sao `aria-hidden` kèm chữ ẩn "5 trên 5 sao", `<time dateTime>`;
+  Quy trình 6 bước, "giữ lịch" chỉ ở bước "Đặt cọc 30% để giữ lịch" (Fix these: hứa quá sớm); `styles/home.css`;
+  route tạm `/chat`, `/booking-request` (customer, `Placeholder` "Màn này làm ở bước G3"); FRONTEND.md mục 4: dòng `/` = công khai | G1 |
+  `GET /api/catalogue` và hai dòng route tạm.
+- Đã sửa (Changed): ảnh mẫu nền kem lẫn vào nền trang (thấy trên ảnh chụp 1280px) → thêm viền `--c-border` cho ảnh mẫu.
+- Loại bỏ (Rejected): không có.
+- Tự làm (By hand): không.
+- Lỗi/thiếu sót phát hiện: API trả `src` `/illustrations/*.svg` nhưng `client/public/` chưa có file nào (ảnh sẽ vỡ) → trợ lý vẽ 9 hình
+  minh hoạ SVG phẳng (hình khối, không người thật) trong `client/public/illustrations/`, ngoài phạm vi prompt nêu.
+  `/illustrations/previews/*` (photos.json) chưa có — để lại cho bước G8/G9. `npm run build` lúc kiểm tra làm đổi `client/dist/`.
+  Ảnh chụp 360px bằng `--window-size` bị cắt do Chrome headless trên Windows có độ rộng cửa sổ tối thiểu; số đo cuộn ngang lấy bằng CDP.
+- Điểm trợ lý tự quyết (chờ duyệt): `<h1>` "Ảnh tốt nghiệp, kỷ yếu và chân dung tại GradStudio" và câu giới thiệu; đã đăng nhập vai trò
+  khác customer thì thay hai lời mời bằng link "Tới trang của bạn"; ảnh mẫu gộp từ mọi dịch vụ, chú thích tên dịch vụ;
+  extra có `minutesBefore` hiện "Bắt đầu 1 giờ trước giờ chụp."; `/chat` và `/booking-request` chỉ cho customer.
+- Đã kiểm tra: `npm run build` + `npx vite preview` + script CDP (Chrome headless) ở 360/768/1280: normal — đủ 5 phần, 9 ảnh tải được,
+  "từ 350.000đ/người", "từ 1.800.000đ", "12.250.000đ"; chưa đăng nhập bấm "Chat với studio" → `/login?next=%2Fchat`,
+  "Gửi yêu cầu đặt chụp" → `/login?next=%2Fbooking-request`; slow — "Đang tải dịch vụ và bảng giá…"; error — lỗi + Thử lại, khởi động
+  lại mock ở normal rồi bấm Thử lại → tải được, không reload (log: một `GET /api/catalogue 200`); empty — 4 câu rỗng riêng.
+  Mọi chế độ và độ rộng: không cuộn ngang, một `<h1>`, header/nav/main/footer, không nút/link đứng riêng nào < 44px.
+  Log mock: mỗi lần mở trang đúng một `GET /api/catalogue`. `npm run lint` sạch; `git diff -- docs/api mock` trống.

@@ -59,7 +59,9 @@ Route của vai trò: chưa đăng nhập → `/login?next=<đường dẫn>`, �
 
 | Đường dẫn | Vai trò | Bước | Endpoint |
 |---|---|---|---|
-| `/` | Khách vãng lai, mọi vai trò | G1 (tạm: tiêu đề + link Đăng nhập) | — |
+| `/` | công khai | G1 | `GET /api/catalogue` |
+| `/chat` | customer | G3 (tạm: tiêu đề + câu "làm ở bước G3") | — |
+| `/booking-request` | customer | G3 (tạm: tiêu đề + câu "làm ở bước G3") | — |
 | `/login` | Khách vãng lai | G2 | `POST /api/auth/login` |
 | `/bookings` | customer (trang chủ của vai trò) | G2 (tạm), G7 | `GET /api/auth/me` |
 | `/admin/conversations` | admin (trang chủ của vai trò) | G2 (tạm), G4 | `GET /api/auth/me` |

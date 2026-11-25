@@ -21,6 +21,22 @@ export default function App() {
           }
         />
         <Route
+          path="chat"
+          element={
+            <RequireRole roles={['customer']}>
+              <Placeholder title="Chat với studio" step="G3" />
+            </RequireRole>
+          }
+        />
+        <Route
+          path="booking-request"
+          element={
+            <RequireRole roles={['customer']}>
+              <Placeholder title="Gửi yêu cầu đặt chụp" step="G3" />
+            </RequireRole>
+          }
+        />
+        <Route
           path="admin/conversations"
           element={
             <RequireRole roles={['admin']}>
