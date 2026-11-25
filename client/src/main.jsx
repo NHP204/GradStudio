@@ -9,6 +9,7 @@ import './styles/layout.css'
 import './styles/components.css'
 import './styles/home.css'
 import './styles/chat.css'
+import './styles/booking.css'
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>

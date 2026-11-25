@@ -499,3 +499,50 @@ nằm trong `<fieldset>`; avatar chữ cái đầu; tên khách dài xuống dò
   chưa có tin nhắn nào.", "Chưa có nhân viên hay phòng nào để xếp lịch.", "Chưa có nhân viên hay phòng nào trong lịch.", câu rỗng của
   `/chat`. 360/768/1280: không cuộn ngang trang, lịch không cắt chữ, một `<h1>`, không nhảy heading, landmark, nút/ô ≥ 44px, chữ ≥ 16px,
   label đủ; console không lỗi. `npm run lint` sạch; `git diff -- docs/api mock` trống.
+
+## 2026-11-25 — Client: G7, lịch chụp của tôi, thanh toán thử, nhắc lịch (Prompt 15)
+
+- Công cụ: Claude CLI.
+- Yêu cầu: Prompt 15 trong brief.md — `/bookings` (danh sách + lọc), `/bookings/:code` (gói, loại, dịch vụ thêm, ngày, timeline
+  `<ol>`, giá / cọc / còn lại / đã thu, trạng thái từng khoản, không nút hủy), nút "Thanh toán cọc 30% (540.000đ)" → `redirectUrl`,
+  `/test-payment/:id` (cổng thử, hai nút, về `/bookings/:code?payment=<id>`), thông báo kết quả trong `aria-live` (thất bại + Thử lại,
+  thành công, PO #8), `/reminders`, nav "Nhắc lịch"; FRONTEND.md mục 4. Sau đó người dùng quyết 3 điểm trợ lý nêu (xem Đã sửa 2–4).
+- Giữ lại (Kept): `pages/MyBookings.jsx` — một `GET /api/bookings`, lọc bằng link `?status=` (nhãn "Chờ cọc" cho `Chờ cọc 30%`), rỗng
+  "Bạn chưa có lịch chụp nào." + link Chat với studio; `components/BookingStatus.jsx` — "Đã thống nhất lịch · Chờ cọc 30%";
+  `pages/BookingDetail.jsx` — 403/404 không Thử lại, timeline "13:00–14:00 Makeup · Mai", "14:00–16:00 Chụp ảnh · Tuấn · Phòng B",
+  Đã hủy: khoản đã thu + "Việc hoàn cọc do studio liên hệ trực tiếp.", không nút thanh toán, không trạng thái hoàn tiền; "Muốn hủy hoặc
+  đổi lịch, hãy nhắn studio" + link `/chat`; `payments.js` — `useStartPayment` (khoá bằng ref; `redirectUrl` nội bộ → `useNavigate`,
+  URL ngoài → `location.assign`, để PA#4 chỉ đổi đích), `KIND_LABEL`; `pages/TestPayment.jsx` — "Cổng thanh toán thử nghiệm — không trừ
+  tiền thật", mã giao dịch / booking / khoản / số tiền / trạng thái, gửi kết quả rồi `navigate(…?payment=<id>, {replace, state})`;
+  giao dịch đã có kết quả → thông báo + link về booking; 404/403 → thông báo + "Về lịch chụp của tôi"; `pages/Reminders.jsx` — booking
+  (link), mốc, gửi lúc, kênh (Email, Tài khoản), trạng thái email bằng chữ; `statuses.js` thêm tên trạng thái booking, khoản, lần thanh
+  toán, email; `styles/booking.css`.
+- Đã sửa (Changed):
+  1. `BookingStatus` export từ file trang `MyBookings.jsx` (lỗi react-refresh) → tách thành `components/BookingStatus.jsx`.
+  2. PO #8 (quyết định của người dùng: giữ cách hiện tại, không sửa docs/api, mock): câu chung khi mở thẳng trước đó có ý "giờ này không
+     còn trống" — nêu lý do API không xác nhận → đổi thành "Đã nhận khoản cọc nhưng lịch chưa được giữ, booking vẫn Chờ cọc 30%. Studio
+     sẽ liên hệ bạn."; có `reason` trong `location.state` thì hiện nguyên văn `reason`.
+  3. Câu thất bại (quyết định: cố định theo PO #7): thêm `failedPaymentText(kind)` trong `payments.js` (deposit / remainder / khác),
+     bỏ phương án rơi về `message` của API.
+  4. `GET /api/catalogue` trên `/bookings/:code` (quyết định: giữ, có trong hợp đồng 02) — dòng FRONTEND.md mục 4 đã ghi sẵn.
+- Loại bỏ (Rejected): không có.
+- Tự làm (By hand): người dùng duyệt đoạn FRONTEND.md mục 7 (Not done) về PO #8. Tin nhắn quyết định có chỗ giữ chỗ "[dán đoạn ở điểm 1]"
+  chưa điền; trợ lý tự viết đoạn từ báo cáo và báo lại, người dùng giữ nguyên.
+- Lỗi/thiếu sót phát hiện: hợp đồng 07 không trả `reason`/`slotHeld` trong `GET /api/payments/:id` → mở thẳng trang kết quả ở tab mới
+  không có lý do cụ thể của PO #8 (ghi ở FRONTEND.md mục 7); trường hợp này không chạy được trên mock nên chưa kiểm. Prompt chỉ cho
+  endpoint 06–08 nhưng `/bookings/:code` gọi thêm `GET /api/catalogue` (người dùng đã duyệt).
+- Điểm trợ lý tự quyết (chờ duyệt): trang cổng thử về booking bằng `replace` (Back không quay lại giao dịch đã xong); lần thanh toán
+  "Chờ thanh toán" mở bằng `?payment=` → "chưa có kết quả" + link tiếp tục; lần thanh toán không thuộc booking trên URL → báo bằng chữ;
+  khi thất bại vẫn còn nút "Thanh toán cọc…" trong phần Thanh toán cạnh nút "Thử lại" của thông báo; cọc đã ghi mà booking vẫn Chờ cọc
+  (PO #8) thì ẩn nút cọc và ghi "Khoản cọc đã được ghi nhận…"; nhãn kênh Email / Tài khoản.
+- Đã kiểm tra: `npm run build` + `npx vite preview` + script CDP (Chrome headless), mock vừa khởi động; GS-1024 tạo qua API như Prompt 14.
+  Normal 51/51 PASS: nav có Nhắc lịch; `/bookings` GS-1024 "Đã thống nhất lịch · Chờ cọc 30%", lọc + câu rỗng của bộ lọc; chi tiết: giá
+  1.800.000đ, cọc 540.000đ, còn lại 1.260.000đ, đã thu 0đ, timeline đủ chữ, không nút hủy; bấm cọc 2 lần → một POST, `/test-payment/PAY-1`
+  không reload; Thất bại → `?payment=PAY-1`, "Thanh toán không thành công, booking vẫn chờ cọc." + Thử lại trong `aria-live`, vẫn Chờ cọc
+  (cả reload, cả mở thẳng không state); PAY-1 mở lại → "đã có kết quả" + link; Thử lại → PAY-2 → Thành công → "Đặt cọc thành công — lịch
+  đã được giữ.", Đã đặt lịch, không nút cọc, đã thu 540.000đ (cả reload); `/test-payment/PAY-9` → thông báo + link; `/reminders`: GS-1024,
+  "Makeup 13:00 · 24/10/2026", 13:00 23/10/2026, Email, Tài khoản, Đã lên lịch; Bảo: GS-1024 không có quyền, nhắc lịch GS-1023 Đã gửi;
+  Admin hủy GS-1024 → Linh thấy Đã hủy, đã thu 540.000đ, câu hoàn cọc, không nút thanh toán, nhắc lịch bị xoá. Log mock: mỗi lần bấm
+  2 lần chỉ một POST. Slow / error / empty: 4 route đang tải / lỗi + Thử lại / câu rỗng (PAY-1 không có → thông báo + link).
+  360/768/1280 mọi route: không cuộn ngang, một `<h1>`, landmark, nút ≥ 44px, chữ ≥ 16px; console không lỗi. Chạy lại sau khi sửa
+  điểm 2–3: 51/51 PASS. `npm run lint` sạch; `git diff -- docs/api mock` trống.

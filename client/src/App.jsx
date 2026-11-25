@@ -4,12 +4,16 @@ import RequireRole from './components/RequireRole.jsx'
 import AdminBookingPending from './pages/AdminBookingPending.jsx'
 import AdminConversation from './pages/AdminConversation.jsx'
 import AdminConversations from './pages/AdminConversations.jsx'
+import BookingDetail from './pages/BookingDetail.jsx'
 import BookingRequest from './pages/BookingRequest.jsx'
 import CustomerChat from './pages/CustomerChat.jsx'
 import Home from './pages/Home.jsx'
 import Login from './pages/Login.jsx'
+import MyBookings from './pages/MyBookings.jsx'
 import NotFound from './pages/NotFound.jsx'
 import Placeholder from './pages/Placeholder.jsx'
+import Reminders from './pages/Reminders.jsx'
+import TestPayment from './pages/TestPayment.jsx'
 
 export default function App() {
   return (
@@ -21,7 +25,31 @@ export default function App() {
           path="bookings"
           element={
             <RequireRole roles={['customer']}>
-              <Placeholder title="Lịch chụp của tôi" step="G7" />
+              <MyBookings />
+            </RequireRole>
+          }
+        />
+        <Route
+          path="bookings/:code"
+          element={
+            <RequireRole roles={['customer']}>
+              <BookingDetail />
+            </RequireRole>
+          }
+        />
+        <Route
+          path="test-payment/:id"
+          element={
+            <RequireRole roles={['customer']}>
+              <TestPayment />
+            </RequireRole>
+          }
+        />
+        <Route
+          path="reminders"
+          element={
+            <RequireRole roles={['customer']}>
+              <Reminders />
             </RequireRole>
           }
         />

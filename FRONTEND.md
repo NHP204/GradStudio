@@ -63,7 +63,11 @@ Route của vai trò: chưa đăng nhập → `/login?next=<đường dẫn>`, �
 | `/chat` | customer | G3, G6 | `GET /api/conversations`, `GET /api/conversations/:id`, `POST /api/conversations/:id/messages`, `POST /api/proposals/:id/answer` (Đồng ý / Từ chối đề xuất), `GET /api/catalogue` (tên dịch vụ thêm) |
 | `/booking-request` | customer | G3 | `GET /api/catalogue`, `POST /api/booking-requests` (xong → `/chat`) |
 | `/login` | Khách vãng lai | G2 | `POST /api/auth/login` |
-| `/bookings` | customer (trang chủ của vai trò) | G2 (tạm), G7 | `GET /api/auth/me` |
+| `/bookings` | customer (trang chủ của vai trò) | G7 | `GET /api/bookings`; lọc `?status=Chờ cọc 30%` … trên dữ liệu đã tải |
+| `/bookings/GS-1024` | customer (chủ booking) | G7, after G6 (Admin tạo GS-1024) | `GET /api/bookings/:code`, `POST /api/bookings/:code/payments` (Thanh toán cọc → `redirectUrl`), `GET /api/catalogue` (tên dịch vụ thêm) |
+| `/test-payment/PAY-1` | customer (chủ booking) | G7, after G7 (có sau khi bấm Thanh toán cọc) — cổng thanh toán thử | `GET /api/payments/:id`, `POST /api/payments/:id/result` → về `/bookings/:code?payment=<id>`; id không có → thông báo + link |
+| `/bookings/GS-1024?payment=PAY-1` | customer (chủ booking) | G7, after G7 (sau khi có kết quả thanh toán) | như `/bookings/GS-1024` + `GET /api/payments/:id` (thông báo kết quả, Thử lại) |
+| `/reminders` | customer | G7 | `GET /api/reminders` |
 | `/admin/conversations` | admin (trang chủ của vai trò) | G4 | `GET /api/conversations`; lọc `?status=Chưa trả lời` … trên dữ liệu đã tải |
 | `/admin/conversations/c-linh` | admin | G4–G6 | `GET /api/conversations/:id`, `POST /api/conversations/:id/messages`, `GET /api/catalogue`, `GET /api/schedule?date=`, `POST /api/schedule/check`, `POST /api/conversations/:id/proposals`, `POST /api/bookings`; id không có → "Không tìm thấy hội thoại." |
 | `/admin/bookings/GS-1024` | admin | G10 (tạm: tiêu đề + câu "làm ở bước G10"); có sau G6 (tạo booking) | — |
@@ -106,3 +110,5 @@ Công cụ phát triển (devDependencies của template Vite, không vào bản
 ## 7. Not done
 
 (bổ sung cuối cùng — bước hoặc phần bước chưa chạy được)
+
+- G7, PO #8 (cọc thành công nhưng giờ đã bị người khác chiếm): lý do cụ thể (`reason`) chỉ có trong câu trả lời `POST /api/payments/:id/result`; `GET /api/payments/:id` không trả `reason` hay `slotHeld`. Ngay sau khi thanh toán, `/bookings/:code?payment=<id>` hiện đúng lý do của API (chuyển từ trang cổng thử qua `location.state`, còn sau reload trong cùng tab). Mở đường dẫn này ở tab mới thì chỉ hiện câu chung "Đã nhận khoản cọc nhưng lịch chưa được giữ, booking vẫn Chờ cọc 30%. Studio sẽ liên hệ bạn.", suy ra từ lần thanh toán Thành công + booking vẫn Chờ cọc 30%, không nêu lý do cụ thể. Mock không tạo được trường hợp này (07-payments.md), nên phần này chưa chạy thử.

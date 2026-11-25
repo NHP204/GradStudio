@@ -20,6 +20,7 @@ export const ROLE_NAV = {
     { to: '/', label: 'Dịch vụ', end: true },
     { to: '/chat', label: 'Chat với studio' },
     { to: '/bookings', label: 'Lịch chụp của tôi' },
+    { to: '/reminders', label: 'Nhắc lịch' },
   ],
   admin: [{ to: '/admin/conversations', label: 'Hội thoại' }],
   staff: [{ to: '/staff/jobs', label: 'Việc được giao' }],

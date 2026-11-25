@@ -692,3 +692,52 @@ c-linh: hội thoại Đã chốt lịch, "Tạo booking" mở, tạo được G
 thử "Từ chối" trên một đề xuất khác thì hội thoại giữ nguyên; lịch tài nguyên đọc được đủ chữ ở 360/768/1280;
 MOCK_MODE slow/error/empty; mở thẳng và reload. In git diff --stat và git diff -- docs/api mock (phải trống).
 Không commit.
+
+## Prompt 15: G7, lịch chụp của tôi, thanh toán thử, nhắc lịch
+
+Đọc CLAUDE.md, docs/api/README.md, 06-bookings.md, 07-payments.md, 08-reminders.md,
+docs/pa3/po-decisions.md (số 3, 7, 8), docs/pa3/rubric.pdf (G7, đoạn "Payments go through a test gateway",
+FRONTEND.md mục Routes).
+
+QUY TẮC CHUNG: chỉ sửa trong client/ và FRONTEND.md mục 4. KHÔNG sửa docs/api/ hay mock/.
+Chỉ gọi endpoint của 06, 07, 08; thiếu thì DỪNG và báo. Dùng apiFetch, useAuth, useApiData, <DataState>.
+Không dữ liệu viết cứng. Không thêm thư viện. Tiếng Việt NFC. Một <h1> mỗi màn, landmark, nút >= 44px.
+Nút gửi khóa khi đang chờ; cập nhật từ câu trả lời của API, không reload.
+
+1. /bookings — khách, G7 (trang chủ của khách): GET /api/bookings; mỗi booking: mã, gói, ngày, trạng thái bằng
+   CHỮ (Chờ cọc 30% có thể hiện "Đã thống nhất lịch · Chờ cọc 30%"; Đã đặt lịch; Hoàn thành; Đã hủy),
+   <Link> tới /bookings/:code. Rỗng: "Bạn chưa có lịch chụp nào." kèm link "Chat với studio".
+   Lọc Tất cả / Chờ cọc / Đã đặt lịch / Hoàn thành / Đã hủy trên dữ liệu đã tải.
+2. /bookings/:code — khách chủ booking, G7: GET /api/bookings/:code. Hiện: gói, loại buổi chụp, dịch vụ thêm,
+   ngày, mốc makeup (giờ, người) và chụp (giờ, người, phòng) dạng timeline <ol>; giá, cọc 30%, còn lại 70%,
+   đã thu (paid), trạng thái từng khoản (Chưa thanh toán / Đã thanh toán). Đã hủy: hiện khoản đã thu và câu
+   "Việc hoàn cọc do studio liên hệ trực tiếp." — không có nút thanh toán, không trạng thái hoàn tiền (PO số 3).
+   Khách KHÔNG có nút hủy; có câu "Muốn hủy hoặc đổi lịch, hãy nhắn studio" + link /chat.
+3. Thanh toán cọc: khi booking Chờ cọc 30% và cọc Chưa thanh toán → nút "Thanh toán cọc 30% (540.000đ)"
+   → POST /api/bookings/:code/payments {kind "deposit"} → điều hướng tới redirectUrl trong câu trả lời
+   (useNavigate, không reload). Đã trả cọc thì không còn nút. 409 hiện bằng chữ.
+4. /test-payment/:id — trang cổng thanh toán thử (khách chủ booking): GET /api/payments/:id.
+   Tiêu đề và câu ghi rõ "Cổng thanh toán thử nghiệm — không trừ tiền thật". Hiện mã giao dịch, booking, khoản,
+   số tiền. Hai nút "Thanh toán thành công" và "Thanh toán thất bại" → POST /api/payments/:id/result
+   {outcome}. Xong → điều hướng về /bookings/:code?payment=<id> (khoản cọc) — giữ đúng kiểu redirect
+   và trả kết quả như cổng thật, để PA#4 chỉ thay đích đến. Giao dịch đã có kết quả (409) hoặc không tồn tại (404):
+   hiện thông báo và link về booking, không để trang trắng.
+5. Kết quả trên /bookings/:code?payment=<id>: đọc GET /api/payments/:id và hiện thông báo trong vùng aria-live:
+   - thất bại: "Thanh toán không thành công, booking vẫn chờ cọc." + nút "Thử lại" (tạo lần thanh toán mới,
+     không giới hạn số lần — PO số 7);
+   - thành công và booking Đã đặt lịch: "Đặt cọc thành công — lịch đã được giữ.";
+   - thành công nhưng slotHeld false: hiện reason từ API, booking vẫn Chờ cọc 30% (PO số 8).
+   Mở thẳng đường dẫn này (kể cả sau reload) vẫn hiện đúng thông báo.
+6. /reminders — khách, G7: GET /api/reminders; mỗi nhắc lịch: booking, mốc (vd. "Makeup 13:00 · 24/10/2026"),
+   thời điểm gửi, kênh (email, tài khoản), trạng thái email bằng chữ (Đã lên lịch / Đã gửi / Lỗi gửi).
+   Rỗng: "Chưa có nhắc lịch nào. Nhắc lịch được tạo sau khi đặt cọc thành công."
+7. Nav của khách: thêm "Nhắc lịch".
+
+FRONTEND.md mục 4: /bookings (G7); /bookings/GS-1024 (G7, after G6); /test-payment/PAY-1 (G7, after G7 —
+có sau khi bấm Thanh toán cọc); /bookings/GS-1024?payment=PAY-1 (G7, after G7); /reminders (G7); kèm endpoint.
+
+Hoàn thành khi (sau khi đã tạo GS-1024 theo Prompt 12): linh mở /bookings, GS-1024 Chờ cọc 30%, giá 1.800.000đ,
+cọc 540.000đ, còn lại 1.260.000đ; thanh toán → trang thử → Thất bại → về booking, thông báo + Thử lại, vẫn Chờ cọc;
+Thử lại → Thành công → Đã đặt lịch, không còn nút cọc; /reminders có nhắc lịch GS-1024 kèm trạng thái email;
+mở thẳng /test-payment/PAY-9 → thông báo, không trắng; reload ở mọi màn; MOCK_MODE slow/error/empty; 360/768/1280.
+In git diff --stat và git diff -- docs/api mock (phải trống). Không commit.

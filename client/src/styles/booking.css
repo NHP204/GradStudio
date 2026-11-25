@@ -1,0 +1,138 @@
+/* ---------- G7: lịch chụp của tôi, booking, cổng thanh toán thử, nhắc lịch ---------- */
+.booking-status {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-1);
+}
+
+.booking-status__pre {
+  color: var(--c-muted);
+}
+
+.booking-item {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas:
+    "main"
+    "side";
+}
+
+.booking-page,
+.booking-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-5);
+}
+
+.booking-page {
+  max-width: 48rem;
+}
+
+.booking-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+}
+
+.booking-section h3 {
+  font-size: 1.125rem;
+}
+
+/* Timeline các mốc trong ngày: <ol>, mỗi mốc ghi đủ giờ, việc, người, phòng bằng chữ */
+.timeline {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+  padding-left: var(--s-4);
+  border-left: 3px solid var(--c-accent-light);
+}
+
+.timeline__item {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--s-3);
+}
+
+.timeline__time {
+  font-weight: 600;
+}
+
+.pay-list dd {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-2);
+}
+
+.pay {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--s-2);
+}
+
+.notice--muted {
+  border-left-color: var(--c-input-border);
+  background: var(--c-surface-alt);
+  color: var(--c-text);
+  font-weight: 400;
+}
+
+.payment-result:empty {
+  display: none;
+}
+
+.result {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--s-3);
+  padding: var(--s-4);
+  border-left: 4px solid;
+  border-radius: var(--radius-sm);
+}
+
+.result--ok {
+  border-left-color: var(--c-success);
+  background: var(--c-success-soft);
+  color: var(--c-success);
+}
+
+.result--failed {
+  border-left-color: var(--c-danger);
+  background: var(--c-danger-soft);
+  color: var(--c-danger);
+}
+
+.result__title {
+  font-weight: 600;
+}
+
+.test-banner {
+  padding: var(--s-3) var(--s-4);
+  border: 2px dashed var(--c-accent);
+  border-radius: var(--radius-sm);
+  background: var(--c-accent-soft);
+  color: var(--c-accent-hover);
+  font-weight: 600;
+}
+
+.reminder {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+}
+
+.reminder__code {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap);
+  font-weight: 600;
+}
+
+@media (min-width: 768px) {
+  .booking-item {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "main side";
+  }
+}
