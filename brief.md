@@ -537,3 +537,22 @@ Hoàn thành khi:
 - npm run build và npx vite preview chạy được, /api vẫn tới mock;
 - 360/768/1280 không cuộn ngang, nút >= 44px.
 In git diff --stat và git diff -- docs/api mock (phải trống). Không commit.
+
+## Prompt 11: font tự chứa có chữ tiếng Việt
+
+Lỗi hiển thị: <h1> của màn "Bạn không có quyền xem trang này" hiện "quyê ̀n" — dấu huyền tách khỏi chữ ê.
+Mã nguồn đã đúng NFC (đã quét, không có U+0300–U+036F). Nguyên nhân: font của tiêu đề không có chữ tiếng Việt
+dựng sẵn, Chrome tách chữ thành ê + dấu rời.
+
+Yêu cầu:
+1. Cho tôi biết font-family hiện tại của tiêu đề và thân bài, và font được nạp từ đâu (Google Fonts / hệ thống).
+2. Dùng font có đủ bộ chữ tiếng Việt và TỰ CHỨA trong app: file .woff2 (subset latin + vietnamese) đặt trong
+   client/src/assets/fonts/, khai báo @font-face với font-display: swap. Không nạp font qua mạng
+   (khi chấm, mọi địa chỉ ngoài localhost bị chặn). Không thêm package npm.
+   Nếu cần tải file font, hãy cho tôi đường dẫn tải và tên file để tôi tự tải về, đừng tự tạo file nhị phân.
+3. Font dự phòng trong font-family cũng phải có tiếng Việt: "Noto Serif", "Times New Roman", "DejaVu Serif", serif
+   cho tiêu đề; tương tự cho thân bài.
+4. Áp dụng cho mọi tiêu đề và nút, không riêng màn này.
+Chỉ sửa client/src/styles/ (hoặc index.css) và thêm file font. Không sửa docs/api/, mock/.
+Kiểm tra: npm run build rồi npx vite preview; tắt mạng; các chữ "quyền", "Đã chốt lịch", "Hoàn thành",
+"Chờ cọc 30%", "Nhận ảnh" hiển thị đúng ở <h1> và nút. In git diff --stat.

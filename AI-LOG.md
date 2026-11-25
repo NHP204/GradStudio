@@ -339,3 +339,29 @@ nằm trong `<fieldset>`; avatar chữ cái đầu; tên khách dài xuống dò
   MOCK_MODE=error: đăng nhập 200, reload → `/me` 500 → lỗi + Thử lại (token giữ); đổi mock về normal, Thử lại → khôi phục không reload.
   Log mock: mỗi lần mở trang đúng một `GET /api/auth/me`, bấm submit hai lần liền chỉ một `POST /api/auth/login`.
   Console chỉ có dòng 401 do script cố ý nhập sai mật khẩu. `npx eslint .` sạch; `git diff -- docs/api mock` trống.
+
+## 2026-11-25 — Client: font tự chứa có chữ tiếng Việt (Prompt 11)
+
+- Công cụ: Claude CLI.
+- Yêu cầu: Prompt 11 trong brief.md — sửa "quyê ̀n" (dấu tách khỏi chữ) ở <h1> màn không có quyền: font .woff2 tự chứa
+  (latin + vietnamese) trong `client/src/assets/fonts/`, `@font-face` với `font-display: swap`, font dự phòng có tiếng Việt,
+  áp dụng cho mọi tiêu đề và nút; không nạp qua mạng, không thêm package, không tự tạo file nhị phân.
+- Giữ lại (Kept): `client/src/styles/fonts.css` — 10 `@font-face` (Playfair Display 500 thường/nghiêng cho tiêu đề và logo;
+  Be Vietnam Pro 400/500/600 cho thân bài, nhãn, nút), mỗi kiểu một file latin + một file vietnamese chia bằng `unicode-range`;
+  `tokens.css` `@import "./fonts.css"`, `--font-display: "Playfair Display", "Noto Serif", "Times New Roman", "DejaVu Serif", serif`,
+  `--font-body: "Be Vietnam Pro", "Noto Sans", "Segoe UI", Roboto, Arial, "DejaVu Sans", sans-serif` (bỏ Georgia, system-ui).
+  File font do người dùng tải từ cdn.jsdelivr.net/fontsource (Fontsource 5.3.0, SIL OFL) theo danh sách trợ lý đưa.
+- Đã sửa (Changed): file tải về có tên `<font>_5.3.0_<subset>-<weight>-<style>.woff2`, khác tên trợ lý đề nghị; trợ lý sửa đường dẫn
+  trong `fonts.css` cho khớp (kiểm từng `url()` có file thật) thay vì đổi tên file.
+- Loại bỏ (Rejected): không có.
+- Tự làm (By hand): tải 10 file .woff2.
+- Lỗi/thiếu sót phát hiện: lỗi gốc do trợ lý ở Prompt 10 — bỏ Google Fonts nhưng không nạp font thay thế, nên "Playfair Display"
+  không tồn tại và tiêu đề rơi xuống Georgia (thiếu chữ tiếng Việt dựng sẵn); kiểm tra ở Prompt 10 chỉ đo kích thước, cuộn ngang,
+  landmark, không đo font thực sự dùng. Phát hiện bằng mắt trên màn "không có quyền". Khi kiểm tra, cổng 3001 đã có một mock đang chạy
+  (mock mới báo EADDRINUSE, kiểm tra chạy với mock cũ); bước dọn cuối của trợ lý dừng luôn mock đó.
+- Đã kiểm tra: `npm run build` — 10 file .woff2 vào `dist/assets/`; `npx vite preview` + Chrome headless với
+  `--host-resolver-rules="MAP * ~NOTFOUND, EXCLUDE localhost"` (fetch tới cdn.jsdelivr.net từ trang → bị chặn); đăng nhập Linh,
+  mở `/admin/conversations`; chèn tạm (chỉ trong trình duyệt) <h1> và nút `.btn` với "quyền", "Đã chốt lịch", "Hoàn thành",
+  "Chờ cọc 30%", "Nhận ảnh"; CDP `CSS.getPlatformFontsForNode`: mọi <h1> chỉ dùng "Playfair Display Medium (web)", mọi nút
+  "Be Vietnam Pro SemiBold (web)", không ký tự nào rơi xuống font hệ thống (14/14 PASS); `document.fonts` nạp đủ 5 kiểu;
+  văn bản hiển thị không có ký tự U+0300–U+036F; ảnh chụp 360px đọc đúng dấu.

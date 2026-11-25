@@ -4,6 +4,8 @@
    (CSS không cho dùng biến trong @media, nên hai breakpoint viết thẳng 768px / 1280px.)
    ========================================================== */
 
+@import "./fonts.css";
+
 :root {
   /* Thang khoảng cách */
   --s-1: 4px;
@@ -35,9 +37,11 @@
   --c-danger: #a1261b;        /* lỗi: 6.7:1 trên --c-bg, 6.4:1 trên --c-danger-soft */
   --c-danger-soft: #fbeae7;
 
-  /* Không tải font ngoài (máy chấm chặn mạng ngoài localhost): dùng font hệ thống. */
-  --font-body: "Be Vietnam Pro", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --font-display: "Playfair Display", Georgia, "Times New Roman", serif;
+  /* Font tự chứa trong fonts.css (không nạp qua mạng: máy chấm chặn mọi địa chỉ ngoài localhost).
+     Font dự phòng đều có chữ tiếng Việt dựng sẵn (không dùng Georgia / system-ui: thiếu hoặc không chắc chắn,
+     Chrome tách "ề" thành "ê" + dấu rời). */
+  --font-body: "Be Vietnam Pro", "Noto Sans", "Segoe UI", Roboto, Arial, "DejaVu Sans", sans-serif;
+  --font-display: "Playfair Display", "Noto Serif", "Times New Roman", "DejaVu Serif", serif;
 
   --radius: 16px;
   --radius-sm: 8px;
