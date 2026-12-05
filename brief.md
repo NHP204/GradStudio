@@ -468,3 +468,34 @@ Chạy npm test (TOÀN BỘ) — xanh. Seed + start + node tools/contract-check.
 In git diff --stat và git diff -- server/test docs/api (phải TRỐNG). Liệt kê điểm bạn tự quyết. Không commit.
 
 ````
+
+## Prompt 15 — Test: R1 kiểm tra trùng theo người và phòng (red)
+````text
+Đọc CLAUDE.md, docs/api/README.md (mục 3, 4, 5), docs/api/04-schedule.md, docs/pa4/po-decisions.md (C4), docs/pa4/rubric.pdf (R1, S1),
+server/test/helpers.js.
+CHỈ tạo server/test/r1-clash.test.js. KHÔNG sửa server/src/, server/scripts/, server/db/, docs/api/, helpers.js
+(cần helper mới thì DỪNG và báo). Supertest, tên test bắt đầu bằng mã, mỗi test có request phải thành công, tự seed lại,
+không .skip/.only/todo, giá trị từ hợp đồng.
+
+Viết test (tất cả gọi bằng token thao trừ khi ghi khác):
+1. "R1 make-up with Mai at 09:00 clashes": POST /api/schedule/check ngày 2026-10-24, chụp 09:00, gói Tốt nghiệp Premium, extras
+   makeup, Mai, Tuấn, Phòng B → 200, clash true, reasons có chữ "Mai" và "08:00–12:00", suggestions có ít nhất một giờ trống.
+2. "R1 make-up 13:00 and shoot 14:00 are free": chụp 14:00 cùng người/phòng → clash false, reasons rỗng.
+3. "R1 only booked bookings block": GS-1023 (Đã đặt lịch) chặn Mai 08:00–12:00; GS-1022 (Chờ cọc 30%) KHÔNG chặn người/phòng của nó —
+   kiểm một giờ trùng đúng khung của GS-1022 → clash false.
+4. "R1 half-open slots": khung của GS-1023 kết thúc 12:00 → makeup bắt đầu 12:00 với Mai → clash false (C4).
+5. "R1 opening hours": chụp 19:00 thứ Bảy 24/10 → clash true, reasons nêu giờ mở cửa thứ Bảy (C4).
+6. "R1 schedule of the day": GET /api/schedule?date=2026-10-24 → 200, có Mai với khung 08:00–12:00 và nhãn; date sai dạng → 400;
+   date "2026-10-24' OR '1'='1" → 400, không 500 (S1); linh gọi → 403.
+
+Chạy file test trên CSDL trong DATABASE_URL: phải ĐỎ vì chưa có endpoint. In tên test và lý do đỏ. Không commit.
+
+````
+
+## Prompt 15b 
+````text
+Test 3, ca 12:00 ngày 24/10 (không có ví dụ trong hợp đồng): không so nguyên câu lý do; chỉ kiểm clash true và reasons có chứa
+"Mai", "08:00–12:00", "GS-1023". Giữ kiểm chính xác suggestions 13:00, 14:00, 15:00, vì được tính theo quy tắc gợi ý của
+04-schedule.md. Thêm một dòng chú thích trong test nói rõ ca này suy từ quy tắc, không chép từ ví dụ. Các phần khác giữ nguyên.
+Chỉ sửa server/test/r1-clash.test.js.
+````

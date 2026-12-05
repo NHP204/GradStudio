@@ -1203,3 +1203,44 @@ nằm trong `<fieldset>`; avatar chữ cái đầu; tên khách dài xuống dò
   - git diff -- server/test docs/api trống;
   - npm test toàn bộ trên gradstudio_test xanh <18/18>;
   - contract-check --only 03-conversations.md trên seed mới 0 FAIL.
+
+  ## 2026-12-05 — Test: R1 kiểm tra trùng theo người và phòng (Prompt 15, 15b)
+
+- Công cụ: Claude CLI.
+- Yêu cầu: Prompt 15 trong brief.md — chỉ viết server/test/r1-clash.test.js. Prompt 15b — trả lời câu hỏi của trợ lý về ca
+  12:00 không có ví dụ trong hợp đồng.
+- Giữ lại (Kept): 6 test:
+  - R1 make-up with Mai at 09:00 clashes;
+  - R1 make-up 13:00 and shoot 14:00 are free;
+  - R1 only booked bookings block;
+  - R1 half-open slots;
+  - R1 opening hours;
+  - R1 schedule of the day.
+  Đồng ý các điểm trợ lý tự quyết:
+  - ca 09:00, 14:00, 13:00, 19:00 so cả câu trả lời với ví dụ tương ứng trong 04-schedule.md (lý do, giờ đề nghị, giờ mở cửa thứ
+    Bảy);
+  - thêm ngoài yêu cầu ở test 1: gửi kiểm lại từng giờ đề nghị, phải "không trùng";
+  - test 3 dùng đúng khung GS-1022 theo ví dụ trong 06-bookings.md (25/10, makeup Mai 09:00–10:00, chụp Hà 10:00–12:00, Phòng A);
+    cùng người, phòng, giờ → không trùng vì Chờ cọc không giữ chỗ;
+  - test 6:
+    - lịch ngày 24/10 khớp nguyên ví dụ;
+    - date thiếu, 24/10/2026, 2026-02-30, ' OR '1'='1, '; DROP TABLE bookings; -- đều → 400 trên date, không bao giờ 500;
+    - lịch 24/10 vẫn nguyên sau các lần gửi đó;
+    - thêm ngoài yêu cầu: chuỗi SQL trong body kiểm tra lịch (date, roomId) → 400 trên đúng hai trường;
+    - linh → 403 cho cả GET /api/schedule và POST /api/schedule/check, với đúng câu "Chỉ Admin được kiểm tra lịch.".
+- Đã sửa (Changed): ca 12:00 ngày 24/10 ở test 3 không có ví dụ trong hợp đồng. Trợ lý tự viết câu lý do theo mẫu ví dụ 09:00 và
+  hỏi lại. Tôi yêu cầu (Prompt 15b):
+  - không so nguyên câu lý do, chỉ kiểm clash true và reasons có chứa "Mai", "08:00–12:00", "GS-1023";
+  - giữ kiểm chính xác suggestions 13:00, 14:00, 15:00, vì tính theo quy tắc gợi ý ở 04-schedule.md dòng 139;
+  - thêm chú thích trong test nói rõ ca này suy từ quy tắc, không chép từ ví dụ.
+- Loại bỏ (Rejected): so nguyên câu lý do do trợ lý tự viết cho ca 12:00, vì hợp đồng không ghi câu đó.
+- Tự làm (By hand):
+  - đối chiếu với 04-schedule.md bằng Select-String:
+    - quy tắc gợi ý: tối đa 3, cùng nhân viên và phòng, bước 60 phút, gần nhất trước (dòng 139);
+    - câu 403 "Chỉ Admin được kiểm tra lịch." (dòng 272);
+    - date phải là ngày có thật (dòng 27, 67);
+    - roomId không có phòng → lỗi trên trường roomId (dòng 43);
+  - tính tay giờ đề nghị cho ca 12:00: 11:00, 10:00, 09:00 vướng Mai, nên còn 13:00, 14:00, 15:00;
+  - đọc test theo checklist.
+- Đã kiểm tra: chạy r1-clash.test.js trên gradstudio_test — đỏ 6/6, lý do 404 (chưa có /api/schedule, /api/schedule/check);
+  không lỗi cú pháp hay kết nối.
