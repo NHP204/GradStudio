@@ -452,3 +452,19 @@ thoại Hoàn thành → 409, và POST /api/messages của khách đó mở hộ
 customer2 Nhận ảnh GS-1020). Ghi một dòng chú thích trong test 3 nói rõ điều này. Không sửa seed, hợp đồng. Chỉ tạo
 server/test/conversations.test.js.
 ````
+
+## Prompt 14 — CONV: hội thoại, tin nhắn, định tuyến tin, yêu cầu đặt chụp
+````text
+Đọc CLAUDE.md, docs/api/README.md, docs/api/03-conversations.md, docs/pa4/po-decisions.md (A5, B2, C6),
+server/test/conversations.test.js.
+Làm cho mọi test trong server/test/conversations.test.js xanh, đúng hợp đồng 03-conversations.md (mọi endpoint của file, kể cả
+400 theo từng trường, 401, 403, 404, 409).
+KHÔNG sửa server/test/, docs/api/, server/scripts/seed.js, server/db/schema.sql. Thấy test, hợp đồng, seed hoặc schema sai:
+DỪNG và báo.
+Truy vấn chỉ $1…; zod kiểm dữ liệu vào (trường lạ bỏ qua, không lưu); vai trò và id người dùng chỉ từ token; kiểm quyền sở hữu
+TRONG câu truy vấn (WHERE customer_id = $n) cho khách; trạng thái hội thoại tự chuyển trong cùng transaction; mã tin nhắn và
+yêu cầu theo README mục 5. Route trong server/src/routes/, luật trong server/src/services/.
+Chạy npm test (TOÀN BỘ) — xanh. Seed + start + node tools/contract-check.mjs --only 03-conversations.md — 0 FAIL.
+In git diff --stat và git diff -- server/test docs/api (phải TRỐNG). Liệt kê điểm bạn tự quyết. Không commit.
+
+````

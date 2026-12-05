@@ -30,9 +30,18 @@ export async function requireAuth(req, res, next) {
 
 /** @param {...('customer'|'admin'|'staff'|'superadmin')} roles */
 export function requireRole(...roles) {
+  return requireRoleWithMessage(roles, undefined);
+}
+
+/**
+ * Như requireRole, với câu 403 riêng mà hợp đồng ghi cho endpoint đó.
+ * @param {Array<'customer'|'admin'|'staff'|'superadmin'>} roles
+ * @param {string | undefined} message
+ */
+export function requireRoleWithMessage(roles, message) {
   return (req, res, next) => {
     if (!req.user) throw unauthenticated();
-    if (!roles.includes(req.user.role)) throw forbidden();
+    if (!roles.includes(req.user.role)) throw forbidden(message);
     next();
   };
 }

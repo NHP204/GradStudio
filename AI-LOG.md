@@ -1150,3 +1150,56 @@ nằm trong `<fieldset>`; avatar chữ cái đầu; tên khách dài xuống dò
 - Ghi chú: code chặn khách nhắn vào hội thoại Hoàn thành (409) sẽ viết ở Prompt 14 nhưng chỉ có test ở Cặp 9.
 - Đã kiểm tra: chạy conversations.test.js trên gradstudio_test — đỏ 6/6, lý do 404 (chưa có /api/conversations, /api/messages,
   /api/booking-requests); không lỗi cú pháp hay kết nối.
+
+  ## 2026-12-05 — CONV: hội thoại, tin nhắn, định tuyến, yêu cầu đặt chụp (Prompt 14)
+
+- Công cụ: Claude CLI.
+- Yêu cầu: Prompt 14 trong brief.md — làm server/test/conversations.test.js xanh, đúng docs/api/03-conversations.md; không sửa
+  test, hợp đồng, seed, schema.
+- Giữ lại (Kept): route, service và truy vấn cho 5 endpoint:
+  - GET /api/conversations
+  - GET /api/conversations/:id
+  - POST /api/conversations/:id/messages
+  - POST /api/messages
+  - POST /api/booking-requests
+  Kèm src/time.js và requireRoleWithMessage trong middleware.
+  - Kiểm quyền trong câu truy vấn (c.customer_id = $2 trong WHERE); không lấy được thì truy vấn kiểm tồn tại để phân biệt 404 với
+    403.
+  - Thứ tự kiểm đúng hợp đồng: 401 → 403 vai trò → 404 → 403 chủ → 400 → 409.
+  - Gửi tin trong một transaction: khoá dòng hội thoại (FOR UPDATE), thêm tin, tăng bộ đếm, cập nhật updated_at và trạng thái.
+    Chỉ khi Admin trả lời hội thoại Chưa trả lời thì trạng thái mới chuyển sang Đang tư vấn.
+  - Định tuyến theo A5/B2/C6:
+    - tin chat vào hội thoại chưa có booking và chưa Hoàn thành;
+    - không có thì vào hội thoại chưa Hoàn thành mới nhất;
+    - không có nữa thì mở hội thoại mới;
+    - yêu cầu đặt chụp bỏ bước giữa;
+    - khách nhắn vào hội thoại Hoàn thành qua :id → 409, Admin vẫn nhắn được.
+  - Id theo README mục 5, đếm trong transaction nên lần bị từ chối không làm nhảy số; SQL chỉ dùng $1….
+  Đồng ý các điểm trợ lý tự quyết:
+  - id hội thoại mới c-<n>, tin trong đó m-<n>-<k> (hợp đồng để …);
+  - giờ trả về luôn dạng +07:00;
+  - from.name lấy full_name;
+  - câu lỗi hợp đồng không ghi thì lấy theo mock; viết lại câu cho extras ("Dịch vụ thêm chỉ gồm makeup và costume, không lặp.")
+    và thêm câu riêng cho note sai kiểu;
+  - khoá dòng người dùng khi chọn hoặc mở hội thoại, để hai request đồng thời của cùng một khách không mở trùng hai hội thoại;
+  - GET chi tiết đã hiển thị được tin loại proposal theo 05-proposals.md, làm sẵn cho Cặp 5;
+  - requireRoleWithMessage để 403 của POST /api/messages trả đúng câu hợp đồng ghi cho Admin.
+- Đã sửa (Changed): trợ lý tự phát hiện, khi gửi tay một request có nhiều trường sai cùng lúc, rằng lỗi shootType (loại chụp
+  không thuộc dịch vụ của gói) bị thiếu vì chỉ kiểm khi các trường khác đã hợp lệ. Trợ lý tự sửa và kiểm lại trước khi báo.
+- Loại bỏ (Rejected): không có.
+- Tự làm (By hand):
+  - kiểm có đoạn chặn khách nhắn vào hội thoại Hoàn thành (409), vì ca này chưa có test (sẽ có ở Cặp 9);
+  - đối chiếu dạng id với README mục 5 dòng 148 (tin trong c-<x> là m-<x>-<n>): hội thoại mới c-1 có tin m-1-1 là đúng quy tắc;
+    README không quy định riêng id hội thoại mới.
+- Ghi chú:
+  - trợ lý đã gửi tay thêm các ca lỗi ngoài test và đều nhận đúng mã:
+    - nhân viên → 403, kể cả với id không tồn tại;
+    - hội thoại không có → 404 trước 400; hội thoại của người khác → 403 trước 400;
+    - body rỗng → 400 đủ 4 trường bắt buộc; nhiều trường sai cùng lúc → báo đủ, kể cả trường giá;
+    - text là object {"$ne": null} → 400;
+    - id có chuỗi SQL → 404.
+  - trợ lý kiểm cổng 3001 trống trước khi start và chỉ dừng tiến trình của mình.
+- Đã kiểm tra:
+  - git diff -- server/test docs/api trống;
+  - npm test toàn bộ trên gradstudio_test xanh <18/18>;
+  - contract-check --only 03-conversations.md trên seed mới 0 FAIL.
