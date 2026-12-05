@@ -406,3 +406,14 @@ thấp nhất, tính trong test từ danh sách gói. Với Kỷ yếu, không s
 fromPrice 350000, priceUnit "người", và gói pkg-ky-yeu-lop có price 12250000, priceUnit "gói". Không sửa hợp đồng.
 Chỉ tạo server/test/catalogue.test.js.
 ````
+
+## Prompt 12 — CAT: catalogue từ CSDL
+````text
+Đọc CLAUDE.md, docs/api/README.md, docs/api/02-catalogue.md, server/test/catalogue.test.js.
+Làm cho mọi test trong server/test/catalogue.test.js xanh, đúng hợp đồng 02-catalogue.md.
+KHÔNG sửa server/test/, docs/api/, server/scripts/seed.js, server/db/schema.sql. Thấy test, hợp đồng, seed hoặc schema sai:
+DỪNG và báo. Truy vấn chỉ $1…; route trong server/src/routes/, đọc dữ liệu trong server/src/db/ hoặc services/.
+Chạy npm test (TOÀN BỘ) — xanh. Seed + start + node tools/contract-check.mjs --only 02-catalogue.md — 0 FAIL.
+In git diff --stat và git diff -- server/test docs/api (phải TRỐNG). Liệt kê điểm bạn tự quyết. Không commit.
+
+````

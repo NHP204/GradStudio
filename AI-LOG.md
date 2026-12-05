@@ -1087,3 +1087,24 @@ nằm trong `<fieldset>`; avatar chữ cái đầu; tên khách dài xuống dò
   trong hợp đồng thì giá trị mong đợi đổi theo; thay đổi đó hiện trong git diff docs/api kèm ## Changes.
 - Đã kiểm tra: chạy catalogue.test.js trên gradstudio_test — đỏ 2/2, lý do 404 /api/catalogue; không lỗi cú pháp, kết nối hay đọc
   file hợp đồng.
+
+  ## 2026-12-05 — CAT: catalogue từ CSDL (Prompt 12)
+
+- Công cụ: Claude CLI.
+- Yêu cầu: Prompt 12 trong brief.md — làm server/test/catalogue.test.js xanh, đúng docs/api/02-catalogue.md; không sửa test,
+  hợp đồng, seed, schema.
+- Giữ lại (Kept): src/db/catalogue.js (đọc dữ liệu), src/routes/catalogue.js (route), gắn route trong src/routes/index.js.
+  Đồng ý các điểm trợ lý tự quyết:
+  - fromPrice đọc từ cột services.from_price, không tính lại từ gói, vì Kỷ yếu là đơn giá theo người (350000/người) còn gói là
+    giá trọn gói, và không endpoint nào sửa gói hay giá;
+  - thứ tự theo cột position của từng bảng;
+  - năm câu SQL cố định, không nhận dữ liệu từ request, chạy song song rồi ghép gói và ảnh mẫu vào từng dịch vụ;
+  - không gắn requireAuth; token gửi kèm, kể cả token hỏng, không được đọc tới.
+- Đã sửa (Changed): không.
+- Loại bỏ (Rejected): không có.
+- Tự làm (By hand): đọc code route và truy vấn; kiểm route không có requireAuth.
+- Ghi chú: trợ lý kiểm cổng trống trước khi start và chỉ dừng đúng tiến trình nó khởi động.
+- Đã kiểm tra:
+  - git diff -- server/test docs/api trống;
+  - npm test toàn bộ trên gradstudio_test xanh 12/12 (auth 7, catalogue 2, health 3);
+  - contract-check --only 02-catalogue.md trên seed mới 0 FAIL.
