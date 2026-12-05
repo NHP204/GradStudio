@@ -381,3 +381,28 @@ schema sai: DỪNG và báo, không sửa.
 Chạy npm test (TOÀN BỘ) — xanh. Seed + start + node tools/contract-check.mjs --only 01-auth.md — 0 FAIL.
 In git diff --stat và git diff -- server/test docs/api (phải TRỐNG). Liệt kê điểm bạn tự quyết. Không commit.
 ````
+
+## Prompt 11 — Test: CAT catalogue (red)
+````text
+Đọc CLAUDE.md, docs/api/README.md (mục 3, 4, 5), docs/api/02-catalogue.md, docs/pa4/po-decisions.md (A4), server/test/helpers.js.
+CHỈ tạo server/test/catalogue.test.js. KHÔNG sửa server/src/, server/scripts/, server/db/, docs/api/, helpers.js
+(cần helper mới thì DỪNG và báo). Supertest, tên test bắt đầu bằng mã, tự seed lại, không .skip/.only/todo, giá trị từ hợp đồng.
+
+Viết test:
+1. "CAT catalogue is public": GET /api/catalogue không token → 200, đúng các trường của ví dụ trong 02-catalogue.md (dịch vụ, gói,
+   dịch vụ thêm, ảnh mẫu, đánh giá).
+2. "CAT prices": mỗi dịch vụ có ít nhất một gói; giá "từ" của mỗi dịch vụ bằng giá gói thấp nhất của nó (A4); có Gói Tốt nghiệp
+   Premium 120 phút, 30 ảnh chỉnh, giá 1800000; dịch vụ thêm không có trường giá.
+
+Chạy file test trên CSDL trong DATABASE_URL: phải ĐỎ vì chưa có endpoint. In tên test và lý do đỏ. Không commit.
+
+````
+
+## Prompt 11b — Trả lời: giá "từ" chỉ so khi cùng đơn vị; Kỷ yếu kiểm theo ví dụ hợp đồng
+
+````text
+Làm theo phương án 1, thêm một ý: với dịch vụ có priceUnit trùng priceUnit của gói (Tốt nghiệp, Chân dung), fromPrice = giá gói
+thấp nhất, tính trong test từ danh sách gói. Với Kỷ yếu, không suy luận số học sinh; kiểm đúng giá trị ví dụ của 02-catalogue.md:
+fromPrice 350000, priceUnit "người", và gói pkg-ky-yeu-lop có price 12250000, priceUnit "gói". Không sửa hợp đồng.
+Chỉ tạo server/test/catalogue.test.js.
+````

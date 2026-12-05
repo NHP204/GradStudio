@@ -1056,3 +1056,34 @@ nằm trong `<fieldset>`; avatar chữ cái đầu; tên khách dài xuống dò
   - git diff -- server/test docs/api trống;
   - npm test toàn bộ trên gradstudio_test xanh <x/x> (gồm ca JWT_SECRET 48 ký tự của S2);
   - contract-check --only 01-auth.md trên seed mới 0 FAIL.
+
+  ## 2026-12-05 — Test: CAT catalogue (Prompt 11, 11b)
+
+- Công cụ: Claude CLI.
+- Yêu cầu: Prompt 11 trong brief.md — chỉ viết server/test/catalogue.test.js. Prompt 11b — trả lời câu hỏi của trợ lý về giá "từ".
+- Giữ lại (Kept): 2 test.
+  - CAT catalogue is public:
+    - đọc câu trả lời mong đợi từ ví dụ "xem catalogue không cần đăng nhập" trong docs/api/02-catalogue.md (hợp đồng là nguồn duy
+      nhất, không chép tay giá trị vào test);
+    - so đúng trường, đúng kiểu của từng object (dịch vụ, gói, ảnh mẫu, dịch vụ thêm, đánh giá) và so cả body;
+    - trợ lý thêm ngoài yêu cầu một request có token hỏng vẫn 200 và cùng body, vì hợp đồng ghi token bị bỏ qua — đồng ý.
+  - CAT prices:
+    - mỗi dịch vụ có ít nhất một gói;
+    - Tốt nghiệp, Chân dung: fromPrice = giá gói thấp nhất, test tự tính từ danh sách gói;
+    - Kỷ yếu: fromPrice 350000, đơn vị người; gói pkg-ky-yeu-lop 12250000, đơn vị gói;
+    - pkg-tn-premium: 120 phút, 30 ảnh chỉnh, 1800000;
+    - dịch vụ thêm không có price, fromPrice, amount.
+- Đã sửa (Changed): Prompt 11 ghi "giá từ = giá gói thấp nhất", mâu thuẫn với 02-catalogue.md (Kỷ yếu fromPrice 350000/người,
+  gói duy nhất 12250000/gói). Trợ lý dừng và hỏi, đưa 3 phương án. Tôi chọn: chỉ so bằng khi cùng priceUnit; Kỷ yếu kiểm đúng giá
+  trị ví dụ của hợp đồng, không suy số học sinh từ tên gói (Prompt 11b). Không sửa hợp đồng.
+- Loại bỏ (Rejected):
+  - phương án sửa hợp đồng cho khớp câu prompt viết sai;
+  - phương án suy fromPrice × 35 từ tên gói "35 học sinh", vì hợp đồng không có trường số người;
+  - phương án chỉ kiểm fromPrice ≤ giá gói, vì quá lỏng (350000 luôn nhỏ hơn 12250000).
+- Tự làm (By hand):
+  - đối chiếu fromPrice, priceUnit của Kỷ yếu và giá trị Premium trong 02-catalogue.md;
+  - đọc test theo checklist; kiểm test thất bại rõ ràng khi không tìm thấy khối ví dụ trong hợp đồng.
+- Ghi chú: test 1 phụ thuộc vào việc seed giữ đúng dữ liệu ví dụ; trợ lý đã đối chiếu server/scripts/seed.js là khớp. Nếu sửa ví dụ
+  trong hợp đồng thì giá trị mong đợi đổi theo; thay đổi đó hiện trong git diff docs/api kèm ## Changes.
+- Đã kiểm tra: chạy catalogue.test.js trên gradstudio_test — đỏ 2/2, lý do 404 /api/catalogue; không lỗi cú pháp, kết nối hay đọc
+  file hợp đồng.
