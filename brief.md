@@ -67,3 +67,24 @@ Chốt:
 Đồng ý mọi điểm bạn tự quyết. Ghi trong "## Changes" của từng file: quyết định 1 và 2 là quyết định của nhóm khi
 áp dụng A5/C6 (không phải nguyên văn PO). Làm tiếp Prompt 2, in git diff --stat. Không commit.
 ````
+
+## Prompt 3 — Hợp đồng: khoảng nửa mở, giờ mở cửa ngày thường/cuối tuần, cài đặt
+````text
+Đọc CLAUDE.md, docs/api/ (tất cả), docs/pa3/po-decisions.md, docs/pa4/po-decisions.md, docs/pa4/rubric.pdf.
+Chỉ sửa các file nêu dưới đây. KHÔNG sửa mock/, client/, server/. Không ghi giá trị bí mật nào, chỉ tên biến.
+Mỗi file sửa: thêm dòng vào "## Changes" — ngày, thay đổi gì, vì sao (trích mã quyết định, vd. "PO PA#4 C2").
+Nếu hai quyết định mâu thuẫn hoặc thiếu thông tin: DỪNG và liệt kê cho tôi, không tự chọn.
+Cuối cùng in git diff --stat và danh sách điểm bạn tự quyết. Không commit.
+Sửa docs/api/README.md, 04-schedule.md, 05-proposals.md, 06-bookings.md, 11-admin.md.
+1. Khoảng thời gian nửa mở [bắt đầu, kết thúc): kết thúc 14:00 và bắt đầu 14:00 trên cùng người/phòng không trùng.
+2. Giờ mở cửa tách ngày thường (Thứ Hai–Thứ Sáu) và cuối tuần (Thứ Bảy, Chủ nhật). GET/PUT /api/settings:
+   { openingHours: { weekday {open, close}, weekend {open, close} }, reminderHoursBefore }.
+   Dữ liệu ban đầu phải bao lịch GS-1023/GS-1024 thứ Bảy 24/10/2026 (makeup từ 08:00): đề xuất weekend 07:30–20:00,
+   weekday 08:00–20:00.
+3. Kiểm tra trùng (/api/schedule/check), đề xuất giờ, tạo booking, đổi giờ: lịch ngoài giờ mở cửa → từ chối kèm lý do
+   bằng chữ (vd. "Thứ Bảy studio mở 07:30–20:00"), cùng dạng lỗi như trùng lịch (409 kèm reasons). Giờ khách gửi trong
+   yêu cầu đặt lịch chỉ là mong muốn, KHÔNG bị chặn. Không chặn lịch trong quá khứ, không có thời gian đặt trước tối thiểu.
+4. Đổi giờ mở cửa không ảnh hưởng booking đã có; kiểm tra lại khi cọc chỉ xét người và phòng.
+5. Đổi reminderHoursBefore chỉ áp dụng cho nhắc tạo sau đó (C13).
+6. Sửa ví dụ trong 11-admin.md cho dạng cài đặt mới (thành công và 400 khi close trước open).
+````

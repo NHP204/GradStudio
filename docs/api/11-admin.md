@@ -7,9 +7,10 @@ Dạng lỗi, mã lỗi, token: xem `README.md` mục 2, 3.
 - **Superadmin chỉ xem danh sách và tạo tài khoản Admin** (PO #1). Không có sửa, xoá, khoá tài khoản.
 - Admin mới đăng nhập được ngay bằng `POST /api/auth/login` với email và mật khẩu vừa tạo, `role` = `admin`.
 - **Cài đặt hệ thống** dùng cho toàn studio:
-  - `openingHours` — giờ mở cửa; kiểm tra trùng lịch và đề xuất giờ dùng khung này (`04-schedule.md`).
-  - `reminderHoursBefore` — gửi nhắc lịch bao nhiêu giờ trước mốc sớm nhất (`08-reminders.md`). Đổi giá trị thì các nhắc lịch `Đã lên lịch` được tính lại `sendAt`; nhắc lịch đã gửi không đổi.
-  - Đổi giờ mở cửa không đổi các booking đã có.
+  - `openingHours` — giờ mở cửa, tách `weekday` (Thứ Hai–Thứ Sáu) và `weekend` (Thứ Bảy, Chủ nhật) (C4). Kiểm tra lịch, đề xuất giờ, tạo booking và đổi giờ booking dùng khung của ngày đó (`04-schedule.md`). Giờ khách gửi trong yêu cầu đặt chụp không bị kiểm tra.
+  - `reminderHoursBefore` — gửi nhắc lịch bao nhiêu giờ trước mốc sớm nhất (`08-reminders.md`). Đổi giá trị **chỉ áp dụng cho nhắc lịch tạo sau đó** (booking xác nhận sau, hoặc nhắc được tính lại vì Admin đổi giờ booking sau): nhắc lịch đã tạo, kể cả `Đã lên lịch`, giữ nguyên `sendAt` (C13).
+  - Đổi giờ mở cửa **không** đổi các booking đã có, kể cả booking nằm ngoài giờ mới; kiểm tra lại khi cọc chỉ xét người và phòng. Chỉ khi Admin đổi giờ booking đó thì giờ mới phải nằm trong giờ mở cửa hiện tại (C4).
+  - Dữ liệu ban đầu: `weekday` `08:00`–`20:00`, `weekend` `07:30`–`20:00` (bao được GS-1023 và GS-1024, Thứ Bảy 24/10/2026, makeup từ `08:00`), `reminderHoursBefore` = `24`.
 
 ### Đối tượng `admin`
 
@@ -26,7 +27,9 @@ Mật khẩu không bao giờ có trong câu trả lời.
 
 | Trường | Kiểu | Ý nghĩa |
 |---|---|---|
-| `openingHours` | object | `{open, close}`, mỗi giá trị `HH:MM` |
+| `openingHours` | object | `{weekday, weekend}` |
+| `openingHours.weekday` | object | `{open, close}` cho Thứ Hai–Thứ Sáu, mỗi giá trị `HH:MM` |
+| `openingHours.weekend` | object | `{open, close}` cho Thứ Bảy, Chủ nhật, mỗi giá trị `HH:MM` |
 | `reminderHoursBefore` | integer | 1–168 |
 
 ## GET /api/admins
@@ -188,12 +191,12 @@ Authorization: Bearer {{token:superadmin}}
 HTTP/1.1 200 OK
 Content-Type: application/json
 
-{"openingHours": {"open": "08:00", "close": "20:00"}, "reminderHoursBefore": 24}
+{"openingHours": {"weekday": {"open": "08:00", "close": "20:00"}, "weekend": {"open": "07:30", "close": "20:00"}}, "reminderHoursBefore": 24}
 ```
 
 ## PUT /api/settings
 
-Lưu cài đặt hệ thống; gửi đủ cả hai trường (G11).
+Lưu cài đặt hệ thống; gửi đủ `openingHours` (cả `weekday` và `weekend`) và `reminderHoursBefore` (G11).
 
 **Ai được gọi:** `superadmin`.
 
@@ -201,54 +204,62 @@ Lưu cài đặt hệ thống; gửi đủ cả hai trường (G11).
 
 | Trường | Kiểu | Bắt buộc | Giới hạn |
 |---|---|---|---|
-| `openingHours` | object | có | `{open, close}`, mỗi giá trị `HH:MM` 24 giờ; `close` phải sau `open` |
+| `openingHours` | object | có | `{weekday, weekend}`, cả hai đều bắt buộc |
+| `openingHours.weekday` | object | có | `{open, close}`, mỗi giá trị `HH:MM` 24 giờ; `close` phải sau `open` |
+| `openingHours.weekend` | object | có | `{open, close}`, mỗi giá trị `HH:MM` 24 giờ; `close` phải sau `open` |
 | `reminderHoursBefore` | integer | có | số nguyên 1–168 |
 
-**Thành công — `200 OK`:** `settings` sau khi lưu.
+**Thành công — `200 OK`:** `settings` sau khi lưu. Booking và nhắc lịch đã có không đổi (C4, C13).
 
 **Lỗi** — thứ tự `401` → `403` → `400`:
 
 | HTTP | `code` | Khi nào | `fields` |
 |---|---|---|---|
 | 400 | `VALIDATION` | body không phải JSON | `{}` |
-| 400 | `VALIDATION` | `openingHours` thiếu, không phải object, `open`/`close` sai dạng, hoặc `close` không sau `open` | `openingHours` |
+| 400 | `VALIDATION` | `openingHours` thiếu hoặc không phải object | `openingHours` |
+| 400 | `VALIDATION` | `openingHours.weekday` thiếu, không phải object, `open`/`close` sai dạng, hoặc `close` không sau `open` | `openingHours.weekday` |
+| 400 | `VALIDATION` | `openingHours.weekend` thiếu, không phải object, `open`/`close` sai dạng, hoặc `close` không sau `open` | `openingHours.weekend` |
 | 400 | `VALIDATION` | `reminderHoursBefore` thiếu, không phải số nguyên, hoặc ngoài 1–168 | `reminderHoursBefore` |
 | 401 | `UNAUTHENTICATED` | thiếu hoặc sai token | `{}` |
 | 403 | `FORBIDDEN` | vai trò không phải `superadmin` | `{}` |
 | 500 | `SERVER` | `MOCK_MODE=error` | `{}` |
 
-### Ví dụ: mở cửa tới 21:00
+### Ví dụ: cuối tuần mở cửa tới 21:00
 
 ```http
 PUT /api/settings
 Authorization: Bearer {{token:superadmin}}
 Content-Type: application/json
 
-{"openingHours": {"open": "08:00", "close": "21:00"}, "reminderHoursBefore": 24}
+{"openingHours": {"weekday": {"open": "08:00", "close": "20:00"}, "weekend": {"open": "07:30", "close": "21:00"}}, "reminderHoursBefore": 24}
 ```
 
 ```http
 HTTP/1.1 200 OK
 Content-Type: application/json
 
-{"openingHours": {"open": "08:00", "close": "21:00"}, "reminderHoursBefore": 24}
+{"openingHours": {"weekday": {"open": "08:00", "close": "20:00"}, "weekend": {"open": "07:30", "close": "21:00"}}, "reminderHoursBefore": 24}
 ```
 
-### Ví dụ: giờ đóng trước giờ mở, số giờ nhắc bằng 0
+### Ví dụ: giờ đóng trước giờ mở (ngày thường), số giờ nhắc bằng 0
 
 ```http
 PUT /api/settings
 Authorization: Bearer {{token:superadmin}}
 Content-Type: application/json
 
-{"openingHours": {"open": "20:00", "close": "08:00"}, "reminderHoursBefore": 0}
+{"openingHours": {"weekday": {"open": "20:00", "close": "08:00"}, "weekend": {"open": "07:30", "close": "20:00"}}, "reminderHoursBefore": 0}
 ```
 
 ```http
 HTTP/1.1 400 Bad Request
 Content-Type: application/json
 
-{"error": {"code": "VALIDATION", "message": "Dữ liệu chưa hợp lệ.", "fields": {"openingHours": "Giờ đóng cửa phải sau giờ mở cửa.", "reminderHoursBefore": "Nhập số giờ từ 1 đến 168."}}}
+{"error": {"code": "VALIDATION", "message": "Dữ liệu chưa hợp lệ.", "fields": {"openingHours.weekday": "Giờ đóng cửa phải sau giờ mở cửa.", "reminderHoursBefore": "Nhập số giờ từ 1 đến 168."}}}
 ```
 
 ## Changes
+
+- 2026-12-05 — Đối tượng `settings`, `GET`/`PUT /api/settings`: `openingHours` đổi từ `{open, close}` thành `{weekday: {open, close}, weekend: {open, close}}` (Thứ Hai–Thứ Sáu / Thứ Bảy, Chủ nhật); dữ liệu ban đầu weekday 08:00–20:00, weekend 07:30–20:00 (bao GS-1023 makeup từ 08:00 và GS-1024, Thứ Bảy 24/10/2026). Lỗi 400 tách theo `openingHours`, `openingHours.weekday`, `openingHours.weekend`. Sửa ví dụ thành công (cuối tuần tới 21:00) và ví dụ 400 (ngày thường đóng trước mở). Lý do: PO PA#4 C4.
+- 2026-12-05 — `reminderHoursBefore`: bỏ quy tắc cũ "đổi giá trị thì nhắc `Đã lên lịch` được tính lại `sendAt`"; nay chỉ áp dụng cho nhắc tạo sau đó, nhắc đã tạo giữ nguyên. Lý do: PO PA#4 C13.
+- 2026-12-05 — Đổi giờ mở cửa không đổi booking đã có, kể cả booking ngoài giờ mới; kiểm tra lại khi cọc chỉ xét người và phòng. Lý do: PO PA#4 C4.

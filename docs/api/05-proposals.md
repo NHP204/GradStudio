@@ -45,7 +45,7 @@ Admin đề xuất một slot cho khách trong chat (G5).
 **Body:** *slot* (`04-schedule.md`). Không có trường giá, không có ô nhập nội dung tin: máy chủ tạo câu trong chat theo mẫu
 `"<shootStart> còn lịch nha <tên gọi>. Makeup <a>–<b>, chụp <c>–<d>. Bạn chốt giờ này không?"` (`<tên gọi>` là chữ cuối của `customer.name`; không có makeup thì bỏ phần `Makeup <a>–<b>, `).
 
-Máy chủ kiểm tra hội thoại chưa có booking, rồi kiểm tra trùng lại như `POST /api/schedule/check`, trước khi tạo. Tạo thành công thì đề xuất trước đó đang `Chờ khách trả lời` hoặc `Đã đồng ý` thành `Đã thay thế` (B3, C5).
+Máy chủ kiểm tra hội thoại chưa có booking, rồi kiểm tra giờ mở cửa và trùng người/phòng như `POST /api/schedule/check`, trước khi tạo. Slot ngoài giờ mở cửa của ngày đó hoặc trùng → `409` kèm `reasons` và `suggestions` (C4, `04-schedule.md`). Không chặn ngày trong quá khứ. Tạo thành công thì đề xuất trước đó đang `Chờ khách trả lời` hoặc `Đã đồng ý` thành `Đã thay thế` (B3, C5).
 
 **Thành công — `201 Created`:**
 
@@ -67,10 +67,10 @@ Máy chủ kiểm tra hội thoại chưa có booking, rồi kiểm tra trùng l
 | 403 | `FORBIDDEN` | vai trò không phải `admin` | `{}` |
 | 404 | `NOT_FOUND` | không có hội thoại với `id` đó | `{}` |
 | 409 | `CONFLICT` | hội thoại đã có booking, kể cả booking `Đã hủy` — "Hội thoại đã có booking, không gửi đề xuất mới được." | `{}` |
-| 409 | `CONFLICT` | slot trùng lịch — `error` có thêm `reasons` và `suggestions` (README mục 3) | `{}` |
+| 409 | `CONFLICT` | slot ngoài giờ mở cửa hoặc trùng lịch — `error` có thêm `reasons` (câu giờ mở cửa trước, ví dụ "Thứ Bảy studio mở 07:30–20:00 — …") và `suggestions` (README mục 3) | `{}` |
 | 500 | `SERVER` | `MOCK_MODE=error` | `{}` |
 
-Thứ tự kiểm tra: `401` → `403` → `404` → `400` → `409` (đã có booking) → `409` (trùng lịch).
+Thứ tự kiểm tra: `401` → `403` → `404` → `400` → `409` (đã có booking) → `409` (giờ mở cửa, trùng lịch).
 
 ### Ví dụ: Admin Thảo đề xuất 14:00 cho Linh
 
@@ -258,3 +258,4 @@ Content-Type: application/json
 - 2026-12-05 — Bỏ quy tắc "tối đa một đề xuất `Chờ khách trả lời`" và lỗi 409 tương ứng; đề xuất mới thay đề xuất cũ (`Chờ khách trả lời` hoặc `Đã đồng ý` chưa có booking → `Đã thay thế`; `Đã từ chối` giữ nguyên); chỉ đề xuất mới nhất trả lời được, trả lời đề xuất `Đã thay thế` → 409 "Đề xuất này đã được thay bằng đề xuất mới.". Lý do: PO PA#4 B3, C5.
 - 2026-12-05 — Đề xuất mới trong hội thoại `Đã chốt lịch` chưa có booking đưa hội thoại về `Đang tư vấn`, Tạo booking khóa lại; khách từ chối thì hội thoại giữ `Đang tư vấn`, Admin đề xuất tiếp không giới hạn. Lý do: PO PA#4 A3, C5.
 - 2026-12-05 — `POST /api/conversations/:id/proposals`: thêm 409 "Hội thoại đã có booking, không gửi đề xuất mới được." (kể cả booking `Đã hủy`), kiểm tra trước khi kiểm tra trùng lịch. Lý do: PO PA#4 A2, C5. Chưa thêm ví dụ cho `Đã thay thế` và cho 409 này: ví dụ của file chạy nối tiếp và `06-bookings.md` dùng `p-1` đã đồng ý để tạo GS-1024, một đề xuất thay `p-1` sẽ làm hỏng bước đó.
+- 2026-12-05 — `POST /api/conversations/:id/proposals`: slot ngoài giờ mở cửa (ngày thường / cuối tuần) bị từ chối bằng `409` kèm `reasons` bằng chữ và `suggestions`, cùng dạng với trùng lịch (trước là `400` trên `shootStart`); không chặn ngày trong quá khứ. Lý do: PO PA#4 C4.

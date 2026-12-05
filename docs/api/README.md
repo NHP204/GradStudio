@@ -54,14 +54,14 @@ Mọi câu trả lời lỗi của toàn bộ API có đúng một dạng:
 | `CONFLICT` | 409 Conflict | hành động trái trạng thái hiện tại (trùng lịch, đã thanh toán, đã khoá…) |
 | `SERVER` | 500 Internal Server Error | lỗi máy chủ; mock trả lỗi này cho mọi request trừ đăng nhập khi `MOCK_MODE=error` |
 
-**409 trùng lịch.** Khi một thao tác bị từ chối vì người hoặc phòng bận, `error` có thêm hai trường (ngoài `code`, `message`, `fields`):
+**409 trùng lịch hoặc ngoài giờ mở cửa.** Khi một thao tác bị từ chối vì người hoặc phòng bận, hoặc vì lịch nằm ngoài giờ mở cửa (C4), `error` có thêm hai trường (ngoài `code`, `message`, `fields`):
 
 | Trường | Kiểu | Ý nghĩa |
 |---|---|---|
-| `error.reasons` | array of string | mỗi người/phòng bận một câu tiếng Việt, như `reasons` của `POST /api/schedule/check` |
+| `error.reasons` | array of string | câu tiếng Việt, như `reasons` của `POST /api/schedule/check`: câu giờ mở cửa (ví dụ `"Thứ Bảy studio mở 07:30–20:00 — khung chụp 19:00–21:00 nằm ngoài giờ mở cửa."`) đứng trước, rồi mỗi người/phòng bận một câu |
 | `error.suggestions` | array | giờ trống thay thế, cùng dạng `suggestions` của `POST /api/schedule/check` (`04-schedule.md`) |
 
-Áp dụng cho `POST /api/conversations/:id/proposals` (`05-proposals.md`) và `PATCH /api/bookings/:code` (`06-bookings.md`). Mọi lỗi khác, kể cả 409 khác, chỉ có `code`, `message`, `fields`.
+Áp dụng cho `POST /api/conversations/:id/proposals` (`05-proposals.md`), `PATCH /api/bookings/:code` (`06-bookings.md`), và `POST /api/bookings` khi giờ của đề xuất nằm ngoài giờ mở cửa hiện tại (`suggestions` = `[]`). Giờ mở cửa tách ngày thường và cuối tuần (`11-admin.md`); khung giờ là nửa mở `[start, end)`; không chặn lịch trong quá khứ (`04-schedule.md`). Mọi lỗi khác, kể cả 409 khác, chỉ có `code`, `message`, `fields`.
 
 **Trường giá.** Giá do máy chủ tính theo gói (PO #6, R3). Body của `POST /api/booking-requests`, `POST /api/bookings` và `PATCH /api/bookings/:code` không nhận `price`, `deposit`, `remainder`, `paid`: gửi kèm trường nào → `400 VALIDATION`, `fields.<tên trường>` = `"Giá do hệ thống tính theo gói."`.
 
@@ -180,3 +180,4 @@ Một hội thoại gắn tối đa một booking (A2); một khách có thể c
 - 2026-12-05 — Mục 4, Hội thoại: `Đã chốt lịch` giữ nguyên kể cả khi booking `Đã hủy`, ngoại lệ C5 (chưa có booking + Admin gửi đề xuất mới → `Đang tư vấn`); thêm câu "một hội thoại gắn tối đa một booking, một khách có thể có nhiều hội thoại". Lý do: PO PA#4 A2, C5, C6.
 - 2026-12-05 — Mục 4: thêm mục **Đề xuất giờ** (`proposal.status`) với 4 giá trị, có giá trị mới `Đã thay thế`; bảng này trước chỉ có trong `05-proposals.md`. Lý do: PO PA#4 A3, B3, C5.
 - 2026-12-05 — Mục 6: thêm `POST /api/messages` (customer, G3) — khách gửi tin chat từ trang dịch vụ, không chọn hội thoại; 31 → 32 endpoint. Lý do: PO PA#4 A5, B2, C6. Quyết định của nhóm khi áp dụng A5/C6 (không phải nguyên văn PO): tách endpoint riêng cho tin không chọn hội thoại; `POST /api/booking-requests` giữ nguyên, không có `conversationId`.
+- 2026-12-05 — Mục 3: "409 trùng lịch" mở rộng thành "409 trùng lịch hoặc ngoài giờ mở cửa"; `reasons` có câu giờ mở cửa bằng chữ đứng trước; áp dụng thêm cho `POST /api/bookings` (chỉ giờ mở cửa, `suggestions` = `[]`); ghi khung nửa mở, giờ mở cửa tách ngày thường/cuối tuần, không chặn lịch quá khứ. Lý do: PO PA#4 C4.

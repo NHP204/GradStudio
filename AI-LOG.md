@@ -767,3 +767,17 @@ nằm trong `<fieldset>`; avatar chữ cái đầu; tên khách dài xuống dò
 - Để lại cho Prompt 7: ví dụ "Đã thay thế" và 409 "đã có booking" trong 05; 06 phải tự tạo p-1 vì máy chấm seed lại
   trước mỗi file.
 - Đã kiểm tra: git diff --stat chỉ README, 03, 05, 06; contract-check không có lỗi cấu trúc.
+
+## 2026-12-05 — Hợp đồng: giờ mở cửa và khoảng nửa mở (Prompt 3)
+
+- Công cụ: Claude CLI.
+- Yêu cầu: Prompt 3 trong brief.md (PO C4, C13).
+- Giữ lại (Kept): khung nửa mở [start, end) (ví dụ makeup bắt đầu 12:00 khi Mai bận tới 12:00 → không trùng); cài đặt
+  {weekday, weekend}, dữ liệu ban đầu 08:00–20:00 / 07:30–20:00; ngoài giờ mở cửa → 409 kèm reasons ở đề xuất, đổi giờ,
+  tạo booking; /api/schedule/check vẫn 200 với clash: true; không chặn lịch quá khứ và giờ khách mong muốn;
+  reminderHoursBefore mới chỉ áp dụng cho nhắc tạo sau (C13).
+- Đã sửa (Changed): không.
+- Loại bỏ (Rejected): không có.
+- Ghi chú: trợ lý báo 07-payments.md nên ghi rõ "kiểm lại khi cọc không xét giờ mở cửa" — đưa vào Prompt 4.
+- Đã kiểm tra: git diff --stat chỉ docs/api; contract-check không có lỗi cấu trúc; GS-1022 (Chủ nhật 25/10 15:00) và GS-1024
+  vẫn nằm trong giờ mở cửa mới.

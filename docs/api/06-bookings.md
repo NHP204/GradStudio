@@ -68,9 +68,10 @@ Admin tạo booking từ một hội thoại mà khách đã đồng ý giờ đ
 | 409 | `CONFLICT` | đề xuất chưa `Đã đồng ý` — "Khách chưa đồng ý giờ đề xuất." (ví dụ ở `05-proposals.md`) | `{}` |
 | 409 | `CONFLICT` | hội thoại đã có booking, **kể cả booking `Đã hủy`** (một hội thoại gắn tối đa một booking; khách muốn đặt lại thì gửi yêu cầu mới, yêu cầu đó vào hội thoại khác — `03-conversations.md`), hoặc đề xuất đã được dùng cho một booking | `{}` |
 | 409 | `CONFLICT` | `packageId` hoặc `extras` khác với đề xuất khách đã đồng ý | `{}` |
+| 409 | `CONFLICT` | giờ của đề xuất nằm ngoài giờ mở cửa **hiện tại** của ngày đó (Superadmin đã đổi giờ mở cửa sau khi đề xuất) — `error` có thêm `reasons` (ví dụ "Thứ Bảy studio mở 07:30–20:00 — …") và `suggestions` = `[]`; Admin gửi đề xuất mới (README mục 3, `04-schedule.md`) | `{}` |
 | 500 | `SERVER` | `MOCK_MODE=error` | `{}` |
 
-Không kiểm tra trùng khi tạo: booking `Chờ cọc 30%` không giữ chỗ; kiểm tra lại khi cọc (R4).
+Không kiểm tra trùng người/phòng khi tạo: booking `Chờ cọc 30%` không giữ chỗ; kiểm tra lại khi cọc (R4). Chỉ kiểm tra giờ mở cửa (C4); không chặn ngày trong quá khứ.
 
 ### Ví dụ: Admin Thảo tạo GS-1024 cho Linh
 
@@ -312,13 +313,13 @@ Admin đổi ngày/giờ của booking (G10, PO #5). Không cần khách đồng
 | Trường | Kiểu | Bắt buộc | Giới hạn |
 |---|---|---|---|
 | `date` | string | có | `YYYY-MM-DD`, ngày có thật |
-| `shootStart` | string | có | `HH:MM`, phút `00`/`30`; slot (gồm makeup) trong giờ mở cửa |
+| `shootStart` | string | có | `HH:MM`, phút `00`/`30`; slot (gồm makeup) ngoài giờ mở cửa hiện tại → `409` (không phải `400`) |
 | `staffIds` | array of string | không | mặc định: người đang được giao; quy tắc như *slot* |
 | `roomId` | string | không | mặc định: phòng hiện tại |
 
 Gói và extras không đổi được ở đây. Có `price`, `deposit`, `remainder` hoặc `paid` trong body → `400` trên trường đó.
 
-**Kết quả:** máy chủ kiểm tra trùng ở giờ mới như `POST /api/schedule/check` (không tính chính booking này). Không trùng thì:
+**Kết quả:** máy chủ kiểm tra giờ mới như `POST /api/schedule/check` (không tính chính booking này): nằm trong giờ mở cửa **hiện tại** của ngày mới (C4; booking đang ngoài giờ mở cửa sau khi Superadmin đổi giờ vẫn giữ nguyên cho tới khi đổi giờ) và không trùng người/phòng. Không chặn ngày trong quá khứ. Hợp lệ thì:
 `date`, `makeup`, `shoot` theo giờ mới; `status` **giữ nguyên**; nhắc lịch tính lại theo mốc sớm nhất mới; việc được giao liên quan cập nhật giờ (và người, nếu `staffIds` đổi).
 
 **Thành công — `200 OK`:** `{"booking": booking}`.
@@ -334,7 +335,7 @@ Gói và extras không đổi được ở đây. Có `price`, `deposit`, `remai
 | 403 | `FORBIDDEN` | vai trò không phải `admin` | `{}` |
 | 404 | `NOT_FOUND` | không có booking với `code` đó | `{}` |
 | 409 | `CONFLICT` | booking `Hoàn thành` hoặc `Đã hủy` | `{}` |
-| 409 | `CONFLICT` | giờ mới trùng — `error` có thêm `reasons` và `suggestions` (README mục 3) | `{}` |
+| 409 | `CONFLICT` | giờ mới ngoài giờ mở cửa hoặc trùng — `error` có thêm `reasons` (câu giờ mở cửa trước) và `suggestions` (README mục 3) | `{}` |
 | 500 | `SERVER` | `MOCK_MODE=error` | `{}` |
 
 ### Ví dụ: đổi GS-1024 sang 10:00 thì trùng
@@ -478,3 +479,5 @@ Content-Type: application/json
 
 - 2026-12-05 — Ví dụ: tên tài khoản trong `Authorization: Bearer` đổi từ `bao` thành `customer2` (1 chỗ); vẫn là tài khoản Hồ Gia Bảo (`u-bao`), chỉ đổi tên trong ví dụ. Lý do: rubric PA#4 mục *Demo accounts* đặt tên `customer2` cho khách thứ hai; không có mã PO nào quy định.
 - 2026-12-05 — `POST /api/bookings`, lỗi 409: bỏ quy tắc cũ "hội thoại có booking `Đã hủy` thì được tạo booking mới"; hội thoại đã có booking, kể cả `Đã hủy`, không tạo được booking thứ hai. Lý do: PO PA#4 A2 (một hội thoại chỉ gắn một booking; hủy thì hội thoại giữ `Đã chốt lịch`, khách gửi yêu cầu mới).
+- 2026-12-05 — `POST /api/bookings`: thêm `409` khi giờ của đề xuất nằm ngoài giờ mở cửa hiện tại (kèm `reasons` bằng chữ, `suggestions` = `[]`); vẫn không kiểm tra trùng người/phòng khi tạo; không chặn ngày trong quá khứ. Lý do: PO PA#4 C4 (tạo booking ngoài giờ mở cửa bị từ chối kèm lý do như trùng lịch).
+- 2026-12-05 — `PATCH /api/bookings/:code`: giờ mới ngoài giờ mở cửa hiện tại (ngày thường / cuối tuần) → `409` kèm `reasons` và `suggestions` như trùng lịch, thay cho `400` trên `shootStart`; đổi giờ mở cửa không ảnh hưởng booking đã có cho tới khi Admin đổi giờ booking đó. Lý do: PO PA#4 C4.
