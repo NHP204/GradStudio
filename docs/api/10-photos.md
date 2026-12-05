@@ -5,16 +5,23 @@ Dạng lỗi, mã lỗi, token, tên trạng thái: xem `README.md` mục 2, 3, 
 ## Quy tắc chung
 
 - **Ảnh xem trước** do nhân viên được giao trong booking (có ít nhất một việc của booking, `09-jobs.md`) tải lên, khi booking `Đã đặt lịch`.
-- **Giới hạn chọn** (`limit`) = `editedPhotos` của gói (GS-1023: 30).
-- **Chọn ảnh** (PO #9): khách lưu cả danh sách mỗi lần, đổi được nhiều lần, tối đa `limit` ảnh, cho tới khi phần còn lại 70% `Đã thanh toán`. Sau đó danh sách **bị khoá** (`locked: true`); đổi → `409`.
-- **Link file hoàn thiện:** Admin thêm hoặc thay khi booking chưa `Đã hủy`.
-- **Nhận ảnh:** khách bấm khi phần còn lại `Đã thanh toán` **và** booking đã có `finalLink`. Thành công → booking `Hoàn thành`, hội thoại gắn với booking `Hoàn thành` (PO #4).
-- Ảnh mẫu trong mock là hình minh hoạ, không ảnh người thật; mỗi ảnh có `alt`.
+- **Kiểm tra file tải lên** (S5): chỉ nhận JPEG hoặc PNG **theo byte đầu của file** (JPEG `FF D8 FF`, PNG `89 50 4E 47 0D 0A 1A 0A`), không theo tên file hay `Content-Type` khai báo; tối đa 5 MB (5 × 1024 × 1024 = 5.242.880 byte). Quá cỡ → `413 TOO_LARGE`; sai byte đầu → `400`. File bị từ chối **không được lưu**.
+- **Lưu file:** dưới **tên do máy chủ tạo** (không dùng tên client gửi), trong thư mục `UPLOAD_DIR` (ngoài `server/src/`). Ảnh chỉ mở được qua `GET /api/bookings/:code/photos/:photoId/file`, luôn với `Content-Type` ảnh (`image/jpeg` hoặc `image/png`) và `X-Content-Type-Options: nosniff`, không bao giờ như HTML; không có thư mục ảnh tĩnh công khai.
+- **Giới hạn chọn** (`limit`) = `editedPhotos` của gói (GS-1023: 30, GS-1020: 5). Danh sách chọn có **từ 1 đến `limit`** ảnh (C9): trống → `400`, vượt → `400`. Chỉ ảnh **của chính booking đó** (R5); ảnh của booking khác → `400`.
+- **Chọn ảnh** (PO #9, C10): khách lưu cả danh sách mỗi lần, đổi được nhiều lần, cho tới khi phần còn lại 70% `Đã thanh toán`. Lúc trả 70% thành công, **danh sách đã lưu thành công gần nhất** bị khoá (`locked: true`); đổi sau đó → `409`.
+- **Link file hoàn thiện** (C11): Admin thêm hoặc thay khi khách **đã trả đủ** (70% `Đã thanh toán`) **và** việc Chỉnh ảnh `Hoàn thành`; khác → `409`. Booking `Đã hủy` → `409`. Có link thì việc Chỉnh ảnh bị khoá (C8, `09-jobs.md`).
+- **Nhận ảnh** (R6): khách bấm khi phần còn lại `Đã thanh toán` **và** booking đã có `finalLink`. Thành công → booking `Hoàn thành`, hội thoại gắn với booking `Hoàn thành` (PO #4). Mọi bước nhảy trạng thái khác → `409`.
+- **Trả 70%** (A1, R6): chỉ khi việc Chụp ảnh của booking `Hoàn thành` **và** khách đã lưu ảnh chọn; khác → `409` kèm lý do (`07-payments.md`).
+- Ảnh mẫu là hình minh hoạ, không ảnh người thật; mỗi ảnh có `alt`.
 - **Trả 70%** cần kết quả thành công có chữ ký thật của VNPay (`07-payments.md`), nên trong file này chỉ thể hiện bằng các lần bị từ chối. Các ví dụ cần booking đã trả đủ (khoá ảnh, thêm link, Nhận ảnh) dùng **GS-1020** của dữ liệu ban đầu.
 
 ### Dữ liệu ban đầu dùng trong file này
 
-Ngoài GS-1023 (Bảo, Kỷ yếu lớp, `Đã đặt lịch`, cọc `Đã thanh toán`, 70% `Chưa thanh toán`, 40 ảnh `p-01`…`p-40`, chưa chọn ảnh), dữ liệu ban đầu có **GS-1020** — booking thứ hai của `customer2` (Hồ Gia Bảo), đã trả đủ, chưa nhận ảnh:
+**GS-1023** (Bảo, Kỷ yếu lớp): `Đã đặt lịch`, cọc `Đã thanh toán`, 70% `Chưa thanh toán`, 40 ảnh `p-01`…`p-40`, chưa chọn ảnh; việc Chụp ảnh (`j-1023-shoot`, Tuấn) **`Hoàn thành`** để bước G9 chạy được trên seed mới, việc Chỉnh ảnh (`j-1023-edit`, Tuấn) `Chưa bắt đầu`, chưa có `finalLink`.
+
+Mọi ảnh xem trước của dữ liệu ban đầu (`p-01`…`p-40`, `p-1020-01`…`p-1020-08`) là **ảnh minh hoạ PNG** do seed tạo trong `UPLOAD_DIR`; endpoint ảnh không trả SVG.
+
+Ngoài ra dữ liệu ban đầu có **GS-1020** — booking thứ hai của `customer2` (Hồ Gia Bảo), đã trả đủ, chưa nhận ảnh:
 
 | Mục | Giá trị |
 |---|---|
@@ -23,7 +30,7 @@ Ngoài GS-1023 (Bảo, Kỷ yếu lớp, `Đã đặt lịch`, cọc `Đã thanh
 | Thanh toán | cọc 207.000đ và 70% 483.000đ đều `Đã thanh toán` (`paid` = 690.000); không có lần thanh toán `PAY-n` nào |
 | Hội thoại | `c-bao-cv` riêng của Bảo, `Đã chốt lịch`, `bookingId` = `GS-1020`, tin mới nhất lúc `2026-10-12T21:00:00+07:00` |
 | Việc | `j-1020-shoot` và `j-1020-edit`, cả hai của Hà, cả hai `Hoàn thành` |
-| Ảnh xem trước | 8 ảnh `p-1020-01`…`p-1020-08` (hình minh hoạ) |
+| Ảnh xem trước | 8 ảnh PNG minh hoạ `p-1020-01`…`p-1020-08` |
 | Ảnh chọn | `p-1020-01`…`p-1020-05` (đủ 5), `locked: true` |
 | Link file | `finalLink` = `null` |
 | Nhắc lịch | `r-GS-1020`, `Đã gửi` (`08-reminders.md`) |
@@ -33,7 +40,7 @@ Ngoài GS-1023 (Bảo, Kỷ yếu lớp, `Đã đặt lịch`, cọc `Đã thanh
 | Trường | Kiểu | Ý nghĩa |
 |---|---|---|
 | `id` | string | `p-01`, `p-02`, … ; ảnh tải lên lấy số tiếp theo (`p-41`). Ảnh của GS-1020 trong dữ liệu ban đầu: `p-1020-01`…`p-1020-08` |
-| `url` | string | đường dẫn tương đối tới ảnh xem trước |
+| `url` | string | `/api/bookings/<code>/photos/<id>/file` — endpoint trả file ảnh. Endpoint cần `Authorization: Bearer`, nên `<img src>` không tự gửi được token: front end tải ảnh bằng `api.js` (có header) rồi hiển thị qua blob URL (`URL.createObjectURL`) |
 | `alt` | string | mô tả ảnh |
 
 ### Đối tượng `gallery`
@@ -57,20 +64,20 @@ Nhân viên tải một ảnh xem trước lên booking (G8).
 
 | Trường | Kiểu | Bắt buộc | Giới hạn |
 |---|---|---|---|
-| `file` | file | có | `image/jpeg` hoặc `image/png` (theo `Content-Type` của phần `file`); tối đa 5 MB (5 × 1024 × 1024 byte) |
+| `file` | file | có | JPEG hoặc PNG **theo byte đầu** (tên file và `Content-Type` khai báo không được tin); tối đa 5 MB (5.242.880 byte) |
 | `alt` | string | không | tối đa 200 ký tự; mặc định `"Ảnh xem trước <id>"` |
 
-Mock có thể bỏ qua nội dung file; `url` của ảnh tải lên trỏ tới một hình minh hoạ giữ chỗ. PA#4 lưu file thật.
+Máy chủ đọc tối đa 5 MB + 1 byte rồi dừng; kiểm byte đầu trước khi lưu; lưu dưới tên tự tạo trong `UPLOAD_DIR`. Tên file client gửi (kể cả `../../index.js`) chỉ là dữ liệu, không bao giờ thành đường dẫn. `id` của ảnh mới là số tiếp theo (`p-41`, `p-42`, …); `url` trỏ tới endpoint file ảnh.
 
 **Thành công — `201 Created`:** `{"photo": photo}`.
 
-**Lỗi** — thứ tự `401` → `403` (vai trò) → `404` → `403` (không được giao) → `400` → `409`:
+**Lỗi** — thứ tự `401` → `403` (vai trò) → `404` → `403` (không được giao) → `413`/`400` → `409`. Mọi lỗi: không có file nào được lưu.
 
 | HTTP | `code` | Khi nào | `fields` |
 |---|---|---|---|
 | 400 | `VALIDATION` | không phải `multipart/form-data`, hoặc thiếu phần `file` | `file` |
-| 400 | `VALIDATION` | `file` không phải `image/jpeg`/`image/png` | `file` |
-| 400 | `VALIDATION` | `file` lớn hơn 5 MB | `file` |
+| 400 | `VALIDATION` | byte đầu của `file` không phải JPEG/PNG (kể cả HTML hay PDF đặt tên `.jpg`/`.png` hoặc khai `image/jpeg`) | `file`: "Chỉ nhận ảnh JPEG hoặc PNG." |
+| 413 | `TOO_LARGE` | `file` lớn hơn 5 MB (5.242.880 byte) | `file`: "Ảnh tối đa 5 MB." |
 | 400 | `VALIDATION` | `alt` quá 200 ký tự | `alt` |
 | 401 | `UNAUTHENTICATED` | thiếu hoặc sai token | `{}` |
 | 403 | `FORBIDDEN` | vai trò không phải `staff`, hoặc nhân viên không được giao trong booking | `{}` |
@@ -90,7 +97,24 @@ curl -i http://localhost:3001/api/bookings/GS-1023/photos \
 HTTP/1.1 201 Created
 Content-Type: application/json
 
-{"photo": {"id": "p-41", "url": "/illustrations/previews/placeholder.svg", "alt": "Ảnh xem trước p-41"}}
+{"photo": {"id": "p-41", "url": "/api/bookings/GS-1023/photos/p-41/file", "alt": "Ảnh xem trước p-41"}}
+```
+
+### Ví dụ: PNG gửi với tên file `../../index.js` — lưu dưới tên máy chủ tạo (S5)
+
+Tên file client gửi không được dùng làm đường dẫn; file được lưu trong `UPLOAD_DIR` dưới tên máy chủ tạo, mở qua endpoint file ảnh như mọi ảnh khác.
+
+```sh
+curl -i http://localhost:3001/api/bookings/GS-1023/photos \
+  -H "Authorization: Bearer {{token:tuan}}" \
+  -F "file=@{{file:anh.png:2KB}};type=image/png;filename=../../index.js"
+```
+
+```http
+HTTP/1.1 201 Created
+Content-Type: application/json
+
+{"photo": {"id": "p-42", "url": "/api/bookings/GS-1023/photos/p-42/file", "alt": "Ảnh xem trước p-42"}}
 ```
 
 ### Ví dụ: file PDF bị từ chối
@@ -108,19 +132,36 @@ Content-Type: application/json
 {"error": {"code": "VALIDATION", "message": "Dữ liệu chưa hợp lệ.", "fields": {"file": "Chỉ nhận ảnh JPEG hoặc PNG."}}}
 ```
 
-### Ví dụ: ảnh quá 5 MB
+### Ví dụ: file HTML đặt tên `photo.jpg`, khai `image/jpeg` — bị từ chối theo byte đầu (S5)
+
+`docs/api/fixtures/photo.jpg` là một trang HTML: tên và `Content-Type` khai báo nói là JPEG nhưng byte đầu là `<!DOCTYPE html>`. Không có file nào được lưu.
 
 ```sh
 curl -i http://localhost:3001/api/bookings/GS-1023/photos \
   -H "Authorization: Bearer {{token:tuan}}" \
-  -F "file=@{{file:anh-lon.png:6MB}};type=image/png"
+  -F "file=@docs/api/fixtures/photo.jpg;type=image/jpeg"
 ```
 
 ```http
 HTTP/1.1 400 Bad Request
 Content-Type: application/json
 
-{"error": {"code": "VALIDATION", "message": "Dữ liệu chưa hợp lệ.", "fields": {"file": "Ảnh tối đa 5 MB."}}}
+{"error": {"code": "VALIDATION", "message": "Dữ liệu chưa hợp lệ.", "fields": {"file": "Chỉ nhận ảnh JPEG hoặc PNG."}}}
+```
+
+### Ví dụ: ảnh 5 MB + 1 byte — quá giới hạn (S5)
+
+```sh
+curl -i http://localhost:3001/api/bookings/GS-1023/photos \
+  -H "Authorization: Bearer {{token:tuan}}" \
+  -F "file=@{{file:anh-lon.png:5242881B}};type=image/png"
+```
+
+```http
+HTTP/1.1 413 Payload Too Large
+Content-Type: application/json
+
+{"error": {"code": "TOO_LARGE", "message": "File quá lớn.", "fields": {"file": "Ảnh tối đa 5 MB."}}}
 ```
 
 ## GET /api/bookings/:code/photos
@@ -144,7 +185,7 @@ Bộ ảnh xem trước của booking (G8, G9).
 
 ### Ví dụ: Bảo xem bộ ảnh GS-1023
 
-41 ảnh (40 ảnh ban đầu và `p-41` vừa tải lên); `…` thay cho các ảnh sau ảnh đầu tiên.
+42 ảnh (40 ảnh ban đầu, `p-41` và `p-42` vừa tải lên); `…` thay cho các ảnh sau ảnh đầu tiên.
 
 ```http
 GET /api/bookings/GS-1023/photos
@@ -156,7 +197,87 @@ HTTP/1.1 200 OK
 Content-Type: application/json
 
 {"limit": 30, "selected": [], "locked": false,
- "photos": [{"id": "p-01", "url": "/illustrations/previews/p-01.svg", "alt": "Ảnh xem trước số 01 của GS-1023 (hình minh hoạ)"}, …]}
+ "photos": [{"id": "p-01", "url": "/api/bookings/GS-1023/photos/p-01/file", "alt": "Ảnh xem trước số 01 của GS-1023 (hình minh hoạ)"}, …]}
+```
+
+## GET /api/bookings/:code/photos/:photoId/file
+
+File ảnh xem trước (G8, G9). `url` của `photo` trỏ tới đây.
+
+**Ai được gọi:** `customer` là chủ booking; `staff` được giao trong booking (có một việc của booking); `admin`. Cần `Authorization: Bearer` (front end tải bằng `api.js` rồi hiển thị qua blob URL).
+
+**Tham số path:** `code` — mã booking; `photoId` — id ảnh của booking đó.
+
+**Thành công — `200 OK`:** nội dung file ảnh, không phải JSON. Header:
+
+| Header | Giá trị |
+|---|---|
+| `Content-Type` | `image/jpeg` hoặc `image/png`, theo byte đầu của file đã lưu; không bao giờ `text/html` hay `image/svg+xml` |
+| `X-Content-Type-Options` | `nosniff` |
+
+**Lỗi** (JSON, dạng lỗi chung) — thứ tự `401` → `403` (`superadmin`) → `404` (booking) → `403` (không phải chủ / không được giao) → `404` (ảnh):
+
+| HTTP | `code` | Khi nào | `fields` |
+|---|---|---|---|
+| 401 | `UNAUTHENTICATED` | thiếu hoặc sai token | `{}` |
+| 403 | `FORBIDDEN` | `superadmin`; khách không phải chủ booking; nhân viên không được giao | `{}` |
+| 404 | `NOT_FOUND` | không có booking với `code` đó, hoặc booking không có ảnh `photoId` | `{}` |
+| 500 | `SERVER` | lỗi máy chủ | `{}` |
+
+### Ví dụ: Bảo mở ảnh p-01 của GS-1023
+
+Câu trả lời là file PNG, không có body JSON: chỉ so mã trạng thái.
+
+```http
+GET /api/bookings/GS-1023/photos/p-01/file
+Authorization: Bearer {{token:customer2}}
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: image/png
+X-Content-Type-Options: nosniff
+```
+
+### Ví dụ: không gửi token
+
+```http
+GET /api/bookings/GS-1023/photos/p-01/file
+```
+
+```http
+HTTP/1.1 401 Unauthorized
+Content-Type: application/json
+
+{"error": {"code": "UNAUTHENTICATED", "message": "Vui lòng đăng nhập.", "fields": {}}}
+```
+
+### Ví dụ: khách khác không mở được ảnh
+
+```http
+GET /api/bookings/GS-1023/photos/p-01/file
+Authorization: Bearer {{token:linh}}
+```
+
+```http
+HTTP/1.1 403 Forbidden
+Content-Type: application/json
+
+{"error": {"code": "FORBIDDEN", "message": "Bạn không có quyền xem ảnh của booking này.", "fields": {}}}
+```
+
+### Ví dụ: ảnh không thuộc booking
+
+```http
+GET /api/bookings/GS-1023/photos/p-1020-01/file
+Authorization: Bearer {{token:customer2}}
+```
+
+```http
+HTTP/1.1 404 Not Found
+Content-Type: application/json
+
+{"error": {"code": "NOT_FOUND", "message": "Không tìm thấy ảnh p-1020-01 trong booking GS-1023.", "fields": {}}}
 ```
 
 ## PUT /api/bookings/:code/selection
@@ -171,7 +292,7 @@ Khách lưu danh sách ảnh chọn để chỉnh (G9). Danh sách mới thay h�
 
 | Trường | Kiểu | Bắt buộc | Giới hạn |
 |---|---|---|---|
-| `photoIds` | array of string | có | 1 tới `limit` phần tử; không lặp; mỗi `id` là ảnh của booking này |
+| `photoIds` | array of string | có | 1 tới `limit` phần tử (C9); không lặp; mỗi `id` là ảnh **của booking này** (R5) |
 
 **Thành công — `200 OK`:** `{limit, selected, locked}` (như `gallery`, không có `photos`).
 
@@ -184,7 +305,7 @@ Khách lưu danh sách ảnh chọn để chỉnh (G9). Danh sách mới thay h�
 | 401 | `UNAUTHENTICATED` | thiếu hoặc sai token | `{}` |
 | 403 | `FORBIDDEN` | vai trò không phải `customer`, hoặc không phải chủ booking | `{}` |
 | 404 | `NOT_FOUND` | không có booking với `code` đó | `{}` |
-| 409 | `CONFLICT` | danh sách đã khoá (phần còn lại đã thanh toán, PO #9), hoặc booking không `Đã đặt lịch` | `{}` |
+| 409 | `CONFLICT` | danh sách đã khoá (phần còn lại đã thanh toán; khoá ở bản lưu gần nhất lúc trả 70%, PO #9, C10), hoặc booking không `Đã đặt lịch` | `{}` |
 | 500 | `SERVER` | `MOCK_MODE=error` | `{}` |
 
 ### Ví dụ: chọn 31 ảnh — quá giới hạn
@@ -202,6 +323,42 @@ HTTP/1.1 400 Bad Request
 Content-Type: application/json
 
 {"error": {"code": "VALIDATION", "message": "Dữ liệu chưa hợp lệ.", "fields": {"photoIds": "Chọn tối đa 30 ảnh (bạn đã chọn 31)."}}}
+```
+
+### Ví dụ: danh sách trống (C9)
+
+```http
+PUT /api/bookings/GS-1023/selection
+Authorization: Bearer {{token:customer2}}
+Content-Type: application/json
+
+{"photoIds": []}
+```
+
+```http
+HTTP/1.1 400 Bad Request
+Content-Type: application/json
+
+{"error": {"code": "VALIDATION", "message": "Dữ liệu chưa hợp lệ.", "fields": {"photoIds": "Chọn ít nhất 1 ảnh."}}}
+```
+
+### Ví dụ: ảnh của booking khác (R5)
+
+`p-1020-01` là ảnh của GS-1020, cũng của Bảo, nhưng không thuộc GS-1023.
+
+```http
+PUT /api/bookings/GS-1023/selection
+Authorization: Bearer {{token:customer2}}
+Content-Type: application/json
+
+{"photoIds": ["p-01", "p-1020-01"]}
+```
+
+```http
+HTTP/1.1 400 Bad Request
+Content-Type: application/json
+
+{"error": {"code": "VALIDATION", "message": "Dữ liệu chưa hợp lệ.", "fields": {"photoIds": "Ảnh p-1020-01 không thuộc booking GS-1023."}}}
 ```
 
 ### Ví dụ: chọn đúng 30 ảnh
@@ -263,9 +420,9 @@ Content-Type: application/json
 {"error": {"code": "CONFLICT", "message": "Chưa nhận ảnh được: chưa thanh toán phần còn lại 70% và studio chưa thêm link file hoàn thiện.", "fields": {}}}
 ```
 
-### Ví dụ (chuẩn bị): Tuấn cập nhật việc chụp GS-1023 Hoàn thành
+### Ví dụ (chuẩn bị): Tuấn đặt lại việc chụp GS-1023 Hoàn thành
 
-Trả 70% cần việc chụp ảnh `Hoàn thành` và đã lưu ảnh chọn (A1, `07-payments.md`). Dữ liệu ban đầu có việc chụp GS-1023 `Chưa bắt đầu`, nên request này tạo trạng thái đó qua API (`PATCH /api/jobs/:id`, `09-jobs.md`). Ảnh chọn đã lưu ở ví dụ "chọn đúng 30 ảnh" phía trên.
+Trả 70% cần việc chụp ảnh `Hoàn thành` và đã lưu ảnh chọn (A1, `07-payments.md`). Dữ liệu ban đầu đã có việc chụp GS-1023 `Hoàn thành`; request này đặt lại cho chắc khi các file chạy nối tiếp trên cùng một máy chủ (`09-jobs.md` chuyển ngược việc này về `Đang làm`). Trên seed mới nó không đổi gì. Ảnh chọn đã lưu ở ví dụ "chọn đúng 30 ảnh" phía trên.
 
 ```http
 PATCH /api/jobs/j-1023-shoot
@@ -381,6 +538,7 @@ Admin thêm hoặc thay link file ảnh hoàn thiện (G10).
 | 403 | `FORBIDDEN` | vai trò không phải `admin` | `{}` |
 | 404 | `NOT_FOUND` | không có booking với `code` đó | `{}` |
 | 409 | `CONFLICT` | booking `Đã hủy` | `{}` |
+| 409 | `CONFLICT` | khách chưa trả đủ (70% chưa `Đã thanh toán`) hoặc việc Chỉnh ảnh chưa `Hoàn thành` (C11) — `message` nêu điều còn thiếu | `{}` |
 | 500 | `SERVER` | `MOCK_MODE=error` | `{}` |
 
 ### Ví dụ: link không phải https
@@ -398,6 +556,23 @@ HTTP/1.1 400 Bad Request
 Content-Type: application/json
 
 {"error": {"code": "VALIDATION", "message": "Dữ liệu chưa hợp lệ.", "fields": {"url": "Link phải bắt đầu bằng https://"}}}
+```
+
+### Ví dụ: chưa thêm link được cho GS-1023 — chưa trả 70%, chưa chỉnh ảnh xong (C11)
+
+```http
+PUT /api/bookings/GS-1023/final-link
+Authorization: Bearer {{token:thao}}
+Content-Type: application/json
+
+{"url": "https://drive.example.com/gradstudio/GS-1023"}
+```
+
+```http
+HTTP/1.1 409 Conflict
+Content-Type: application/json
+
+{"error": {"code": "CONFLICT", "message": "Chưa thêm link được: khách chưa thanh toán phần còn lại 70% và việc Chỉnh ảnh chưa Hoàn thành.", "fields": {}}}
 ```
 
 ### Ví dụ: Admin Thảo thêm link file cho GS-1020
@@ -487,3 +662,8 @@ Content-Type: application/json
 - 2026-12-05 — Ví dụ: tên tài khoản trong `Authorization: Bearer` đổi từ `bao` thành `customer2` (9 chỗ); vẫn là tài khoản Hồ Gia Bảo (`u-bao`), chỉ đổi tên trong ví dụ. Lý do: rubric PA#4 mục *Demo accounts* đặt tên `customer2` cho khách thứ hai; không có mã PO nào quy định.
 - 2026-12-05 — Thêm mục *Dữ liệu ban đầu dùng trong file này* với **GS-1020** (Bảo, Gói Chân dung CV, hội thoại riêng `c-bao-cv` `Đã chốt lịch`, `Đã đặt lịch`, cọc và 70% `Đã thanh toán`, ảnh chọn `p-1020-01`…`p-1020-05` đã khoá, việc chụp và chỉnh ảnh của Hà `Hoàn thành`, chưa có `finalLink`, 8 ảnh xem trước). Chuyển các ví dụ khoá ảnh (409), thêm link (200), Nhận ảnh (200 → GS-1020 và `c-bao-cv` `Hoàn thành`), Nhận ảnh lần hai (409) từ GS-1023 sang GS-1020. Lý do: quyết định của nhóm (dữ liệu mẫu) khi áp dụng rubric PA#4 R8 — kết quả VNPay thành công cần chữ ký thật nên GS-1023 không tới được trạng thái "đã trả 70%" bằng request trên seed mới.
 - 2026-12-05 — Ví dụ trả 70% của GS-1023: bỏ `POST /api/payments/:id/result`; thêm request chuẩn bị (Tuấn đặt việc chụp `Hoàn thành`, PO PA#4 A1), tạo lần thanh toán `remainder` → `201` (thêm `expiresAt`, `redirectUrl` VNPay), rồi hai lần `POST /api/payments/vnpay-return` bị từ chối (thiếu chữ ký, chữ ký sai → `400`). Lý do: rubric PA#4 R8; PO PA#4 A1.
+- 2026-12-05 — Upload: chỉ JPEG/PNG theo **byte đầu** (không tin tên file hay `Content-Type`), tối đa 5 MB; quá cỡ → `413 TOO_LARGE` (`fields.file`), trước là `400`; sai byte đầu → `400`; file bị từ chối không lưu; lưu dưới tên máy chủ tạo trong `UPLOAD_DIR`. Ví dụ: PNG 300 KB (201, `url` mới), PNG tên `../../index.js` (201, `p-42`), HTML `docs/api/fixtures/photo.jpg` khai `image/jpeg` (400), 5 MB + 1 byte (413) thay ví dụ 6 MB → 400. Lý do: rubric PA#4 S5; quyết định của nhóm (mã `TOO_LARGE`, file mẫu HTML).
+- 2026-12-05 — Thêm `GET /api/bookings/:code/photos/:photoId/file` (khách chủ booking, nhân viên được giao, Admin; `Content-Type` ảnh, `X-Content-Type-Options: nosniff`; không token → 401, người khác → 403, ảnh không thuộc booking → 404) kèm 4 ví dụ; `photo.url` trỏ tới endpoint này (front end tải bằng `api.js` rồi dùng blob URL). Ví dụ `GET …/photos` đổi `url` và số ảnh (42). Lý do: rubric PA#4 S4, S5.
+- 2026-12-05 — Chọn ảnh: 1 đến `limit` ảnh, chỉ ảnh của booking đó; khoá ở bản lưu gần nhất lúc trả 70%. Thêm ví dụ danh sách trống (400) và ảnh của GS-1020 gửi cho GS-1023 (400). Lý do: PO PA#4 C9, C10; rubric R5.
+- 2026-12-05 — Thêm link chỉ khi đã trả đủ và việc Chỉnh ảnh `Hoàn thành`, khác → `409`; thêm ví dụ 409 cho GS-1023. Ghi rõ điều kiện trả 70% (việc Chụp ảnh `Hoàn thành` + đã lưu ảnh chọn) và Nhận ảnh (đã trả đủ + có link), mọi bước nhảy khác → `409`. Lý do: PO PA#4 C11, A1; rubric R6.
+- 2026-12-05 — Dữ liệu ban đầu: việc chụp GS-1023 `Hoàn thành`, việc chỉnh ảnh `Chưa bắt đầu`; mọi ảnh xem trước ban đầu là PNG minh hoạ do seed tạo trong `UPLOAD_DIR` (không trả SVG). Ví dụ "(chuẩn bị) Tuấn cập nhật việc chụp GS-1023 Hoàn thành" giữ request, đổi tiêu đề và lời giải thích thành "đặt lại cho chắc khi các file chạy nối tiếp". Lý do: dữ liệu mẫu của nhóm để G9 chạy trên seed mới; PO PA#4 A1.

@@ -1,0 +1,7 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head><meta charset="utf-8"><title>Không phải ảnh</title></head>
+<body>
+<p>File HTML đặt tên photo.jpg, dùng trong ví dụ upload của docs/api/10-photos.md: máy chủ phải từ chối vì byte đầu không phải JPEG/PNG.</p>
+</body>
+</html>

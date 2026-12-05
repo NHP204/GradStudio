@@ -52,6 +52,7 @@ Mọi câu trả lời lỗi của toàn bộ API có đúng một dạng:
 | `FORBIDDEN` | 403 Forbidden | đã đăng nhập nhưng vai trò hoặc chủ sở hữu không khớp |
 | `NOT_FOUND` | 404 Not Found | không có tài nguyên với id đó, hoặc đường dẫn không có trong bảng |
 | `CONFLICT` | 409 Conflict | hành động trái trạng thái hiện tại (trùng lịch, đã thanh toán, đã khoá…) |
+| `TOO_LARGE` | 413 Payload Too Large | file tải lên vượt giới hạn (ảnh xem trước: 5 MB); `fields.file` nêu giới hạn (`10-photos.md`) |
 | `SERVER` | 500 Internal Server Error | lỗi máy chủ; mock trả lỗi này cho mọi request trừ đăng nhập khi `MOCK_MODE=error` |
 
 **409 trùng lịch hoặc ngoài giờ mở cửa.** Khi một thao tác bị từ chối vì người hoặc phòng bận, hoặc vì lịch nằm ngoài giờ mở cửa (C4), `error` có thêm hai trường (ngoài `code`, `message`, `fields`):
@@ -97,8 +98,10 @@ Một hội thoại gắn tối đa một booking (A2); một khách có thể c
 |---|---|
 | `Chờ cọc 30%` | Admin vừa tạo booking; chưa giữ chỗ |
 | `Đã đặt lịch` | cọc 30% thành công và kiểm tra lại tài nguyên không trùng; giữ chỗ |
-| `Hoàn thành` | khách bấm Nhận ảnh |
+| `Hoàn thành` | khách bấm Nhận ảnh khi đã trả đủ và có link ảnh hoàn thiện (R6) |
 | `Đã hủy` | Admin hủy khi booking đang `Chờ cọc 30%` hoặc `Đã đặt lịch` (PO #3) |
+
+Chỉ các bước trên đổi trạng thái booking: `Chờ cọc 30%` → `Đã đặt lịch` qua cọc thành công hoặc đổi giờ theo C1 (`06-bookings.md`, `07-payments.md`); `Đã đặt lịch` → `Hoàn thành` qua Nhận ảnh. Trả 70% chỉ khi việc Chụp ảnh `Hoàn thành` và đã lưu ảnh chọn (A1); thêm link ảnh hoàn thiện chỉ khi đã trả đủ và việc Chỉnh ảnh `Hoàn thành` (C11). Mọi bước nhảy trạng thái khác → `409` (R6).
 
 **Việc được giao** (`job.status`) — dùng chung cho makeup, chụp ảnh, chỉnh ảnh (PO #2):
 
@@ -137,7 +140,7 @@ Một hội thoại gắn tối đa một booking (A2); một khách có thể c
 
 ## 6. Bảng endpoint
 
-32 endpoint. "chủ" = chỉ khách là chủ hội thoại / booking của tài nguyên đó.
+33 endpoint. "chủ" = chỉ khách là chủ hội thoại / booking của tài nguyên đó.
 
 | Method | Path | Vai trò | Bước | File |
 |---|---|---|---|---|
@@ -166,6 +169,7 @@ Một hội thoại gắn tối đa một booking (A2); một khách có thể c
 | `PATCH` | `/api/jobs/:id` | staff (được giao) | G8 | [09-jobs.md](09-jobs.md) |
 | `POST` | `/api/bookings/:code/photos` | staff (được giao) | G8 | [10-photos.md](10-photos.md) |
 | `GET` | `/api/bookings/:code/photos` | customer (chủ), staff (được giao), admin | G8, G9 | [10-photos.md](10-photos.md) |
+| `GET` | `/api/bookings/:code/photos/:photoId/file` | customer (chủ), staff (được giao), admin | G8, G9 | [10-photos.md](10-photos.md) |
 | `PUT` | `/api/bookings/:code/selection` | customer (chủ) | G9 | [10-photos.md](10-photos.md) |
 | `PUT` | `/api/bookings/:code/final-link` | admin | G10 | [10-photos.md](10-photos.md) |
 | `POST` | `/api/bookings/:code/receive` | customer (chủ) | G9 | [10-photos.md](10-photos.md) |
@@ -183,3 +187,6 @@ Một hội thoại gắn tối đa một booking (A2); một khách có thể c
 - 2026-12-05 — Mục 3: "409 trùng lịch" mở rộng thành "409 trùng lịch hoặc ngoài giờ mở cửa"; `reasons` có câu giờ mở cửa bằng chữ đứng trước; áp dụng thêm cho `POST /api/bookings` (chỉ giờ mở cửa, `suggestions` = `[]`); ghi khung nửa mở, giờ mở cửa tách ngày thường/cuối tuần, không chặn lịch quá khứ. Lý do: PO PA#4 C4.
 - 2026-12-05 — Mục 6: **bỏ** `POST /api/payments/:id/result` (cổng thanh toán thử), **thêm** `POST /api/payments/vnpay-return` (không cần token, chữ ký VNPay là bằng chứng); vẫn 32 endpoint. Lý do: rubric PA#4 R8 (cổng thật ở chế độ sandbox, máy chủ xác nhận bằng chữ ký); quyết định của nhóm (đã chốt) về việc không cần token.
 - 2026-12-05 — Mục 4, *Lần thanh toán*: `Chờ thanh toán` có hạn 15 phút theo đồng hồ thật; `Thất bại` gồm cả quá hạn mà chưa có kết quả; kết quả chỉ tính khi chữ ký VNPay đúng. Mục 3, *Trường giá*: body tạo lần thanh toán không nhận trường tiền và `amount`. Lý do: PO PA#4 C2; rubric PA#4 R3, R8.
+- 2026-12-05 — Mục 3: thêm mã lỗi `TOO_LARGE` → `413 Payload Too Large` (upload ảnh quá 5 MB, `fields.file`). Lý do: rubric PA#4 S5 (413 hoặc 400); quyết định của nhóm (đã chốt) dùng mã riêng.
+- 2026-12-05 — Mục 4, Booking: ghi rõ các bước đổi trạng thái hợp lệ (cọc / đổi giờ C1, Nhận ảnh khi đã trả đủ và có link), điều kiện trả 70% và thêm link; mọi bước nhảy khác → `409`. Lý do: rubric PA#4 R6; PO PA#4 A1, C1, C11.
+- 2026-12-05 — Mục 6: thêm `GET /api/bookings/:code/photos/:photoId/file` (customer chủ, staff được giao, admin); 32 → 33 endpoint. Lý do: rubric PA#4 S4, S5 (file ảnh chỉ người được phép mở, luôn trả kiểu ảnh).

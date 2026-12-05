@@ -171,3 +171,49 @@ Quyết định 1, 4, 6 ghi là quyết định của nhóm khi áp dụng PO (6
 3. Để lại, KHÔNG làm lần này: 07 tự tạo GS-1024 trên seed mới (Prompt 7); quy tắc C11 cho thêm link trong 10 (Prompt 5).
 In git diff --stat. Không commit.
 ````
+
+## Prompt 5 — Hợp đồng: việc nhân viên, file ảnh, giới hạn upload, chọn ảnh, thứ tự R6
+````text
+Đọc CLAUDE.md, docs/api/ (tất cả), docs/pa3/po-decisions.md, docs/pa4/po-decisions.md, docs/pa4/rubric.pdf.
+Chỉ sửa các file nêu dưới đây. KHÔNG sửa mock/, client/, server/. Không ghi giá trị bí mật nào, chỉ tên biến.
+Mỗi file sửa: thêm dòng vào "## Changes" — ngày, thay đổi gì, vì sao (trích mã quyết định, vd. "PO PA#4 C2").
+Nếu hai quyết định mâu thuẫn hoặc thiếu thông tin: DỪNG và liệt kê cho tôi, không tự chọn.
+Cuối cùng in git diff --stat và danh sách điểm bạn tự quyết. Không commit.
+Sửa docs/api/README.md, 09-jobs.md, 10-photos.md.
+VIỆC (C8, C11)
+1. Nhân viên chuyển việc của mình giữa Chưa bắt đầu / Đang làm / Hoàn thành theo thứ tự nào cũng được, trừ các khóa:
+   việc makeup và chụp ảnh khóa khi khách đã trả 70%; việc chỉnh ảnh khóa khi admin đã gắn link; việc chỉnh ảnh chỉ được
+   sang Đang làm/Hoàn thành sau khi khách đã chọn ảnh và trả 70%. Việc bị khóa → 409 kèm lý do.
+2. Booking đã hủy: việc vẫn hiện trong GET /api/jobs với ghi chú "Booking đã hủy", không cập nhật được (409),
+   không tính vào lịch bận.
+ẢNH
+3. Upload POST /api/bookings/:code/photos: chỉ JPEG/PNG theo BYTE ĐẦU, tối đa 5 MB; quá → 413 (fields.file); sai byte đầu
+   → 400; file bị từ chối không được lưu; lưu dưới tên server tạo trong UPLOAD_DIR. Ví dụ curl: PNG hợp lệ (201),
+   file 5 MB + 1 byte (413), file HTML tên photo.jpg khai image/jpeg (400).
+4. THÊM GET /api/bookings/:code/photos/:photoId/file — khách chủ booking, nhân viên được giao, admin. Trả ảnh,
+   Content-Type ảnh, X-Content-Type-Options: nosniff. Không token → 401; người khác → 403 (hoặc 404). Ví dụ: khối answer
+   không body. Trường url trong danh sách ảnh trỏ tới endpoint này.
+5. Chọn ảnh: từ 1 đến số ảnh của gói (danh sách trống → 400; vượt → 400) (C9). Chỉ ảnh của booking đó (R5).
+   Danh sách khóa ở bản đã lưu gần nhất lúc trả 70% thành công (C10); sau đó đổi → 409.
+6. R6 (A1): trả 70% chỉ khi việc Chụp ảnh của booking Hoàn thành VÀ đã lưu ảnh chọn; khác → 409 kèm lý do.
+   PUT final-link chỉ khi đã trả đủ VÀ việc chỉnh ảnh Hoàn thành, khác → 409 (C11). Nhận ảnh chỉ khi đã trả đủ và có link
+   → booking Hoàn thành; mọi bước nhảy trạng thái khác → 409.
+7. Dữ liệu ban đầu: GS-1023 có việc Chụp ảnh Hoàn thành (để G9 chạy được trên seed mới).
+````
+
+## Prompt 5b — Chốt các điểm của Prompt 5
+````text
+Chốt:
+1. (a) Thêm mã TOO_LARGE → 413 Payload Too Large vào bảng mã lỗi README; upload quá 5 MB trả 413, fields.file = "Ảnh tối đa 5 MB."
+2. (a) Tạo docs/api/fixtures/photo.jpg chứa vài dòng HTML (<!DOCTYPE html>…). Ví dụ gửi
+   -F "file=@docs/api/fixtures/photo.jpg;type=image/jpeg" → 400 fields.file, không lưu.
+3. Đồng ý: ảnh xem trước của dữ liệu ban đầu (p-01…p-40, p-1020-01…08) là PNG do seed tạo trong UPLOAD_DIR; ví dụ file ghi
+   Content-Type: image/png. Không trả SVG qua endpoint ảnh.
+4. Cho phép sửa 07 và mọi ví dụ trong 07, 09, 10, README bị ảnh hưởng vì GS-1023 có việc chụp Hoàn thành trong dữ liệu ban đầu
+   (vd. GET /api/jobs của Tuấn: j-1023-shoot là Hoàn thành; ví dụ "Tuấn bắt đầu chụp" đổi thành chuyển ngược theo C8).
+   Liệt kê cho tôi mọi ví dụ đã đổi.
+Đồng ý mọi điểm bạn tự quyết (403/404 cho file ảnh, url /api/bookings/<code>/photos/<id>/file kèm ghi chú front end tải bằng
+blob, việc chỉnh ảnh chuyển ngược trừ khi đã có link, ví dụ 409 khi thêm link). Có làm ví dụ S5: PNG gửi với tên file
+../../index.js → 201, lưu dưới tên server tạo; dùng {{file:anh.png:2KB}} kèm filename=../../index.js trong -F.
+Mỗi file sửa có dòng ## Changes. In git diff --stat. Không commit.
+````

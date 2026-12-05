@@ -5,7 +5,13 @@ Dạng lỗi, mã lỗi, token, tên trạng thái: xem `README.md` mục 2, 3, 
 ## Quy tắc chung
 
 - **Tạo khi** booking thành `Đã đặt lịch` (cọc thành công và giữ được chỗ, `07-payments.md`; hoặc Admin đổi giờ thành công cho booking đã có cọc, C1, `06-bookings.md`). Mỗi booking có một việc chụp ảnh, một việc chỉnh ảnh, và một việc makeup nếu `extras` có `makeup`. Mỗi việc giao cho người Admin chọn khi tạo booking (C11): makeup → `makeupStaffId`, chụp ảnh → `shootStaffId`, chỉnh ảnh → `editStaffId` (nhân viên `photographer`, có thể là chính thợ chụp; GS-1024: Tuấn).
-- **Ba trạng thái**, dùng chung cho mọi loại việc (PO #2): `Chưa bắt đầu`, `Đang làm`, `Hoàn thành`. Đổi được giữa ba giá trị theo mọi chiều.
+- **Ba trạng thái**, dùng chung cho mọi loại việc (PO #2): `Chưa bắt đầu`, `Đang làm`, `Hoàn thành`. Nhân viên chuyển việc của mình giữa ba giá trị **theo thứ tự nào cũng được**, kể cả `Chưa bắt đầu` → `Hoàn thành` và chuyển ngược từ `Hoàn thành` (C8), **trừ các khoá** (bị khoá → `409` kèm lý do bằng chữ):
+  - việc **Makeup** và **Chụp ảnh** khoá khi khách đã trả phần còn lại 70% (C8);
+  - việc **Chỉnh ảnh** khoá khi Admin đã gắn link ảnh hoàn thiện (`finalLink`, C8);
+  - việc **Chỉnh ảnh** chỉ được sang `Đang làm` hoặc `Hoàn thành` khi khách **đã lưu ảnh chọn và đã trả 70%** (C11); chuyển về `Chưa bắt đầu` thì được bất cứ lúc nào chưa có link;
+  - việc của booking **đã hủy** (C8, xem dưới).
+- **Việc chụp ảnh chuyển ngược** khỏi `Hoàn thành` khi khách chưa trả 70% thì khách lại chưa trả 70% được (A1, C8, `07-payments.md`).
+- **Dữ liệu ban đầu:** GS-1023 có việc Chụp ảnh (`j-1023-shoot`, Tuấn) **`Hoàn thành`** để bước G9 chạy được trên seed mới; Makeup (`j-1023-makeup`, Mai) và Chỉnh ảnh (`j-1023-edit`, Tuấn) `Chưa bắt đầu`. GS-1020: Chụp ảnh và Chỉnh ảnh của Hà đều `Hoàn thành` (`10-photos.md`).
 - **Nhân viên chỉ cập nhật việc của mình** (PO #2): việc của người khác → `403`.
 - **Trạng thái việc không đổi trạng thái booking** (PO #2): booking chỉ sang `Hoàn thành` qua Nhận ảnh (`10-photos.md`).
 - **Đổi giờ booking** (`PATCH /api/bookings/:code`): `date`, `start`, `end`, `place` của việc được tính lại; đổi người thì việc chuyển sang người mới (PO #5).
@@ -78,7 +84,7 @@ Content-Type: application/json
 
 {"jobs": [
   {"id": "j-1023-shoot", "bookingCode": "GS-1023", "kind": "Chụp ảnh", "date": "2026-10-24", "start": "10:00", "end": "12:00", "place": "Phòng A",
-   "customer": {"id": "u-bao", "name": "Hồ Gia Bảo"}, "note": "Chụp kỷ yếu lớp 12A3 — Gói Kỷ yếu lớp · 35 học sinh.", "status": "Chưa bắt đầu"},
+   "customer": {"id": "u-bao", "name": "Hồ Gia Bảo"}, "note": "Chụp kỷ yếu lớp 12A3 — Gói Kỷ yếu lớp · 35 học sinh.", "status": "Hoàn thành"},
   {"id": "j-1023-edit", "bookingCode": "GS-1023", "kind": "Chỉnh ảnh", "date": null, "start": null, "end": null, "place": null,
    "customer": {"id": "u-bao", "name": "Hồ Gia Bảo"}, "note": "Chỉnh 30 ảnh khách chọn, sau khi khách chọn ảnh.", "status": "Chưa bắt đầu"},
   {"id": "j-1024-shoot", "bookingCode": "GS-1024", "kind": "Chụp ảnh", "date": "2026-10-24", "start": "14:00", "end": "16:00", "place": "Phòng B",
@@ -120,10 +126,15 @@ Chỉ `status` đổi được; trường khác trong body bị bỏ qua.
 | 401 | `UNAUTHENTICATED` | thiếu hoặc sai token | `{}` |
 | 403 | `FORBIDDEN` | vai trò không phải `staff`, hoặc việc giao cho người khác | `{}` |
 | 404 | `NOT_FOUND` | không có việc với `id` đó | `{}` |
+| 409 | `CONFLICT` | việc Makeup hoặc Chụp ảnh khi khách đã trả 70% (C8) — "Khách đã thanh toán phần còn lại 70%, việc Chụp ảnh của GS-xxxx đã khoá." | `{}` |
+| 409 | `CONFLICT` | việc Chỉnh ảnh khi Admin đã gắn link ảnh hoàn thiện (C8) — "Đã có link ảnh hoàn thiện, việc Chỉnh ảnh của GS-xxxx đã khoá." | `{}` |
+| 409 | `CONFLICT` | việc Chỉnh ảnh sang `Đang làm`/`Hoàn thành` khi khách chưa lưu ảnh chọn hoặc chưa trả 70% (C11) — `message` nêu điều còn thiếu | `{}` |
 | 409 | `CONFLICT` | việc của booking đã hủy (C8) — "Booking GS-xxxx đã hủy, không cập nhật việc được." | `{}` |
 | 500 | `SERVER` | `MOCK_MODE=error` | `{}` |
 
-### Ví dụ: Tuấn bắt đầu chụp GS-1023 — booking vẫn Đã đặt lịch
+### Ví dụ: Tuấn chuyển ngược việc chụp GS-1023 từ Hoàn thành về Đang làm — booking vẫn Đã đặt lịch
+
+Khách chưa trả 70% nên việc chụp chưa khoá; chuyển ngược được (C8). Từ lúc này khách chưa trả 70% được cho tới khi việc chụp lại `Hoàn thành` (A1).
 
 ```http
 PATCH /api/jobs/j-1023-shoot
@@ -176,6 +187,42 @@ Content-Type: application/json
 {"error": {"code": "VALIDATION", "message": "Dữ liệu chưa hợp lệ.", "fields": {"status": "Chọn Chưa bắt đầu, Đang làm hoặc Hoàn thành."}}}
 ```
 
+### Ví dụ: chưa chỉnh ảnh được — khách chưa chọn ảnh, chưa trả 70%
+
+```http
+PATCH /api/jobs/j-1023-edit
+Authorization: Bearer {{token:tuan}}
+Content-Type: application/json
+
+{"status": "Đang làm"}
+```
+
+```http
+HTTP/1.1 409 Conflict
+Content-Type: application/json
+
+{"error": {"code": "CONFLICT", "message": "Chưa chỉnh ảnh được: khách chưa lưu ảnh chọn và chưa thanh toán phần còn lại 70%.", "fields": {}}}
+```
+
+### Ví dụ: việc chụp GS-1020 đã khoá vì khách đã trả 70%
+
+GS-1020 (dữ liệu ban đầu, `10-photos.md`) đã trả đủ; việc chụp của Hà (`staff3`) không chuyển ngược được nữa.
+
+```http
+PATCH /api/jobs/j-1020-shoot
+Authorization: Bearer {{token:staff3}}
+Content-Type: application/json
+
+{"status": "Đang làm"}
+```
+
+```http
+HTTP/1.1 409 Conflict
+Content-Type: application/json
+
+{"error": {"code": "CONFLICT", "message": "Khách đã thanh toán phần còn lại 70%, việc Chụp ảnh của GS-1020 đã khoá.", "fields": {}}}
+```
+
 ### Ví dụ: khách không có việc được giao
 
 ```http
@@ -194,3 +241,5 @@ Content-Type: application/json
 
 - 2026-12-05 — Việc chỉnh ảnh giao cho `editStaffId` Admin chọn khi tạo booking (không còn mặc định là thợ chụp); việc makeup / chụp ảnh giao cho `makeupStaffId` / `shootStaffId`; việc còn được tạo khi Admin đổi giờ thành công cho booking `Chờ cọc 30%` đã có cọc. Lý do: PO PA#4 C11, C1.
 - 2026-12-05 — Bỏ "Hủy booking: các việc bị xoá"; việc của booking đã hủy vẫn hiện trong `GET /api/jobs` với `note` bắt đầu bằng "Booking đã hủy — ", `PATCH` → `409`, không tính vào lịch bận; bỏ dòng "Không có 409" và "404 kể cả việc của booking đã hủy". Lý do: PO PA#4 C8.
+- 2026-12-05 — Chuyển trạng thái việc theo thứ tự nào cũng được, trừ các khoá: Makeup/Chụp ảnh khoá khi khách đã trả 70%; Chỉnh ảnh khoá khi đã có link; Chỉnh ảnh chỉ sang `Đang làm`/`Hoàn thành` khi khách đã lưu ảnh chọn và trả 70%; bị khoá → `409` kèm lý do. Thêm ví dụ 409 cho việc chỉnh ảnh GS-1023 (Tuấn) và việc chụp GS-1020 (Hà, `staff3`). Lý do: PO PA#4 C8, C11.
+- 2026-12-05 — Dữ liệu ban đầu: việc chụp GS-1023 `Hoàn thành` (để G9 chạy trên seed mới). Ví dụ đổi theo: `GET /api/jobs` của Tuấn — `j-1023-shoot` thành `Hoàn thành`; ví dụ "Tuấn bắt đầu chụp GS-1023" thành "Tuấn chuyển ngược việc chụp từ Hoàn thành về Đang làm" (cùng request, cùng câu trả lời). Lý do: yêu cầu dữ liệu mẫu của nhóm; PO PA#4 A1, C8.

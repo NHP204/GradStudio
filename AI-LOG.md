@@ -837,3 +837,51 @@ nằm trong `<fieldset>`; avatar chữ cái đầu; tên khách dài xuống dò
 - Đã kiểm tra: git diff --stat chỉ README, 03, 05, 06, 07, 08, 09, 10; Select-String không còn "/result"; không có giá trị
   bí mật nào, chỉ tên biến VNP_*; node tools/contract-check.mjs không có lỗi cấu trúc (chỉ ECONNREFUSED vì chưa có server);
   [x/x] endpoint có ví dụ.
+
+## 2026-12-05 — Hợp đồng: việc nhân viên, upload và file ảnh, chọn ảnh, link, Nhận ảnh (Prompt 5, 5b)
+
+- Công cụ: Claude CLI.
+- Yêu cầu: Prompt 5 và 5b trong brief.md — README, 09-jobs, 10-photos (PO C8, C9, C10, C11, A1; rubric R5, R6, S4, S5).
+- Giữ lại (Kept):
+  - 09: chuyển trạng thái việc theo thứ tự nào cũng được, trừ các khoá — Makeup/Chụp ảnh khoá khi khách đã trả 70%; Chỉnh ảnh
+    khoá khi đã có link; Chỉnh ảnh chỉ sang Đang làm/Hoàn thành khi khách đã lưu ảnh chọn và trả 70% (về Chưa bắt đầu thì được
+    tới khi có link); việc của booking đã hủy → 409. Bảng lỗi PATCH /api/jobs/:id thêm 4 dòng 409.
+  - Upload POST /api/bookings/:code/photos: chỉ JPEG/PNG theo byte đầu (FF D8 FF / 89 50 4E 47…), không tin tên file hay
+    Content-Type; tối đa 5 MB, quá → 413 TOO_LARGE (fields.file); sai byte đầu → 400; file bị từ chối không lưu; lưu dưới tên
+    server tạo trong UPLOAD_DIR.
+  - Thêm GET /api/bookings/:code/photos/:photoId/file (khách chủ booking, nhân viên được giao, admin): Content-Type ảnh,
+    X-Content-Type-Options: nosniff, không trả SVG/HTML; không token → 401, người khác → 403, ảnh không thuộc booking → 404.
+    photo.url trỏ tới endpoint này; ghi chú front end phải tải bằng api.js rồi dùng blob URL (img src không gửi được Bearer).
+  - Chọn ảnh từ 1 đến limit (C9), chỉ ảnh của chính booking (R5), khoá ở bản lưu gần nhất lúc trả 70% (C10).
+  - PUT final-link chỉ khi đã trả đủ và việc Chỉnh ảnh Hoàn thành, khác → 409 (C11). README mục 4 ghi rõ các bước đổi trạng
+    thái booking hợp lệ, mọi bước nhảy khác → 409 (R6).
+  - README: thêm mã lỗi TOO_LARGE → 413; thêm endpoint file ảnh, 32 → 33 endpoint.
+  - Dữ liệu ban đầu: GS-1023 có việc Chụp ảnh Hoàn thành (để G9 chạy trên seed mới), Chỉnh ảnh Chưa bắt đầu; mọi ảnh xem trước
+    ban đầu (p-01…p-40, p-1020-01…08) là PNG minh hoạ do seed tạo trong UPLOAD_DIR.
+  - File mẫu mới docs/api/fixtures/photo.jpg (nội dung HTML) cho ví dụ S5.
+  - Ví dụ đã đổi: 09 — GET /api/jobs của Tuấn (j-1023-shoot → Hoàn thành); "Tuấn bắt đầu chụp GS-1023" thành "chuyển ngược
+    Hoàn thành → Đang làm" (cùng request, cùng câu trả lời). 10 — PNG 300 KB (url mới); 6 MB → 400 thay bằng 5 MB + 1 byte → 413;
+    Bảo xem bộ ảnh (42 ảnh, url mới); bước "(chuẩn bị)" giữ request, đổi lời giải thích.
+  - Ví dụ mới: 09 — chỉnh ảnh GS-1023 trước khi chọn ảnh/trả 70% → 409; staff3 chuyển ngược việc chụp GS-1020 → 409.
+    10 — PNG tên ../../index.js → 201 (S5); HTML tên photo.jpg khai image/jpeg → 400 (S5); file ảnh 200/401/403/404;
+    chọn ảnh trống → 400; ảnh của GS-1020 gửi cho GS-1023 → 400 (R5); thêm link GS-1023 → 409 (C11).
+- Đã sửa (Changed):
+  - Prompt 5: trợ lý dừng trước khi sửa, báo 4 chỗ thiếu thông tin — (1) hợp đồng chưa có mã lỗi cho 413; (2) contract-check
+    chỉ tạo được file có byte đầu PNG/PDF, đuôi khác toàn khoảng trắng, nên ví dụ "HTML tên photo.jpg" cần một file mẫu trong
+    repo, ngoài các file được phép sửa; (3) ảnh mẫu đang là .svg — SVG chứa được script, không nên trả qua endpoint ảnh;
+    (4) đổi dữ liệu ban đầu GS-1023 kéo theo ví dụ trong 09/10 ngoài phạm vi.
+  - Prompt 5b: tôi chốt cả 4 theo đề xuất — mã TOO_LARGE; tạo docs/api/fixtures/photo.jpg; ảnh mẫu là PNG; cho phép sửa 07 và
+    mọi ví dụ bị ảnh hưởng, yêu cầu liệt kê ví dụ đã đổi. Thêm yêu cầu ví dụ S5 ../../index.js (PNG {{file:anh.png:2KB}} kèm
+    filename=../../index.js).
+- Loại bỏ (Rejected): không có.
+- Tự làm (By hand): chốt 4 điểm ở Prompt 5b.
+- Ghi chú:
+  - Trợ lý giữ bước "(chuẩn bị) Tuấn đặt lại việc chụp GS-1023 Hoàn thành" trong 10: trên seed mới không đổi gì, nhưng khi
+    contract-check chạy mọi file nối tiếp trên một server, 09 chuyển việc này về Đang làm và 10 sẽ không tạo được khoản 70%.
+  - 07 không cần sửa: mọi ví dụ trong 07 dùng GS-1024, không dùng việc chụp của GS-1023.
+  - Còn lại: 09 — ví dụ GET /api/jobs của Mai và Tuấn vẫn có việc GS-1024 và câu "GS-1024 có việc từ ví dụ cọc thành công
+    trong 07", ví dụ đó đã bỏ ở Prompt 4 → xử lý cùng Prompt 7. Mock và client chưa có endpoint file ảnh, mã 413, blob URL.
+  - Quyết định của nhóm (không phải nguyên văn PO): mã TOO_LARGE, ảnh mẫu PNG trong UPLOAD_DIR, file mẫu HTML — ghi vào
+    BACKEND.md mục 6 (Uploads).
+- Đã kiểm tra: git diff --stat chỉ README, 09, 10 (3 file, +264 −28); git status có thêm docs/api/fixtures/ chưa theo dõi
+  (nhớ git add); [chạy node tools/contract-check.mjs và ghi kết quả].
