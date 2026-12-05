@@ -13,6 +13,7 @@ import { realNow } from '../config.js';
 import { toStudioIso } from '../time.js';
 import { conflict, forbidden, notFound, validationError } from '../errors.js';
 import { zodFields } from '../middleware/error.js';
+import { HHMM, isCalendarDate, minutes, toHhmm } from './clock.js';
 
 const db = { query };
 
@@ -32,15 +33,8 @@ const textBody = z.object({
   text: z.string({ error: TEXT_MESSAGE }).trim().min(1, TEXT_MESSAGE).max(1000, TEXT_MESSAGE),
 });
 
-const HHMM = /^([01][0-9]|2[0-3]):[0-5][0-9]$/;
 const PRICE_FIELDS = ['price', 'deposit', 'remainder', 'paid'];
 const EXTRAS = ['makeup', 'costume'];
-
-function isCalendarDate(value) {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
-  const date = new Date(`${value}T00:00:00Z`);
-  return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === value;
-}
 
 const bookingRequestBody = z.object({
   shootType: z.string({ error: 'Chọn loại chụp.' }).trim().min(1, 'Chọn loại chụp.'),
@@ -92,8 +86,6 @@ async function parseBookingRequest(body) {
   return { ...parsed.data, pkg };
 }
 
-const minutes = (hhmm) => Number(hhmm.slice(0, 2)) * 60 + Number(hhmm.slice(3, 5));
-const toHhmm = (total) => `${String(Math.floor(total / 60)).padStart(2, '0')}:${String(total % 60).padStart(2, '0')}`;
 
 // ------------------------------------------------------------------ đọc
 

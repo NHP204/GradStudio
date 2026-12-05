@@ -4,6 +4,7 @@ import health from './health.js';
 import auth from './auth.js';
 import catalogue from './catalogue.js';
 import conversations from './conversations.js';
+import schedule from './schedule.js';
 
 const api = Router();
 
@@ -11,5 +12,6 @@ api.use(health);
 api.use(auth);
 api.use(catalogue);
 api.use(conversations);
+api.use(schedule);
 
 export default api;

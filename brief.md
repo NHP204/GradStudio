@@ -499,3 +499,17 @@ Test 3, ca 12:00 ngày 24/10 (không có ví dụ trong hợp đồng): không s
 04-schedule.md. Thêm một dòng chú thích trong test nói rõ ca này suy từ quy tắc, không chép từ ví dụ. Các phần khác giữ nguyên.
 Chỉ sửa server/test/r1-clash.test.js.
 ````
+
+## Prompt 16 — R1: lịch, kiểm tra trùng (nửa mở, giờ mở cửa, chỉ booking đã đặt lịch chặn)
+````text
+Đọc CLAUDE.md, docs/api/README.md, docs/api/04-schedule.md, docs/pa4/po-decisions.md (C4), server/test/r1-clash.test.js.
+Làm cho mọi test trong server/test/r1-clash.test.js xanh, đúng hợp đồng 04-schedule.md.
+KHÔNG sửa server/test/, docs/api/, server/scripts/seed.js, server/db/schema.sql. Thấy sai: DỪNG và báo.
+Viết hàm kiểm tra trùng dùng chung trong server/src/services/ (các cặp sau dùng lại cho đề xuất, đổi giờ, cọc): khung nửa mở
+[start, end); chỉ booking Đã đặt lịch và khung bận cố định (busy_blocks) chặn; việc của booking Đã hủy không chặn; giờ mở cửa
+theo weekday/weekend trong settings; lý do bằng chữ đúng mẫu hợp đồng; gợi ý giờ trống theo quy tắc trong hợp đồng.
+Truy vấn chỉ $1…; zod kiểm body và query.
+Chạy npm test (TOÀN BỘ) — xanh. Seed + start + node tools/contract-check.mjs --only 04-schedule.md — 0 FAIL.
+In git diff --stat và git diff -- server/test docs/api (phải TRỐNG). Liệt kê điểm bạn tự quyết. Không commit.
+
+````

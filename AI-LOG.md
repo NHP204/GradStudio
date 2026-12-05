@@ -1244,3 +1244,35 @@ nằm trong `<fieldset>`; avatar chữ cái đầu; tên khách dài xuống dò
   - đọc test theo checklist.
 - Đã kiểm tra: chạy r1-clash.test.js trên gradstudio_test — đỏ 6/6, lý do 404 (chưa có /api/schedule, /api/schedule/check);
   không lỗi cú pháp hay kết nối.
+
+  ## 2026-12-05 — R1: lịch và kiểm tra trùng (Prompt 16)
+
+- Công cụ: Claude CLI.
+- Yêu cầu: Prompt 16 trong brief.md — làm server/test/r1-clash.test.js xanh, đúng docs/api/04-schedule.md; không sửa test,
+  hợp đồng, seed, schema.
+- Giữ lại (Kept): GET /api/schedule, POST /api/schedule/check; hàm kiểm tra trùng dùng chung trong services/; services/clock.js.
+  - Khung nửa mở [start, end): chạm nhau không trùng (C4).
+  - Chỉ booking Đã đặt lịch và busy_blocks làm bận; Chờ cọc 30%, Đã hủy, Hoàn thành, đề xuất giờ thì không.
+  - Giờ mở cửa lấy từ settings, tách ngày thường và cuối tuần.
+  - Câu lý do đúng mẫu hợp đồng, câu giờ mở cửa đứng trước; booking ghi mã trong ngoặc, khung bận cố định ghi nhãn.
+  - Gợi ý: tối đa 3, bước 60 phút, gần nhất trước, bằng nhau thì sớm hơn trước, cùng người và phòng, trong giờ mở cửa.
+  - zod kiểm body và query; SQL chỉ dùng $1….
+  Đồng ý các điểm trợ lý tự quyết:
+  - nhãn khung bận: Makeup/Chụp <tiêu đề hoặc loại chụp> · <mã>; phòng chỉ ghi mã booking;
+  - khung lấn sang ngày khác ghi "hôm trước"/"hôm sau" trong câu lý do (hợp đồng không có mẫu);
+  - makeup và chụp cùng ngoài giờ thì gộp vào một câu, nối bằng "và";
+  - câu lỗi từng trường theo mock; câu 403 của GET /api/schedule tự đặt "Chỉ Admin được xem lịch nhân viên và phòng." (hợp đồng
+    không ghi);
+  - gom tiện ích giờ vào services/clock.js, services/conversations.js chỉ đổi import, không đổi hành vi.
+- Đã sửa (Changed): trợ lý tự phát hiện khi gửi tay các ca lỗi, không test nào bắt được, và tự sửa trong lượt:
+  - đã trả 400 cho makeup bắt đầu trước 00:00 và buổi chụp qua nửa đêm, trong khi hợp đồng ghi slot ngoài giờ là 200
+    clash: true kèm lý do — đã bỏ hai lỗi 400;
+  - giờ có phút 15 làm báo thừa lỗi staffIds, vì chỉ xét makeup khi cả body hợp lệ — đã sửa để xét theo extras gửi lên.
+- Loại bỏ (Rejected): không có.
+- Tự làm (By hand): xem lại chỗ chưa thống nhất ở POST /api/booking-requests (makeup trước 00:00 → 400); quyết định bỏ lỗi đó
+  trong commit riêng sau commit này (Prompt 16b).
+- Ghi chú: trợ lý kiểm cổng 3001 trống trước khi start và chỉ dừng tiến trình của mình.
+- Đã kiểm tra:
+  - git diff -- server/test docs/api trống;
+  - npm test toàn bộ trên gradstudio_test xanh <24/24>;
+  - contract-check --only 04-schedule.md trên seed mới 0 FAIL.
