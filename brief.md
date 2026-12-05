@@ -88,3 +88,86 @@ Sửa docs/api/README.md, 04-schedule.md, 05-proposals.md, 06-bookings.md, 11-ad
 5. Đổi reminderHoursBefore chỉ áp dụng cho nhắc tạo sau đó (C13).
 6. Sửa ví dụ trong 11-admin.md cho dạng cài đặt mới (thành công và 400 khi close trước open).
 ````
+
+## Prompt 4 — Hợp đồng: booking và thanh toán VNPay sandbox
+````text
+Đọc CLAUDE.md, docs/api/ (tất cả), docs/pa3/po-decisions.md, docs/pa4/po-decisions.md, docs/pa4/rubric.pdf.
+Chỉ sửa các file nêu dưới đây. KHÔNG sửa mock/, client/, server/. Không ghi giá trị bí mật nào, chỉ tên biến.
+Mỗi file sửa: thêm dòng vào "## Changes" — ngày, thay đổi gì, vì sao (trích mã quyết định, vd. "PO PA#4 C2").
+Nếu hai quyết định mâu thuẫn hoặc thiếu thông tin: DỪNG và liệt kê cho tôi, không tự chọn.
+Cuối cùng in git diff --stat và danh sách điểm bạn tự quyết. Không commit.
+Sửa docs/api/README.md, 06-bookings.md, 07-payments.md (và 10-photos.md nếu có ví dụ trả 70% dùng endpoint cũ).
+BOOKING
+1. POST /api/bookings: body thêm người cho từng việc — makeupStaffId (nếu có extra makeup), shootStaffId, editStaffId
+   (người chỉnh ảnh, có thể là thợ chụp), roomId; lấy giờ từ đề xuất đã đồng ý. Gói và giá khóa từ lúc tạo (R3).
+   Ba việc (makeup, chụp, chỉnh ảnh) được tạo khi booking sang Đã đặt lịch (C11).
+2. PATCH /api/bookings/:code đổi giờ: chỉ khi booking Chờ cọc 30% hoặc Đã đặt lịch VÀ việc chụp ảnh chưa Đang làm/Hoàn thành;
+   khác → 409 (C7). Kiểm tra trùng và giờ mở cửa ở giờ mới (R1, R7). Có khoản Chờ thanh toán còn hạn → 409, nói khách đang
+   thanh toán và đến mấy giờ thì đổi được (C3).
+   Booking Chờ cọc 30% đã có khoản cọc Đã thanh toán (trường hợp giờ bị chiếm, PO #8): đổi giờ thành công và còn trống →
+   sang Đã đặt lịch bằng khoản cọc đã nhận, tạo việc và nhắc lịch như khi cọc thành công (C1). Không có request nào đặt
+   thẳng trạng thái Đã đặt lịch.
+3. POST /api/bookings/:code/cancel: có khoản Chờ thanh toán còn hạn → 409 kèm giờ hủy được (C2).
+THANH TOÁN (VNPay sandbox)
+4. POST /api/bookings/:code/payments {kind "deposit"|"remainder"} → 201 { payment {id, bookingCode, kind, amount,
+   status "Chờ thanh toán", expiresAt}, redirectUrl }. amount do server tính (R3); body có amount/price → 400.
+   redirectUrl = VNP_URL kèm tham số đã ký (vnp_Amount = amount×100, vnp_ReturnUrl = VNP_RETURN_URL,
+   vnp_TxnRef duy nhất mỗi lần thử, vnp_CreateDate/vnp_ExpireDate theo ĐỒNG HỒ THẬT, hạn 15 phút — không theo APP_NOW).
+   Trong ví dụ ghi "redirectUrl": "…", "expiresAt": "…".
+5. BỎ POST /api/payments/:id/result. THÊM POST /api/payments/vnpay-return, body { params: {…toàn bộ vnp_*…} }.
+   Kiểm thứ tự: thiếu/sai vnp_SecureHash (HMAC-SHA512, VNP_HASH_SECRET, tham số sắp xếp theo tên) → 400
+   fields.vnp_SecureHash; vnp_TmnCode sai → 400; vnp_TxnRef không ứng với lần thanh toán nào → 404; vnp_Amount khác
+   amount×100 → 400. Chữ ký đúng: ResponseCode "00" và TransactionStatus "00" → thành công, khác → Thất bại (không đổi gì).
+   Cùng kết quả gửi lần hai → 200 với cùng kết quả (hoặc 409), không đổi gì, không bao giờ 500 (R8).
+   Cọc thành công: kiểm lại người/phòng (R4) → Đã đặt lịch, tạo 3 việc, tạo nhắc lịch; giờ đã bị chiếm → vẫn Chờ cọc 30%,
+   khoản cọc Đã thanh toán, slotHeld false, reason (PO #8, C1). Kết quả đến sau khi khoản đã hết hạn: thất bại → bỏ qua;
+   thành công → ghi nhận khoản Đã thanh toán, booking không đổi (C2). Booking đã hủy: ghi nhận khoản, giữ Đã hủy (C2).
+   Trả { payment, booking {code,status,payments}, slotHeld, reason, message }.
+6. Khoản Chờ thanh toán quá hạn chưa có kết quả → tính là Thất bại (C2).
+7. Ví dụ: ghi rõ "kết quả thành công cần chữ ký thật của VNPay nên chỉ thể hiện bằng các lần bị từ chối".
+   Có ví dụ: tạo thanh toán cọc (201); vnpay-return thiếu chữ ký (400); chữ ký sai (400); đang có khoản còn hạn mà
+   admin hủy/đổi giờ (409).
+Trong 07-payments.md ghi rõ: kiểm tra lại khi cọc thành công chỉ xét người và phòng, KHÔNG xét giờ mở cửa (PO C4).
+````
+
+## Prompt 4b — Chốt các điểm của Prompt 4
+````text 
+Chốt:
+1. (a) Theo nguyên văn PO C2: kết quả đến sau khi khoản hết hạn — booking chưa hủy → 409, không đổi gì, message nói khoản
+   đã hết hạn, hãy tạo lần thanh toán mới; booking đã hủy → ghi nhận khoản Đã thanh toán, booking giữ Đã hủy. Ghi trong
+   07 lý do: vnp_ExpireDate gửi VNPay bằng đúng hạn 15 phút nên cổng không nhận tiền sau hạn.
+2. (a) makeupStaffId, shootStaffId, roomId phải trùng đề xuất đã đồng ý, khác → 409 (như packageId/extras). editStaffId mới.
+3. Theo đề xuất: editStaffId là nhân viên bất kỳ có skill = photographer; id lạ hoặc sai kỹ năng → 400 fields.editStaffId.
+4. (a) Đang có khoản Chờ thanh toán còn hạn cùng loại → 409 "Bạn đang có một lần thanh toán đến HH:MM". Ghi chú: khách bấm
+   Hủy trên trang VNPay thì kết quả thất bại về ngay và khoản được giải phóng.
+5. (a) POST /api/payments/vnpay-return không cần token; chữ ký là bằng chứng.
+6. (a) Định nghĩa thêm trong dữ liệu ban đầu (và ghi trong 10-photos.md, phần dữ liệu ban đầu) booking GS-1020 của
+   customer2 (Hồ Gia Bảo): gói Chân dung/CV, hội thoại riêng c-bao-cv (Đã chốt lịch), Đã đặt lịch, cọc và 70% đều
+   Đã thanh toán, danh sách ảnh đã lưu và đã khóa, việc chụp và chỉnh ảnh Hoàn thành, chưa có finalLink, đủ ảnh xem trước.
+   Chuyển các ví dụ khóa ảnh (409), thêm link (200), Nhận ảnh (200 → Hoàn thành, hội thoại Hoàn thành), Nhận ảnh lần hai (409)
+   sang GS-1020. Ví dụ trả 70% của GS-1023: tạo khoản 201 rồi các lần bị từ chối ở vnpay-return. Ghi rõ trong Changes.
+Cho phép sửa thêm: 09-jobs.md (việc chỉnh ảnh giao cho editStaffId — C11); 08-reminders.md (C1: tạo nhắc khi admin đổi giờ
+thành công cho booking Chờ cọc đã có cọc Đã thanh toán); 07-payments.md (A1: 70% chỉ khi việc chụp ảnh Hoàn thành và đã lưu
+ảnh chọn). Trong 07 ghi rõ: kiểm tra lại khi cọc thành công chỉ xét người và phòng, KHÔNG xét giờ mở cửa (C4).
+Đồng ý các điểm bạn tự quyết, TRỪ vnp_TxnRef: KHÔNG dùng PAY-n vì seed lại sẽ lặp mã và VNPay sandbox có thể từ chối mã đơn
+trùng. vnp_TxnRef phải duy nhất toàn cục, tách khỏi id khoản (vd. "<paymentId>-<thời gian thật theo ms>" hoặc chuỗi ngẫu nhiên),
+lưu trong khoản thanh toán để tra ngược khi nhận kết quả.
+Quyết định 1, 4, 6 ghi là quyết định của nhóm khi áp dụng PO (6 là dữ liệu mẫu). Sửa xong in git diff --stat. Không commit.
+````
+
+## Prompt 4c — Sửa thêm sau Prompt 4
+````text
+Đồng ý các điểm bạn tự quyết 1, 2, 3, 5, 6. Sửa thêm:
+1. Điểm 4: "đến sau hạn" tính theo vnp_PayDate (nằm trong phần được ký, giờ GMT+7 dạng yyyyMMddHHmmss), so với expiresAt
+   của khoản: vnp_PayDate ≤ expiresAt → xử lý bình thường dù server nhận kết quả muộn; vnp_PayDate > expiresAt → như
+   "đến sau hạn" đã chốt (booking chưa hủy → 409; đã hủy → ghi nhận, giữ Đã hủy). Ghi lý do trong 07: tránh trường hợp tiền đã
+   trừ trong hạn mà kết quả về chậm bị từ chối (PO C2).
+2. Cho phép sửa ngoài phạm vi, mỗi file một dòng ## Changes:
+   - 05-proposals.md: ví dụ POST /api/bookings (dòng ~117) thêm "makeupStaffId": "u-mai", "shootStaffId": "u-tuan",
+     "editStaffId": "u-tuan", "roomId": "room-b" để vẫn ra 409 "Khách chưa đồng ý" chứ không phải 400.
+   - 03-conversations.md: ví dụ admin xem danh sách: 7 hội thoại (thêm c-bao-cv của GS-1020).
+   - 09-jobs.md: bỏ "Hủy booking: các việc bị xoá"; thay bằng C8 — việc vẫn hiện trong GET /api/jobs với ghi chú
+     "Booking đã hủy", cập nhật → 409, không tính vào lịch bận.
+3. Để lại, KHÔNG làm lần này: 07 tự tạo GS-1024 trên seed mới (Prompt 7); quy tắc C11 cho thêm link trong 10 (Prompt 5).
+In git diff --stat. Không commit.
+````

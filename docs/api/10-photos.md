@@ -10,12 +10,29 @@ Dạng lỗi, mã lỗi, token, tên trạng thái: xem `README.md` mục 2, 3, 
 - **Link file hoàn thiện:** Admin thêm hoặc thay khi booking chưa `Đã hủy`.
 - **Nhận ảnh:** khách bấm khi phần còn lại `Đã thanh toán` **và** booking đã có `finalLink`. Thành công → booking `Hoàn thành`, hội thoại gắn với booking `Hoàn thành` (PO #4).
 - Ảnh mẫu trong mock là hình minh hoạ, không ảnh người thật; mỗi ảnh có `alt`.
+- **Trả 70%** cần kết quả thành công có chữ ký thật của VNPay (`07-payments.md`), nên trong file này chỉ thể hiện bằng các lần bị từ chối. Các ví dụ cần booking đã trả đủ (khoá ảnh, thêm link, Nhận ảnh) dùng **GS-1020** của dữ liệu ban đầu.
+
+### Dữ liệu ban đầu dùng trong file này
+
+Ngoài GS-1023 (Bảo, Kỷ yếu lớp, `Đã đặt lịch`, cọc `Đã thanh toán`, 70% `Chưa thanh toán`, 40 ảnh `p-01`…`p-40`, chưa chọn ảnh), dữ liệu ban đầu có **GS-1020** — booking thứ hai của `customer2` (Hồ Gia Bảo), đã trả đủ, chưa nhận ảnh:
+
+| Mục | Giá trị |
+|---|---|
+| Booking | `GS-1020`, `Đã đặt lịch`, Gói Chân dung CV (`pkg-cv-co-ban`, 60 phút, 5 ảnh chỉnh, 690.000đ), `shootType` `Chân dung CV`, không extras |
+| Lịch | 17/10/2026 (Thứ Bảy), chụp 09:00–10:00, thợ chụp Hà (`u-ha`), Phòng A |
+| Thanh toán | cọc 207.000đ và 70% 483.000đ đều `Đã thanh toán` (`paid` = 690.000); không có lần thanh toán `PAY-n` nào |
+| Hội thoại | `c-bao-cv` riêng của Bảo, `Đã chốt lịch`, `bookingId` = `GS-1020`, tin mới nhất lúc `2026-10-12T21:00:00+07:00` |
+| Việc | `j-1020-shoot` và `j-1020-edit`, cả hai của Hà, cả hai `Hoàn thành` |
+| Ảnh xem trước | 8 ảnh `p-1020-01`…`p-1020-08` (hình minh hoạ) |
+| Ảnh chọn | `p-1020-01`…`p-1020-05` (đủ 5), `locked: true` |
+| Link file | `finalLink` = `null` |
+| Nhắc lịch | `r-GS-1020`, `Đã gửi` (`08-reminders.md`) |
 
 ### Đối tượng `photo`
 
 | Trường | Kiểu | Ý nghĩa |
 |---|---|---|
-| `id` | string | `p-01`, `p-02`, … ; ảnh tải lên lấy số tiếp theo (`p-41`) |
+| `id` | string | `p-01`, `p-02`, … ; ảnh tải lên lấy số tiếp theo (`p-41`). Ảnh của GS-1020 trong dữ liệu ban đầu: `p-1020-01`…`p-1020-08` |
 | `url` | string | đường dẫn tương đối tới ảnh xem trước |
 | `alt` | string | mô tả ảnh |
 
@@ -246,9 +263,30 @@ Content-Type: application/json
 {"error": {"code": "CONFLICT", "message": "Chưa nhận ảnh được: chưa thanh toán phần còn lại 70% và studio chưa thêm link file hoàn thiện.", "fields": {}}}
 ```
 
-### Ví dụ: Bảo tạo lần thanh toán phần còn lại
+### Ví dụ (chuẩn bị): Tuấn cập nhật việc chụp GS-1023 Hoàn thành
 
-`POST /api/bookings/:code/payments` và `POST /api/payments/:id/result` được mô tả trong `07-payments.md`.
+Trả 70% cần việc chụp ảnh `Hoàn thành` và đã lưu ảnh chọn (A1, `07-payments.md`). Dữ liệu ban đầu có việc chụp GS-1023 `Chưa bắt đầu`, nên request này tạo trạng thái đó qua API (`PATCH /api/jobs/:id`, `09-jobs.md`). Ảnh chọn đã lưu ở ví dụ "chọn đúng 30 ảnh" phía trên.
+
+```http
+PATCH /api/jobs/j-1023-shoot
+Authorization: Bearer {{token:tuan}}
+Content-Type: application/json
+
+{"status": "Hoàn thành"}
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+{"job": {"id": "j-1023-shoot", "bookingCode": "GS-1023", "kind": "Chụp ảnh", "date": "2026-10-24", "start": "10:00", "end": "12:00", "place": "Phòng A",
+   "customer": {"id": "u-bao", "name": "Hồ Gia Bảo"}, "note": "Chụp kỷ yếu lớp 12A3 — Gói Kỷ yếu lớp · 35 học sinh.", "status": "Hoàn thành"},
+ "booking": {"code": "GS-1023", "status": "Đã đặt lịch"}}
+```
+
+### Ví dụ: Bảo tạo lần thanh toán phần còn lại cho GS-1023
+
+`POST /api/bookings/:code/payments` và `POST /api/payments/vnpay-return` được mô tả trong `07-payments.md`. Trên seed mới đây là lần thanh toán đầu tiên (`PAY-1`).
 
 ```http
 POST /api/bookings/GS-1023/payments
@@ -262,39 +300,52 @@ Content-Type: application/json
 HTTP/1.1 201 Created
 Content-Type: application/json
 
-{"payment": {"id": "PAY-3", "bookingCode": "GS-1023", "kind": "remainder", "amount": 8575000, "status": "Chờ thanh toán"},
- "redirectUrl": "/test-payment/PAY-3"}
+{"payment": {"id": "…", "bookingCode": "GS-1023", "kind": "remainder", "amount": 8575000, "status": "Chờ thanh toán", "expiresAt": "…"},
+ "redirectUrl": "…"}
 ```
 
-### Ví dụ: phần còn lại thành công — booking vẫn Đã đặt lịch, danh sách ảnh khoá
+### Ví dụ: kết quả 70% thiếu chữ ký — bị từ chối
+
+Kết quả thành công cần chữ ký thật của VNPay nên chỉ thể hiện bằng các lần bị từ chối; GS-1023 giữ nguyên 70% `Chưa thanh toán`, danh sách ảnh chưa khoá.
 
 ```http
-POST /api/payments/PAY-3/result
+POST /api/payments/vnpay-return
+Content-Type: application/json
+
+{"params": {"vnp_Amount": "857500000", "vnp_BankCode": "NCB", "vnp_OrderInfo": "Thanh toan 70% GS-1023", "vnp_PayDate": "20261023150000", "vnp_ResponseCode": "00", "vnp_TmnCode": "DEMOTMN1", "vnp_TransactionNo": "14000002", "vnp_TransactionStatus": "00", "vnp_TxnRef": "PAY-1-1792742400000"}}
+```
+
+```http
+HTTP/1.1 400 Bad Request
+Content-Type: application/json
+
+{"error": {"code": "VALIDATION", "message": "Dữ liệu chưa hợp lệ.", "fields": {"vnp_SecureHash": "Thiếu chữ ký VNPay."}}}
+```
+
+### Ví dụ: kết quả 70% chữ ký sai — bị từ chối, không đổi gì
+
+```http
+POST /api/payments/vnpay-return
+Content-Type: application/json
+
+{"params": {"vnp_Amount": "857500000", "vnp_BankCode": "NCB", "vnp_OrderInfo": "Thanh toan 70% GS-1023", "vnp_PayDate": "20261023150000", "vnp_ResponseCode": "00", "vnp_TmnCode": "DEMOTMN1", "vnp_TransactionNo": "14000002", "vnp_TransactionStatus": "00", "vnp_TxnRef": "PAY-1-1792742400000", "vnp_SecureHashType": "HmacSHA512", "vnp_SecureHash": "deadbeef"}}
+```
+
+```http
+HTTP/1.1 400 Bad Request
+Content-Type: application/json
+
+{"error": {"code": "VALIDATION", "message": "Dữ liệu chưa hợp lệ.", "fields": {"vnp_SecureHash": "Chữ ký VNPay không hợp lệ."}}}
+```
+
+### Ví dụ: đổi danh sách sau khi đã trả 70% — GS-1020 bị khoá
+
+```http
+PUT /api/bookings/GS-1020/selection
 Authorization: Bearer {{token:customer2}}
 Content-Type: application/json
 
-{"outcome": "success"}
-```
-
-```http
-HTTP/1.1 200 OK
-Content-Type: application/json
-
-{"payment": {"id": "PAY-3", "bookingCode": "GS-1023", "kind": "remainder", "amount": 8575000, "status": "Thành công"},
- "booking": {"code": "GS-1023", "status": "Đã đặt lịch",
-   "payments": {"deposit": {"amount": 3675000, "status": "Đã thanh toán"}, "remainder": {"amount": 8575000, "status": "Đã thanh toán"}}},
- "slotHeld": true, "reason": null,
- "message": "Thanh toán thành công. Danh sách ảnh đã chọn được khoá."}
-```
-
-### Ví dụ: đổi danh sách sau khi đã trả — bị khoá
-
-```http
-PUT /api/bookings/GS-1023/selection
-Authorization: Bearer {{token:customer2}}
-Content-Type: application/json
-
-{"photoIds": ["p-02", "p-03", "p-04", "p-05", "p-06", "p-07", "p-08", "p-09", "p-10", "p-11", "p-12", "p-13", "p-14", "p-15", "p-16", "p-17", "p-18", "p-19", "p-20", "p-21", "p-22", "p-23", "p-24", "p-25", "p-26", "p-27", "p-28", "p-29", "p-30", "p-31"]}
+{"photoIds": ["p-1020-04", "p-1020-05", "p-1020-06", "p-1020-07", "p-1020-08"]}
 ```
 
 ```http
@@ -349,14 +400,16 @@ Content-Type: application/json
 {"error": {"code": "VALIDATION", "message": "Dữ liệu chưa hợp lệ.", "fields": {"url": "Link phải bắt đầu bằng https://"}}}
 ```
 
-### Ví dụ: Admin Thảo thêm link file cho GS-1023
+### Ví dụ: Admin Thảo thêm link file cho GS-1020
+
+GS-1020 đã trả đủ và việc chỉnh ảnh đã `Hoàn thành` (*Dữ liệu ban đầu*).
 
 ```http
-PUT /api/bookings/GS-1023/final-link
+PUT /api/bookings/GS-1020/final-link
 Authorization: Bearer {{token:thao}}
 Content-Type: application/json
 
-{"url": "https://drive.example.com/gradstudio/GS-1023"}
+{"url": "https://drive.example.com/gradstudio/GS-1020"}
 ```
 
 ```http
@@ -364,15 +417,15 @@ HTTP/1.1 200 OK
 Content-Type: application/json
 
 {"booking": {
-  "code": "GS-1023", "status": "Đã đặt lịch",
-  "customer": {"id": "u-bao", "name": "Hồ Gia Bảo"}, "conversationId": "c-bao",
-  "package": {"id": "pkg-ky-yeu-lop", "name": "Gói Kỷ yếu lớp · 35 học sinh", "durationMinutes": 120, "editedPhotos": 30},
-  "shootType": "Kỷ yếu lớp", "extras": ["makeup"], "date": "2026-10-24",
-  "makeup": {"start": "08:00", "end": "12:00", "staff": {"id": "u-mai", "name": "Mai"}},
-  "shoot": {"start": "10:00", "end": "12:00", "staff": {"id": "u-tuan", "name": "Tuấn"}, "room": {"id": "room-a", "name": "Phòng A"}},
-  "price": 12250000, "deposit": 3675000, "remainder": 8575000, "paid": 12250000,
-  "payments": {"deposit": {"amount": 3675000, "status": "Đã thanh toán"}, "remainder": {"amount": 8575000, "status": "Đã thanh toán"}},
-  "finalLink": "https://drive.example.com/gradstudio/GS-1023"
+  "code": "GS-1020", "status": "Đã đặt lịch",
+  "customer": {"id": "u-bao", "name": "Hồ Gia Bảo"}, "conversationId": "c-bao-cv",
+  "package": {"id": "pkg-cv-co-ban", "name": "Gói Chân dung CV", "durationMinutes": 60, "editedPhotos": 5},
+  "shootType": "Chân dung CV", "extras": [], "date": "2026-10-17",
+  "makeup": null,
+  "shoot": {"start": "09:00", "end": "10:00", "staff": {"id": "u-ha", "name": "Hà"}, "room": {"id": "room-a", "name": "Phòng A"}},
+  "price": 690000, "deposit": 207000, "remainder": 483000, "paid": 690000,
+  "payments": {"deposit": {"amount": 207000, "status": "Đã thanh toán"}, "remainder": {"amount": 483000, "status": "Đã thanh toán"}},
+  "finalLink": "https://drive.example.com/gradstudio/GS-1020"
 }}
 ```
 
@@ -390,10 +443,10 @@ Content-Type: application/json
 {"error": {"code": "FORBIDDEN", "message": "Bạn không có quyền xem ảnh của booking này.", "fields": {}}}
 ```
 
-### Ví dụ: Bảo Nhận ảnh — GS-1023 và c-bao Hoàn thành
+### Ví dụ: Bảo Nhận ảnh — GS-1020 và c-bao-cv Hoàn thành
 
 ```http
-POST /api/bookings/GS-1023/receive
+POST /api/bookings/GS-1020/receive
 Authorization: Bearer {{token:customer2}}
 ```
 
@@ -402,23 +455,23 @@ HTTP/1.1 200 OK
 Content-Type: application/json
 
 {"booking": {
-  "code": "GS-1023", "status": "Hoàn thành",
-  "customer": {"id": "u-bao", "name": "Hồ Gia Bảo"}, "conversationId": "c-bao",
-  "package": {"id": "pkg-ky-yeu-lop", "name": "Gói Kỷ yếu lớp · 35 học sinh", "durationMinutes": 120, "editedPhotos": 30},
-  "shootType": "Kỷ yếu lớp", "extras": ["makeup"], "date": "2026-10-24",
-  "makeup": {"start": "08:00", "end": "12:00", "staff": {"id": "u-mai", "name": "Mai"}},
-  "shoot": {"start": "10:00", "end": "12:00", "staff": {"id": "u-tuan", "name": "Tuấn"}, "room": {"id": "room-a", "name": "Phòng A"}},
-  "price": 12250000, "deposit": 3675000, "remainder": 8575000, "paid": 12250000,
-  "payments": {"deposit": {"amount": 3675000, "status": "Đã thanh toán"}, "remainder": {"amount": 8575000, "status": "Đã thanh toán"}},
-  "finalLink": "https://drive.example.com/gradstudio/GS-1023"
+  "code": "GS-1020", "status": "Hoàn thành",
+  "customer": {"id": "u-bao", "name": "Hồ Gia Bảo"}, "conversationId": "c-bao-cv",
+  "package": {"id": "pkg-cv-co-ban", "name": "Gói Chân dung CV", "durationMinutes": 60, "editedPhotos": 5},
+  "shootType": "Chân dung CV", "extras": [], "date": "2026-10-17",
+  "makeup": null,
+  "shoot": {"start": "09:00", "end": "10:00", "staff": {"id": "u-ha", "name": "Hà"}, "room": {"id": "room-a", "name": "Phòng A"}},
+  "price": 690000, "deposit": 207000, "remainder": 483000, "paid": 690000,
+  "payments": {"deposit": {"amount": 207000, "status": "Đã thanh toán"}, "remainder": {"amount": 483000, "status": "Đã thanh toán"}},
+  "finalLink": "https://drive.example.com/gradstudio/GS-1020"
  },
- "conversation": {"id": "c-bao", "status": "Hoàn thành", "updatedAt": "2026-10-20T20:15:00+07:00"}}
+ "conversation": {"id": "c-bao-cv", "status": "Hoàn thành", "updatedAt": "2026-10-12T21:00:00+07:00"}}
 ```
 
 ### Ví dụ: Nhận ảnh lần hai
 
 ```http
-POST /api/bookings/GS-1023/receive
+POST /api/bookings/GS-1020/receive
 Authorization: Bearer {{token:customer2}}
 ```
 
@@ -426,9 +479,11 @@ Authorization: Bearer {{token:customer2}}
 HTTP/1.1 409 Conflict
 Content-Type: application/json
 
-{"error": {"code": "CONFLICT", "message": "Booking GS-1023 đã Hoàn thành.", "fields": {}}}
+{"error": {"code": "CONFLICT", "message": "Booking GS-1020 đã Hoàn thành.", "fields": {}}}
 ```
 
 ## Changes
 
 - 2026-12-05 — Ví dụ: tên tài khoản trong `Authorization: Bearer` đổi từ `bao` thành `customer2` (9 chỗ); vẫn là tài khoản Hồ Gia Bảo (`u-bao`), chỉ đổi tên trong ví dụ. Lý do: rubric PA#4 mục *Demo accounts* đặt tên `customer2` cho khách thứ hai; không có mã PO nào quy định.
+- 2026-12-05 — Thêm mục *Dữ liệu ban đầu dùng trong file này* với **GS-1020** (Bảo, Gói Chân dung CV, hội thoại riêng `c-bao-cv` `Đã chốt lịch`, `Đã đặt lịch`, cọc và 70% `Đã thanh toán`, ảnh chọn `p-1020-01`…`p-1020-05` đã khoá, việc chụp và chỉnh ảnh của Hà `Hoàn thành`, chưa có `finalLink`, 8 ảnh xem trước). Chuyển các ví dụ khoá ảnh (409), thêm link (200), Nhận ảnh (200 → GS-1020 và `c-bao-cv` `Hoàn thành`), Nhận ảnh lần hai (409) từ GS-1023 sang GS-1020. Lý do: quyết định của nhóm (dữ liệu mẫu) khi áp dụng rubric PA#4 R8 — kết quả VNPay thành công cần chữ ký thật nên GS-1023 không tới được trạng thái "đã trả 70%" bằng request trên seed mới.
+- 2026-12-05 — Ví dụ trả 70% của GS-1023: bỏ `POST /api/payments/:id/result`; thêm request chuẩn bị (Tuấn đặt việc chụp `Hoàn thành`, PO PA#4 A1), tạo lần thanh toán `remainder` → `201` (thêm `expiresAt`, `redirectUrl` VNPay), rồi hai lần `POST /api/payments/vnpay-return` bị từ chối (thiếu chữ ký, chữ ký sai → `400`). Lý do: rubric PA#4 R8; PO PA#4 A1.

@@ -4,12 +4,12 @@ Dạng lỗi, mã lỗi, token, tên trạng thái: xem `README.md` mục 2, 3, 
 
 ## Quy tắc chung
 
-- **Tạo khi** booking thành `Đã đặt lịch` (cọc thành công và giữ được chỗ, `07-payments.md`). Mỗi booking có một việc chụp ảnh, một việc chỉnh ảnh, và một việc makeup nếu `extras` có `makeup`. Việc chụp ảnh và chỉnh ảnh giao cho thợ chụp của booking; việc makeup giao cho nhân viên makeup.
+- **Tạo khi** booking thành `Đã đặt lịch` (cọc thành công và giữ được chỗ, `07-payments.md`; hoặc Admin đổi giờ thành công cho booking đã có cọc, C1, `06-bookings.md`). Mỗi booking có một việc chụp ảnh, một việc chỉnh ảnh, và một việc makeup nếu `extras` có `makeup`. Mỗi việc giao cho người Admin chọn khi tạo booking (C11): makeup → `makeupStaffId`, chụp ảnh → `shootStaffId`, chỉnh ảnh → `editStaffId` (nhân viên `photographer`, có thể là chính thợ chụp; GS-1024: Tuấn).
 - **Ba trạng thái**, dùng chung cho mọi loại việc (PO #2): `Chưa bắt đầu`, `Đang làm`, `Hoàn thành`. Đổi được giữa ba giá trị theo mọi chiều.
 - **Nhân viên chỉ cập nhật việc của mình** (PO #2): việc của người khác → `403`.
 - **Trạng thái việc không đổi trạng thái booking** (PO #2): booking chỉ sang `Hoàn thành` qua Nhận ảnh (`10-photos.md`).
 - **Đổi giờ booking** (`PATCH /api/bookings/:code`): `date`, `start`, `end`, `place` của việc được tính lại; đổi người thì việc chuyển sang người mới (PO #5).
-- **Hủy booking:** các việc của booking bị xoá, không còn trong danh sách.
+- **Hủy booking** (C8): các việc của booking **vẫn hiện** trong `GET /api/jobs` của nhân viên, `note` bắt đầu bằng `"Booking đã hủy — "`, `status` giữ nguyên lúc hủy. Việc của booking đã hủy **không cập nhật được** (`PATCH` → `409`) và **không tính vào lịch bận** (người và phòng đã được nhả, `04-schedule.md`).
 
 ### Đối tượng `job`
 
@@ -111,7 +111,7 @@ Chỉ `status` đổi được; trường khác trong body bị bỏ qua.
 | `job` | object | `job` sau khi cập nhật |
 | `booking` | object | `{code, status}` của booking — để thấy trạng thái booking **không đổi** |
 
-**Lỗi** — thứ tự `401` → `403` (vai trò) → `404` → `403` (không phải việc của mình) → `400`:
+**Lỗi** — thứ tự `401` → `403` (vai trò) → `404` → `403` (không phải việc của mình) → `400` → `409`:
 
 | HTTP | `code` | Khi nào | `fields` |
 |---|---|---|---|
@@ -119,10 +119,9 @@ Chỉ `status` đổi được; trường khác trong body bị bỏ qua.
 | 400 | `VALIDATION` | `status` thiếu, không phải string, hoặc khác ba giá trị | `status` |
 | 401 | `UNAUTHENTICATED` | thiếu hoặc sai token | `{}` |
 | 403 | `FORBIDDEN` | vai trò không phải `staff`, hoặc việc giao cho người khác | `{}` |
-| 404 | `NOT_FOUND` | không có việc với `id` đó (kể cả việc của booking đã hủy) | `{}` |
+| 404 | `NOT_FOUND` | không có việc với `id` đó | `{}` |
+| 409 | `CONFLICT` | việc của booking đã hủy (C8) — "Booking GS-xxxx đã hủy, không cập nhật việc được." | `{}` |
 | 500 | `SERVER` | `MOCK_MODE=error` | `{}` |
-
-Không có 409.
 
 ### Ví dụ: Tuấn bắt đầu chụp GS-1023 — booking vẫn Đã đặt lịch
 
@@ -192,3 +191,6 @@ Content-Type: application/json
 ```
 
 ## Changes
+
+- 2026-12-05 — Việc chỉnh ảnh giao cho `editStaffId` Admin chọn khi tạo booking (không còn mặc định là thợ chụp); việc makeup / chụp ảnh giao cho `makeupStaffId` / `shootStaffId`; việc còn được tạo khi Admin đổi giờ thành công cho booking `Chờ cọc 30%` đã có cọc. Lý do: PO PA#4 C11, C1.
+- 2026-12-05 — Bỏ "Hủy booking: các việc bị xoá"; việc của booking đã hủy vẫn hiện trong `GET /api/jobs` với `note` bắt đầu bằng "Booking đã hủy — ", `PATCH` → `409`, không tính vào lịch bận; bỏ dòng "Không có 409" và "404 kể cả việc của booking đã hủy". Lý do: PO PA#4 C8.

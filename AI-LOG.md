@@ -781,3 +781,59 @@ nằm trong `<fieldset>`; avatar chữ cái đầu; tên khách dài xuống dò
 - Ghi chú: trợ lý báo 07-payments.md nên ghi rõ "kiểm lại khi cọc không xét giờ mở cửa" — đưa vào Prompt 4.
 - Đã kiểm tra: git diff --stat chỉ docs/api; contract-check không có lỗi cấu trúc; GS-1022 (Chủ nhật 25/10 15:00) và GS-1024
   vẫn nằm trong giờ mở cửa mới.
+
+  ## 2026-12-05 — Hợp đồng: booking và thanh toán VNPay sandbox (Prompt 4, 4b, 4c)
+
+- Công cụ: Claude CLI.
+- Yêu cầu: Prompt 4, 4b và 4c trong brief.md — booking (người cho từng việc, đổi giờ, hủy) và thanh toán qua VNPay
+  sandbox (R3, R4, R8; PO C1, C2, C3, C7, C11).
+- Giữ lại (Kept):
+  - POST /api/bookings nhận makeupStaffId, shootStaffId, editStaffId, roomId; ba trường người và roomId phải trùng
+    đề xuất khách đã đồng ý, khác → 409; editStaffId là nhân viên có skill = photographer, sai → 400; giá, cọc, còn lại
+    do server tính (R3). Người chỉnh ảnh không nằm trong object booking, xem qua việc Chỉnh ảnh.
+  - PATCH /api/bookings/:code chỉ khi Chờ cọc 30% hoặc Đã đặt lịch và việc chụp chưa Đang làm/Hoàn thành (C7); kiểm trùng
+    và giờ mở cửa ở giờ mới; booking Chờ cọc đã có cọc Đã thanh toán đổi giờ thành công → Đã đặt lịch, tạo việc và nhắc lịch
+    (C1); cho đổi sang cùng giờ cũ để kiểm tra lại khi chỗ trống trở lại.
+  - Đang có khoản Chờ thanh toán còn hạn → hủy, đổi giờ, tạo khoản mới cùng loại đều 409, message có giờ hết hạn (C2, C3).
+  - Bỏ POST /api/payments/:id/result (cổng thử PA#3); thêm POST /api/payments/vnpay-return (không cần token, chữ ký
+    HMAC-SHA512 là bằng chứng); thứ tự kiểm: chữ ký → vnp_TmnCode → vnp_TxnRef → vnp_Amount; gửi lặp cùng kết quả
+    → 200 với kết quả lần đầu, không đổi gì (R8); gửi kèm amount → 400.
+  - Hạn khoản 15 phút theo đồng hồ thật, bằng vnp_ExpireDate gửi VNPay; GET /api/payments/:id có expiresAt, khoản quá hạn
+    hiện Thất bại. Mã khoản PAY-n đếm lại từ PAY-1 sau mỗi lần seed; vnp_TxnRef tách riêng, duy nhất toàn cục.
+  - Kiểm tra lại khi cọc thành công chỉ xét người và phòng, không xét giờ mở cửa (C4). 70% chỉ khi việc chụp ảnh Hoàn thành
+    và đã lưu ảnh chọn (A1).
+  - Nhân viên có bất kỳ việc nào của booking được xem booking đó.
+  - Dữ liệu ban đầu thêm GS-1020 (customer2, Chân dung/CV, 17/10/2026, Hà, Phòng A, hội thoại riêng c-bao-cv, đã trả đủ,
+    8 ảnh p-1020-01…08 đã chọn và khóa, việc chụp và chỉnh ảnh Hoàn thành, chưa có link, nhắc lịch đã gửi); các ví dụ khóa
+    ảnh, thêm link, Nhận ảnh, Nhận ảnh lần hai chuyển sang GS-1020; trả 70% của GS-1023: chuẩn bị (Tuấn đặt việc chụp Hoàn
+    thành) → tạo khoản 201 → hai lần vnpay-return bị từ chối.
+  - Sửa thêm ngoài phạm vi ban đầu (tôi cho phép): 08-reminders.md — tạo nhắc khi admin đổi giờ thành công cho booking đã có
+    cọc (C1); 09-jobs.md — việc chỉnh ảnh giao cho editStaffId (C11), việc của booking hủy vẫn hiện "Booking đã hủy",
+    cập nhật → 409, không tính vào lịch bận (C8); 05-proposals.md — ví dụ POST /api/bookings thêm 4 trường mới;
+    03-conversations.md — admin thấy 7 hội thoại (thêm c-bao-cv).
+- Đã sửa (Changed):
+  - Prompt 4b: trợ lý dừng trước khi sửa, báo 6 chỗ mâu thuẫn hoặc thiếu thông tin; tôi chốt từng điểm.
+  - Kết quả thành công đến sau khi khoản hết hạn: trợ lý đề xuất luôn ghi nhận tiền (khác PO C2). Tôi chọn theo nguyên văn
+    C2: booking chưa hủy → 409, không đổi gì; booking đã hủy → ghi nhận Đã thanh toán, giữ Đã hủy.
+  - Khách tạo khoản mới khi đang có khoản còn hạn: chọn 409 thay vì đánh khoản cũ Thất bại — VNPay vẫn nhận tiền khoản cũ
+    trong hạn của nó, sẽ thành tiền bị trừ mà không ghi nhận.
+  - Sau khi bỏ endpoint cổng thử, không request nào đưa GS-1023 sang "70% Đã thanh toán" trên seed mới, nên các ví dụ phía sau
+    sẽ FAIL — thêm dữ liệu ban đầu GS-1020 thay vì để ví dụ FAIL.
+  - Prompt 4c: trợ lý tự quyết "đến sau hạn" theo lúc server nhận kết quả và tự báo ca biên (trả 14:59, kết quả về 15:01 → 409
+    dù tiền đã trừ). Đổi sang so vnp_PayDate (có chữ ký) với expiresAt.
+  - Prompt 4c: trợ lý báo 3 chỗ hợp đồng sai sau lần sửa, nằm ngoài file được phép — ví dụ POST /api/bookings trong 05 thiếu
+    4 trường mới (server sẽ trả 400 thay vì 409); 03 ghi 6 hội thoại thay vì 7; 09 còn "các việc bị xoá" khi hủy, trái C8.
+    Cho phép sửa cả ba.
+- Loại bỏ (Rejected): trợ lý định dùng vnp_TxnRef = id khoản (PAY-n). Từ chối: mỗi lần seed lại số đếm quay về PAY-1,
+  VNPay sandbox thấy mã đơn trùng trên cùng merchant và có thể từ chối giao dịch — phát hiện khi đọc danh sách điểm trợ lý
+  tự quyết, đối chiếu với việc máy chấm seed lại trước mỗi file. Yêu cầu vnp_TxnRef duy nhất toàn cục (tách khỏi id khoản),
+  lưu trong khoản để tra ngược khi nhận kết quả.
+- Tự làm (By hand): chốt 6 điểm ở Prompt 4b và các sửa ở Prompt 4c; [thêm việc bạn tự sửa trong file sau khi đọc diff,
+  hoặc giữ nguyên].
+- Ghi chú:
+  - Quyết định của nhóm khi áp dụng PO (không phải nguyên văn PO): kết quả đến sau hạn, 409 khi đang có khoản còn hạn,
+    so hạn theo vnp_PayDate, dữ liệu mẫu GS-1020 — sẽ ghi vào BACKEND.md mục 9.
+  - Để lại cho Prompt 7: 07 tự tạo GS-1024 trên seed mới. Để lại cho Prompt 5: quy tắc C11 khi thêm link trong 10.
+- Đã kiểm tra: git diff --stat chỉ README, 03, 05, 06, 07, 08, 09, 10; Select-String không còn "/result"; không có giá trị
+  bí mật nào, chỉ tên biến VNP_*; node tools/contract-check.mjs không có lỗi cấu trúc (chỉ ECONNREFUSED vì chưa có server);
+  [x/x] endpoint có ví dụ.

@@ -63,7 +63,7 @@ Mọi câu trả lời lỗi của toàn bộ API có đúng một dạng:
 
 Áp dụng cho `POST /api/conversations/:id/proposals` (`05-proposals.md`), `PATCH /api/bookings/:code` (`06-bookings.md`), và `POST /api/bookings` khi giờ của đề xuất nằm ngoài giờ mở cửa hiện tại (`suggestions` = `[]`). Giờ mở cửa tách ngày thường và cuối tuần (`11-admin.md`); khung giờ là nửa mở `[start, end)`; không chặn lịch trong quá khứ (`04-schedule.md`). Mọi lỗi khác, kể cả 409 khác, chỉ có `code`, `message`, `fields`.
 
-**Trường giá.** Giá do máy chủ tính theo gói (PO #6, R3). Body của `POST /api/booking-requests`, `POST /api/bookings` và `PATCH /api/bookings/:code` không nhận `price`, `deposit`, `remainder`, `paid`: gửi kèm trường nào → `400 VALIDATION`, `fields.<tên trường>` = `"Giá do hệ thống tính theo gói."`.
+**Trường giá.** Giá do máy chủ tính theo gói (PO #6, R3). Body của `POST /api/booking-requests`, `POST /api/bookings` và `PATCH /api/bookings/:code` không nhận `price`, `deposit`, `remainder`, `paid`: gửi kèm trường nào → `400 VALIDATION`, `fields.<tên trường>` = `"Giá do hệ thống tính theo gói."`. Body của `POST /api/bookings/:code/payments` cũng không nhận các trường đó và `amount`: số tiền gửi VNPay lấy từ booking.
 
 Mã thành công: `200 OK` cho đọc và cập nhật, `201 Created` khi tạo mới.
 
@@ -119,9 +119,9 @@ Một hội thoại gắn tối đa một booking (A2); một khách có thể c
 
 | Giá trị | Khi nào |
 |---|---|
-| `Chờ thanh toán` | vừa tạo, khách chưa có kết quả từ cổng |
-| `Thành công` | cổng báo thành công; khoản tương ứng của booking thành `Đã thanh toán` |
-| `Thất bại` | cổng báo thất bại; booking giữ nguyên (PO #7) |
+| `Chờ thanh toán` | vừa tạo, chưa có kết quả từ VNPay, chưa quá `expiresAt` (15 phút theo đồng hồ thật, C2) |
+| `Thành công` | kết quả VNPay có chữ ký đúng báo thành công; khoản tương ứng của booking thành `Đã thanh toán` |
+| `Thất bại` | kết quả VNPay có chữ ký đúng báo thất bại (kể cả khách bấm Hủy), **hoặc** quá `expiresAt` mà chưa có kết quả (C2); booking giữ nguyên (PO #7) |
 
 **Email nhắc lịch** (`reminder.emailStatus`, `08-reminders.md`):
 
@@ -160,7 +160,7 @@ Một hội thoại gắn tối đa một booking (A2); một khách có thể c
 | `POST` | `/api/bookings/:code/cancel` | admin | G10 | [06-bookings.md](06-bookings.md) |
 | `POST` | `/api/bookings/:code/payments` | customer (chủ) | G7, G9 | [07-payments.md](07-payments.md) |
 | `GET` | `/api/payments/:id` | customer (chủ) | G7, G9 | [07-payments.md](07-payments.md) |
-| `POST` | `/api/payments/:id/result` | customer (chủ) | G7, G9 | [07-payments.md](07-payments.md) |
+| `POST` | `/api/payments/vnpay-return` | Khách vãng lai (không cần token; chữ ký VNPay là bằng chứng) | G7, G9 | [07-payments.md](07-payments.md) |
 | `GET` | `/api/reminders` | customer (của mình) | G7 | [08-reminders.md](08-reminders.md) |
 | `GET` | `/api/jobs` | staff (của mình) | G8 | [09-jobs.md](09-jobs.md) |
 | `PATCH` | `/api/jobs/:id` | staff (được giao) | G8 | [09-jobs.md](09-jobs.md) |
@@ -181,3 +181,5 @@ Một hội thoại gắn tối đa một booking (A2); một khách có thể c
 - 2026-12-05 — Mục 4: thêm mục **Đề xuất giờ** (`proposal.status`) với 4 giá trị, có giá trị mới `Đã thay thế`; bảng này trước chỉ có trong `05-proposals.md`. Lý do: PO PA#4 A3, B3, C5.
 - 2026-12-05 — Mục 6: thêm `POST /api/messages` (customer, G3) — khách gửi tin chat từ trang dịch vụ, không chọn hội thoại; 31 → 32 endpoint. Lý do: PO PA#4 A5, B2, C6. Quyết định của nhóm khi áp dụng A5/C6 (không phải nguyên văn PO): tách endpoint riêng cho tin không chọn hội thoại; `POST /api/booking-requests` giữ nguyên, không có `conversationId`.
 - 2026-12-05 — Mục 3: "409 trùng lịch" mở rộng thành "409 trùng lịch hoặc ngoài giờ mở cửa"; `reasons` có câu giờ mở cửa bằng chữ đứng trước; áp dụng thêm cho `POST /api/bookings` (chỉ giờ mở cửa, `suggestions` = `[]`); ghi khung nửa mở, giờ mở cửa tách ngày thường/cuối tuần, không chặn lịch quá khứ. Lý do: PO PA#4 C4.
+- 2026-12-05 — Mục 6: **bỏ** `POST /api/payments/:id/result` (cổng thanh toán thử), **thêm** `POST /api/payments/vnpay-return` (không cần token, chữ ký VNPay là bằng chứng); vẫn 32 endpoint. Lý do: rubric PA#4 R8 (cổng thật ở chế độ sandbox, máy chủ xác nhận bằng chữ ký); quyết định của nhóm (đã chốt) về việc không cần token.
+- 2026-12-05 — Mục 4, *Lần thanh toán*: `Chờ thanh toán` có hạn 15 phút theo đồng hồ thật; `Thất bại` gồm cả quá hạn mà chưa có kết quả; kết quả chỉ tính khi chữ ký VNPay đúng. Mục 3, *Trường giá*: body tạo lần thanh toán không nhận trường tiền và `amount`. Lý do: PO PA#4 C2; rubric PA#4 R3, R8.

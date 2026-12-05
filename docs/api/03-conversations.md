@@ -107,7 +107,9 @@ Content-Type: application/json
 ]}
 ```
 
-### Ví dụ: Admin Thảo thấy đủ 6 hội thoại
+### Ví dụ: Admin Thảo thấy đủ 7 hội thoại
+
+`c-bao-cv` là hội thoại thứ hai của Bảo, gắn GS-1020 (dữ liệu ban đầu, `10-photos.md`).
 
 ```http
 GET /api/conversations
@@ -134,6 +136,9 @@ Content-Type: application/json
   {"id": "c-bao", "customer": {"id": "u-bao", "name": "Hồ Gia Bảo", "note": "Lớp 12A3"}, "status": "Đã chốt lịch", "bookingId": "GS-1023",
    "lastMessage": {"id": "m-bao-5", "type": "text", "from": {"id": "u-bao", "name": "Hồ Gia Bảo", "role": "customer"}, "text": "Dạ lớp em đồng ý giờ đó ạ.", "sentAt": "2026-10-20T20:15:00+07:00"},
    "updatedAt": "2026-10-20T20:15:00+07:00"},
+  {"id": "c-bao-cv", "customer": {"id": "u-bao", "name": "Hồ Gia Bảo", "note": "Lớp 12A3"}, "status": "Đã chốt lịch", "bookingId": "GS-1020",
+   "lastMessage": {"id": "m-bao-cv-4", "type": "text", "from": {"id": "u-bao", "name": "Hồ Gia Bảo", "role": "customer"}, "text": "Dạ em chốt lịch 09:00 ạ.", "sentAt": "2026-10-12T21:00:00+07:00"},
+   "updatedAt": "2026-10-12T21:00:00+07:00"},
   {"id": "c-hoanganh", "customer": {"id": "u-hoanganh", "name": "Phạm Hoàng Anh", "note": null}, "status": "Hoàn thành", "bookingId": "GS-1021",
    "lastMessage": {"id": "m-hoanganh-6", "type": "text", "from": {"id": "u-hoanganh", "name": "Phạm Hoàng Anh", "role": "customer"}, "text": "Em nhận ảnh rồi, cảm ơn studio nhiều ạ!", "sentAt": "2026-10-10T09:00:00+07:00"},
    "updatedAt": "2026-10-10T09:00:00+07:00"}
@@ -395,7 +400,7 @@ Content-Type: application/json
 {"error": {"code": "VALIDATION", "message": "Dữ liệu chưa hợp lệ.", "fields": {"date": "Vui lòng chọn ngày chụp."}}}
 ```
 
-### Ví dụ: Bảo gửi yêu cầu mới — hội thoại duy nhất `c-bao` đã có booking GS-1023, nên mở hội thoại mới
+### Ví dụ: Bảo gửi yêu cầu mới — cả hai hội thoại `c-bao` (GS-1023) và `c-bao-cv` (GS-1020) đã có booking, nên mở hội thoại mới
 
 Id của hội thoại và tin mới do máy chủ tạo.
 
@@ -560,3 +565,4 @@ Content-Type: application/json
 - 2026-12-05 — Thêm bảng "Tin của khách được nối vào đâu" và endpoint mới `POST /api/messages` (khách gửi tin chat từ trang dịch vụ, không chọn hội thoại; trả về hội thoại đã nhận tin), kèm ví dụ Linh (nối vào `c-linh`), Bảo (nối vào hội thoại chưa có booking) và 403 cho Admin. Lý do: PO PA#4 A5, B2, C6. Quyết định của nhóm khi áp dụng A5/C6 (không phải nguyên văn PO): tin chat không có hội thoại chưa có booking thì nối vào hội thoại chưa `Hoàn thành` có `updatedAt` mới nhất, không có nữa thì mở hội thoại mới.
 - 2026-12-05 — `POST /api/conversations/:id/messages`: bỏ dòng "Không có 409: tin nhắn gửi được ở mọi trạng thái hội thoại"; khách nhắn vào hội thoại `Hoàn thành` → `409` "Hội thoại đã hoàn thành — gửi tin mới sẽ mở hội thoại mới." (front end gửi lại qua `POST /api/messages`); Admin vẫn nhắn được. Thêm ví dụ Admin nhắn vào `c-hoanganh` (`Hoàn thành`) → 201. Không có ví dụ 409 của khách: seed không có khách demo nào có hội thoại `Hoàn thành`. Lý do: PO PA#4 A5 (tin mới vào hội thoại Hoàn thành mở hội thoại mới), C6. Quyết định của nhóm khi áp dụng A5/C6 (không phải nguyên văn PO): trả 409 thay vì tự mở hội thoại mới từ endpoint có `:id`; A5 chỉ nói về tin của khách nên Admin không bị chặn.
 - 2026-12-05 — `POST /api/booking-requests`: giữ body cũ (không có `conversationId`); yêu cầu vào hội thoại chưa có booking và chưa `Hoàn thành`, không có thì mở hội thoại mới. Thêm ví dụ Bảo gửi yêu cầu → hội thoại mới (vì `c-bao` đã có GS-1023). Lý do: PO PA#4 A5, B2, C6. Quyết định của nhóm khi áp dụng A5/C6 (không phải nguyên văn PO): không nhận `conversationId`, nên "gửi yêu cầu trong hội thoại đã có booking" được xử lý như gửi từ trang dịch vụ, giữ quy tắc mỗi khách tối đa một hội thoại chưa có booking (B2, C6).
+- 2026-12-05 — Ví dụ Admin xem danh sách: 7 hội thoại, thêm `c-bao-cv` (Bảo, `Đã chốt lịch`, GS-1020); tiêu đề ví dụ yêu cầu đặt chụp của Bảo sửa thành "cả hai hội thoại đã có booking". Lý do: dữ liệu mẫu của nhóm thêm GS-1020 (`10-photos.md`, *Dữ liệu ban đầu*).

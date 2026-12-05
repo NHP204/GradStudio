@@ -5,7 +5,10 @@ Dạng lỗi, mã lỗi, token, tên trạng thái: xem `README.md` mục 2, 3, 
 ## Quy tắc chung
 
 - **Giá do máy chủ tính** (PO #6, R3): `price` = giá của gói; `deposit` = 30% của `price`, làm tròn xuống tới 1.000đ; `remainder` = `price` − `deposit`. Extras (`makeup`, `costume`) chỉ được ghi lại để xếp người và trang phục, không có giá. Admin không sửa giá, không giảm giá. Body không có trường giá nào.
-- **Booking mới** có trạng thái `Chờ cọc 30%`, gắn `conversationId`, và **chưa giữ chỗ**. Booking chỉ giữ chỗ khi cọc 30% thành công và kiểm tra lại không trùng (R4, file thanh toán).
+- **Booking mới** có trạng thái `Chờ cọc 30%`, gắn `conversationId`, và **chưa giữ chỗ**. Gói và giá **khoá từ lúc tạo** (R3, C7): không đổi gói, không sửa giá; muốn đổi gói thì hủy rồi tạo booking mới. Booking chỉ giữ chỗ khi cọc 30% thành công và kiểm tra lại người/phòng không trùng (R4, `07-payments.md`).
+- **Người cho từng việc** (C11): khi tạo booking Admin chọn người makeup (nếu có `makeup`), thợ chụp, người chỉnh ảnh (bất kỳ nhân viên `photographer` nào, có thể là chính thợ chụp) và phòng. Ba việc — makeup, chụp ảnh, chỉnh ảnh — chỉ được **tạo khi booking sang `Đã đặt lịch`** (cọc thành công, hoặc đổi giờ theo C1), giao cho đúng người đã chọn (`09-jobs.md`). Người chỉnh ảnh không có trong đối tượng `booking`; xem qua việc `Chỉnh ảnh`.
+- **Không có request nào đặt thẳng trạng thái `Đã đặt lịch`** (R6): chỉ cọc thành công (`07-payments.md`) hoặc đổi giờ thành công cho booking đã có cọc (C1, `PATCH` bên dưới).
+- **Đang thanh toán** (C2, C3): trong lúc booking có một lần thanh toán `Chờ thanh toán` còn hạn (`07-payments.md`), Admin không hủy và không đổi giờ được: `409`, `message` nói khách đang thanh toán và đến mấy giờ thì làm được. Ví dụ ở `07-payments.md`.
 - **Trạng thái booking không tự đổi khi đổi giờ** (PO #5) và không đổi theo trạng thái việc được giao (PO #2).
 - **Hủy** (PO #3): chỉ Admin, chỉ khi `Chờ cọc 30%` hoặc `Đã đặt lịch`. Hủy xong: `Đã hủy`, nhả người và phòng, xoá nhắc lịch. `paid` vẫn giữ khoản đã thu. Không có trạng thái hoàn tiền: studio tự hoàn cọc ngoài hệ thống.
 - **Ai bận:** chỉ booking `Đã đặt lịch` làm bận người và phòng (`04-schedule.md`). Khi kiểm tra trùng cho một booking, chính booking đó không được tính.
@@ -46,8 +49,12 @@ Admin tạo booking từ một hội thoại mà khách đã đồng ý giờ đ
 | `packageId` | string | có | `id` một gói trong catalogue; phải trùng gói của đề xuất |
 | `shootType` | string | có | một trong `shootTypes` của dịch vụ chứa gói |
 | `extras` | array of string | không | mặc định `[]`; `makeup`, `costume`, không lặp; phải trùng extras của đề xuất |
+| `makeupStaffId` | string | có nếu `extras` có `makeup`; không gửi nếu không có | id một nhân viên `makeup`; phải trùng người makeup của đề xuất |
+| `shootStaffId` | string | có | id một nhân viên `photographer`; phải trùng thợ chụp của đề xuất |
+| `editStaffId` | string | có | id một nhân viên `photographer` bất kỳ (có thể là chính thợ chụp) — người chỉnh ảnh (C11) |
+| `roomId` | string | có | id một phòng; phải trùng phòng của đề xuất |
 
-**Không** có `price`, `deposit`, `remainder`, `paid`: gửi kèm bất kỳ trường nào trong số đó → `400`, lỗi nằm trên đúng tên trường đó. Ngày, giờ, người và phòng lấy từ đề xuất.
+**Không** có `price`, `deposit`, `remainder`, `paid`: gửi kèm bất kỳ trường nào trong số đó → `400`, lỗi nằm trên đúng tên trường đó. Ngày và giờ lấy từ đề xuất khách đã đồng ý; người makeup, thợ chụp và phòng phải trùng đề xuất đó (khách đã đồng ý đúng người, phòng, giờ ấy).
 
 **Thành công — `201 Created`:** `{"booking": booking}` với `status` = `Chờ cọc 30%`, `paid` = `0`, cả hai khoản `Chưa thanh toán`. Hội thoại giữ trạng thái `Đã chốt lịch`, `bookingId` của hội thoại thành `code` mới. Mã mới là số tiếp theo sau mã lớn nhất (`GS-1024`).
 
@@ -60,6 +67,10 @@ Admin tạo booking từ một hội thoại mà khách đã đồng ý giờ đ
 | 400 | `VALIDATION` | `packageId` thiếu hoặc không có trong catalogue | `packageId` |
 | 400 | `VALIDATION` | `shootType` thiếu hoặc không thuộc dịch vụ của gói | `shootType` |
 | 400 | `VALIDATION` | `extras` không phải mảng, giá trị lạ hoặc lặp | `extras` |
+| 400 | `VALIDATION` | `makeupStaffId` thiếu khi có `makeup`, có khi không có `makeup`, id lạ hoặc không phải nhân viên `makeup` | `makeupStaffId` |
+| 400 | `VALIDATION` | `shootStaffId` thiếu, id lạ hoặc không phải nhân viên `photographer` | `shootStaffId` |
+| 400 | `VALIDATION` | `editStaffId` thiếu, id lạ hoặc không phải nhân viên `photographer` | `editStaffId` |
+| 400 | `VALIDATION` | `roomId` thiếu hoặc không có phòng đó | `roomId` |
 | 400 | `VALIDATION` | có `price`, `deposit`, `remainder` hoặc `paid` trong body | tên trường đó, ví dụ `price`: "Giá do hệ thống tính theo gói." |
 | 401 | `UNAUTHENTICATED` | thiếu hoặc sai token | `{}` |
 | 403 | `FORBIDDEN` | vai trò không phải `admin` | `{}` |
@@ -67,7 +78,7 @@ Admin tạo booking từ một hội thoại mà khách đã đồng ý giờ đ
 | 409 | `CONFLICT` | đề xuất không thuộc hội thoại này | `{}` |
 | 409 | `CONFLICT` | đề xuất chưa `Đã đồng ý` — "Khách chưa đồng ý giờ đề xuất." (ví dụ ở `05-proposals.md`) | `{}` |
 | 409 | `CONFLICT` | hội thoại đã có booking, **kể cả booking `Đã hủy`** (một hội thoại gắn tối đa một booking; khách muốn đặt lại thì gửi yêu cầu mới, yêu cầu đó vào hội thoại khác — `03-conversations.md`), hoặc đề xuất đã được dùng cho một booking | `{}` |
-| 409 | `CONFLICT` | `packageId` hoặc `extras` khác với đề xuất khách đã đồng ý | `{}` |
+| 409 | `CONFLICT` | `packageId`, `extras`, `makeupStaffId`, `shootStaffId` hoặc `roomId` khác với đề xuất khách đã đồng ý | `{}` |
 | 409 | `CONFLICT` | giờ của đề xuất nằm ngoài giờ mở cửa **hiện tại** của ngày đó (Superadmin đã đổi giờ mở cửa sau khi đề xuất) — `error` có thêm `reasons` (ví dụ "Thứ Bảy studio mở 07:30–20:00 — …") và `suggestions` = `[]`; Admin gửi đề xuất mới (README mục 3, `04-schedule.md`) | `{}` |
 | 500 | `SERVER` | `MOCK_MODE=error` | `{}` |
 
@@ -80,7 +91,7 @@ POST /api/bookings
 Authorization: Bearer {{token:thao}}
 Content-Type: application/json
 
-{"conversationId": "c-linh", "proposalId": "p-1", "packageId": "pkg-tn-premium", "shootType": "Tốt nghiệp cá nhân", "extras": ["makeup"]}
+{"conversationId": "c-linh", "proposalId": "p-1", "packageId": "pkg-tn-premium", "shootType": "Tốt nghiệp cá nhân", "extras": ["makeup"], "makeupStaffId": "u-mai", "shootStaffId": "u-tuan", "editStaffId": "u-tuan", "roomId": "room-b"}
 ```
 
 ```http
@@ -107,7 +118,7 @@ POST /api/bookings
 Authorization: Bearer {{token:thao}}
 Content-Type: application/json
 
-{"conversationId": "c-linh", "proposalId": "p-1", "packageId": "pkg-tn-premium", "shootType": "Tốt nghiệp cá nhân", "extras": ["makeup"]}
+{"conversationId": "c-linh", "proposalId": "p-1", "packageId": "pkg-tn-premium", "shootType": "Tốt nghiệp cá nhân", "extras": ["makeup"], "makeupStaffId": "u-mai", "shootStaffId": "u-tuan", "editStaffId": "u-tuan", "roomId": "room-b"}
 ```
 
 ```http
@@ -126,7 +137,7 @@ POST /api/bookings
 Authorization: Bearer {{token:thao}}
 Content-Type: application/json
 
-{"conversationId": "c-khoa", "proposalId": "p-1", "packageId": "pkg-tn-premium", "shootType": "Tốt nghiệp cá nhân", "extras": ["makeup"], "price": 1500000}
+{"conversationId": "c-khoa", "proposalId": "p-1", "packageId": "pkg-tn-premium", "shootType": "Tốt nghiệp cá nhân", "extras": ["makeup"], "makeupStaffId": "u-mai", "shootStaffId": "u-tuan", "editStaffId": "u-tuan", "roomId": "room-b", "price": 1500000}
 ```
 
 ```http
@@ -178,7 +189,9 @@ Content-Type: application/json
 ]}
 ```
 
-### Ví dụ: Admin Thảo thấy đủ 4 booking kèm thanh toán
+### Ví dụ: Admin Thảo thấy đủ 5 booking kèm thanh toán
+
+GS-1020 là booking mẫu của Bảo đã trả đủ, dùng ở `10-photos.md` (*Dữ liệu ban đầu*).
 
 ```http
 GET /api/bookings
@@ -190,6 +203,15 @@ HTTP/1.1 200 OK
 Content-Type: application/json
 
 {"bookings": [
+  {"code": "GS-1020", "status": "Đã đặt lịch",
+   "customer": {"id": "u-bao", "name": "Hồ Gia Bảo"}, "conversationId": "c-bao-cv",
+   "package": {"id": "pkg-cv-co-ban", "name": "Gói Chân dung CV", "durationMinutes": 60, "editedPhotos": 5},
+   "shootType": "Chân dung CV", "extras": [], "date": "2026-10-17",
+   "makeup": null,
+   "shoot": {"start": "09:00", "end": "10:00", "staff": {"id": "u-ha", "name": "Hà"}, "room": {"id": "room-a", "name": "Phòng A"}},
+   "price": 690000, "deposit": 207000, "remainder": 483000, "paid": 690000,
+   "payments": {"deposit": {"amount": 207000, "status": "Đã thanh toán"}, "remainder": {"amount": 483000, "status": "Đã thanh toán"}},
+   "finalLink": null},
   {"code": "GS-1021", "status": "Hoàn thành",
    "customer": {"id": "u-hoanganh", "name": "Phạm Hoàng Anh"}, "conversationId": "c-hoanganh",
    "package": {"id": "pkg-cv-co-ban", "name": "Gói Chân dung CV", "durationMinutes": 60, "editedPhotos": 5},
@@ -233,7 +255,7 @@ Content-Type: application/json
 
 Một booking.
 
-**Ai được gọi:** `customer` là chủ booking; `admin`; `staff` được giao trong booking (là `makeup.staff` hoặc `shoot.staff`).
+**Ai được gọi:** `customer` là chủ booking; `admin`; `staff` được giao trong booking (là `makeup.staff` hoặc `shoot.staff`, hoặc có một việc của booking — kể cả người chỉnh ảnh, C11).
 
 **Tham số path:** `code` — string, ví dụ `GS-1024`.
 
@@ -304,6 +326,8 @@ Content-Type: application/json
 
 Admin đổi ngày/giờ của booking (G10, PO #5). Không cần khách đồng ý lại.
 
+**Khi nào đổi được** (C7, C3): booking `Chờ cọc 30%` hoặc `Đã đặt lịch` **và** việc chụp ảnh của booking chưa `Đang làm` hay `Hoàn thành` (booking `Chờ cọc 30%` chưa có việc nên luôn thỏa), **và** không có lần thanh toán `Chờ thanh toán` còn hạn. Khác → `409`. Gói, giá và extras không đổi ở đây (C7).
+
 **Ai được gọi:** `admin`.
 
 **Tham số path:** `code` — string.
@@ -322,6 +346,8 @@ Gói và extras không đổi được ở đây. Có `price`, `deposit`, `remai
 **Kết quả:** máy chủ kiểm tra giờ mới như `POST /api/schedule/check` (không tính chính booking này): nằm trong giờ mở cửa **hiện tại** của ngày mới (C4; booking đang ngoài giờ mở cửa sau khi Superadmin đổi giờ vẫn giữ nguyên cho tới khi đổi giờ) và không trùng người/phòng. Không chặn ngày trong quá khứ. Hợp lệ thì:
 `date`, `makeup`, `shoot` theo giờ mới; `status` **giữ nguyên**; nhắc lịch tính lại theo mốc sớm nhất mới; việc được giao liên quan cập nhật giờ (và người, nếu `staffIds` đổi).
 
+**Ngoại lệ — khoản cọc được bảo lưu** (C1, PO #8): booking `Chờ cọc 30%` đã có khoản cọc `Đã thanh toán` (cọc thành công nhưng giờ đã bị chiếm). Đổi giờ hợp lệ (trong giờ mở cửa, không trùng người/phòng) thì booking sang **`Đã đặt lịch`** bằng khoản cọc đã nhận, khách không trả lại; tạo các việc và nhắc lịch như khi cọc thành công (`07-payments.md`, `09-jobs.md`, `08-reminders.md`). Admin được gửi lại đúng giờ cũ nếu giờ đó đã trống trở lại. Trùng → `409` kèm lý do, booking giữ nguyên. Đây là đường duy nhất ngoài cọc thành công để booking sang `Đã đặt lịch`; không request nào đặt thẳng trạng thái.
+
 **Thành công — `200 OK`:** `{"booking": booking}`.
 
 **Lỗi** — thứ tự `401` → `403` → `404` → `400` → `409`:
@@ -335,6 +361,8 @@ Gói và extras không đổi được ở đây. Có `price`, `deposit`, `remai
 | 403 | `FORBIDDEN` | vai trò không phải `admin` | `{}` |
 | 404 | `NOT_FOUND` | không có booking với `code` đó | `{}` |
 | 409 | `CONFLICT` | booking `Hoàn thành` hoặc `Đã hủy` | `{}` |
+| 409 | `CONFLICT` | việc chụp ảnh đã `Đang làm` hoặc `Hoàn thành` (C7) — "Buổi chụp GS-xxxx đã bắt đầu, không đổi giờ được." | `{}` |
+| 409 | `CONFLICT` | đang có lần thanh toán `Chờ thanh toán` còn hạn (C3) — "Khách đang thanh toán GS-xxxx, đến HH:MM mới đổi giờ được." (ví dụ ở `07-payments.md`) | `{}` |
 | 409 | `CONFLICT` | giờ mới ngoài giờ mở cửa hoặc trùng — `error` có thêm `reasons` (câu giờ mở cửa trước) và `suggestions` (README mục 3) | `{}` |
 | 500 | `SERVER` | `MOCK_MODE=error` | `{}` |
 
@@ -421,6 +449,7 @@ Admin hủy booking (G10, PO #3). Khách không tự hủy: khách nhắn Admin 
 | 403 | `FORBIDDEN` | vai trò không phải `admin` (kể cả khách chủ booking) | `{}` |
 | 404 | `NOT_FOUND` | không có booking với `code` đó | `{}` |
 | 409 | `CONFLICT` | booking `Hoàn thành` hoặc đã `Đã hủy` | `{}` |
+| 409 | `CONFLICT` | đang có lần thanh toán `Chờ thanh toán` còn hạn (C2) — "Khách đang thanh toán GS-xxxx, đến HH:MM mới hủy được." (ví dụ ở `07-payments.md`). Hết hạn thì lần đó tính là `Thất bại` và hủy được | `{}` |
 | 500 | `SERVER` | `MOCK_MODE=error` | `{}` |
 
 ### Ví dụ: hủy GS-1022
@@ -481,3 +510,8 @@ Content-Type: application/json
 - 2026-12-05 — `POST /api/bookings`, lỗi 409: bỏ quy tắc cũ "hội thoại có booking `Đã hủy` thì được tạo booking mới"; hội thoại đã có booking, kể cả `Đã hủy`, không tạo được booking thứ hai. Lý do: PO PA#4 A2 (một hội thoại chỉ gắn một booking; hủy thì hội thoại giữ `Đã chốt lịch`, khách gửi yêu cầu mới).
 - 2026-12-05 — `POST /api/bookings`: thêm `409` khi giờ của đề xuất nằm ngoài giờ mở cửa hiện tại (kèm `reasons` bằng chữ, `suggestions` = `[]`); vẫn không kiểm tra trùng người/phòng khi tạo; không chặn ngày trong quá khứ. Lý do: PO PA#4 C4 (tạo booking ngoài giờ mở cửa bị từ chối kèm lý do như trùng lịch).
 - 2026-12-05 — `PATCH /api/bookings/:code`: giờ mới ngoài giờ mở cửa hiện tại (ngày thường / cuối tuần) → `409` kèm `reasons` và `suggestions` như trùng lịch, thay cho `400` trên `shootStart`; đổi giờ mở cửa không ảnh hưởng booking đã có cho tới khi Admin đổi giờ booking đó. Lý do: PO PA#4 C4.
+- 2026-12-05 — `POST /api/bookings`: body thêm `makeupStaffId` (khi có `makeup`), `shootStaffId`, `editStaffId`, `roomId`; ba trường người makeup / thợ chụp / phòng phải trùng đề xuất đã đồng ý, khác → `409` (như `packageId`/`extras`); `editStaffId` là nhân viên `photographer` bất kỳ, sai → `400`. Giờ lấy từ đề xuất; gói và giá khoá từ lúc tạo; ba việc chỉ tạo khi booking sang `Đã đặt lịch`. Sửa body ba ví dụ `POST /api/bookings` cho đủ trường mới. Lý do: PO PA#4 C11, C7; rubric R3. Quyết định của nhóm (đã chốt): người/phòng phải trùng đề xuất; người chỉnh ảnh là nhân viên `photographer` bất kỳ.
+- 2026-12-05 — `GET /api/bookings/:code`: nhân viên có một việc của booking (kể cả người chỉnh ảnh) được xem. Lý do: PO PA#4 C11.
+- 2026-12-05 — `PATCH /api/bookings/:code`: chỉ khi booking `Chờ cọc 30%`/`Đã đặt lịch` và việc chụp ảnh chưa `Đang làm`/`Hoàn thành` (khác → `409`); đang có lần thanh toán còn hạn → `409` nói đến mấy giờ; booking `Chờ cọc 30%` đã có cọc `Đã thanh toán` đổi giờ hợp lệ → `Đã đặt lịch` bằng khoản cọc đã nhận, tạo việc và nhắc lịch (được gửi lại đúng giờ cũ nếu đã trống). Không request nào đặt thẳng `Đã đặt lịch`. Lý do: PO PA#4 C7, C3, C1; rubric R1, R6, R7.
+- 2026-12-05 — `POST /api/bookings/:code/cancel`: đang có lần thanh toán còn hạn → `409` kèm giờ hủy được. Ví dụ 409 khi đang thanh toán (hủy và đổi giờ) đặt ở `07-payments.md`. Lý do: PO PA#4 C2.
+- 2026-12-05 — Dữ liệu ban đầu thêm GS-1020 (Bảo, Gói Chân dung CV, `Đã đặt lịch`, đã trả đủ, hội thoại `c-bao-cv`); ví dụ danh sách của Admin thành 5 booking. Lý do: dữ liệu mẫu của nhóm để các ví dụ sau bước trả 70% chạy được trên seed mới (`10-photos.md`), vì kết quả VNPay thành công không tạo được bằng request.

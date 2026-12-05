@@ -114,7 +114,7 @@ POST /api/bookings
 Authorization: Bearer {{token:thao}}
 Content-Type: application/json
 
-{"conversationId": "c-linh", "proposalId": "p-1", "packageId": "pkg-tn-premium", "shootType": "Tốt nghiệp cá nhân", "extras": ["makeup"]}
+{"conversationId": "c-linh", "proposalId": "p-1", "packageId": "pkg-tn-premium", "shootType": "Tốt nghiệp cá nhân", "extras": ["makeup"], "makeupStaffId": "u-mai", "shootStaffId": "u-tuan", "editStaffId": "u-tuan", "roomId": "room-b"}
 ```
 
 ```http
@@ -259,3 +259,4 @@ Content-Type: application/json
 - 2026-12-05 — Đề xuất mới trong hội thoại `Đã chốt lịch` chưa có booking đưa hội thoại về `Đang tư vấn`, Tạo booking khóa lại; khách từ chối thì hội thoại giữ `Đang tư vấn`, Admin đề xuất tiếp không giới hạn. Lý do: PO PA#4 A3, C5.
 - 2026-12-05 — `POST /api/conversations/:id/proposals`: thêm 409 "Hội thoại đã có booking, không gửi đề xuất mới được." (kể cả booking `Đã hủy`), kiểm tra trước khi kiểm tra trùng lịch. Lý do: PO PA#4 A2, C5. Chưa thêm ví dụ cho `Đã thay thế` và cho 409 này: ví dụ của file chạy nối tiếp và `06-bookings.md` dùng `p-1` đã đồng ý để tạo GS-1024, một đề xuất thay `p-1` sẽ làm hỏng bước đó.
 - 2026-12-05 — `POST /api/conversations/:id/proposals`: slot ngoài giờ mở cửa (ngày thường / cuối tuần) bị từ chối bằng `409` kèm `reasons` bằng chữ và `suggestions`, cùng dạng với trùng lịch (trước là `400` trên `shootStart`); không chặn ngày trong quá khứ. Lý do: PO PA#4 C4.
+- 2026-12-05 — Ví dụ `POST /api/bookings` khi khách chưa đồng ý: body thêm `makeupStaffId`, `shootStaffId`, `editStaffId`, `roomId` (bắt buộc từ nay, `06-bookings.md`) để câu trả lời vẫn là `409` "Khách chưa đồng ý giờ đề xuất." chứ không phải `400`. Lý do: PO PA#4 C11.

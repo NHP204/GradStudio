@@ -4,7 +4,7 @@ Dạng lỗi, mã lỗi, token, tên trạng thái: xem `README.md` mục 2, 3, 
 
 ## Quy tắc chung
 
-- **Tạo khi** booking thành `Đã đặt lịch` (cọc thành công và giữ được chỗ). Booking `Chờ cọc 30%` không có nhắc lịch.
+- **Tạo khi** booking thành `Đã đặt lịch`: cọc thành công và giữ được chỗ (`07-payments.md`), **hoặc** Admin đổi giờ thành công cho booking `Chờ cọc 30%` đã có khoản cọc `Đã thanh toán` (C1, `PATCH /api/bookings/:code` trong `06-bookings.md`). Booking `Chờ cọc 30%` không có nhắc lịch.
 - **Mốc** (`milestone`) là việc sớm nhất của booking: makeup nếu có, không thì giờ chụp. Chữ hiển thị dạng `"<Makeup|Chụp ảnh> HH:MM · DD/MM/YYYY"`.
 - **Giờ gửi** (`sendAt`) = mốc sớm nhất − `reminderHoursBefore` của cài đặt hệ thống (mặc định 24 giờ, `11-admin.md`).
 - **Kênh** (`channels`): `email` và `account` (hiện trong tài khoản khách). Mỗi booking có một nhắc lịch.
@@ -58,7 +58,9 @@ Content-Type: application/json
 ]}
 ```
 
-### Ví dụ: Bảo thấy nhắc lịch đã gửi của GS-1023
+### Ví dụ: Bảo thấy nhắc lịch đã gửi của GS-1020 và GS-1023
+
+GS-1020 là booking mẫu đã trả đủ của Bảo (`10-photos.md`, *Dữ liệu ban đầu*).
 
 ```http
 GET /api/reminders
@@ -70,6 +72,8 @@ HTTP/1.1 200 OK
 Content-Type: application/json
 
 {"reminders": [
+  {"id": "r-GS-1020", "bookingCode": "GS-1020", "milestone": "Chụp ảnh 09:00 · 17/10/2026",
+   "sendAt": "2026-10-16T09:00:00+07:00", "channels": ["email", "account"], "emailStatus": "Đã gửi"},
   {"id": "r-GS-1023", "bookingCode": "GS-1023", "milestone": "Makeup 08:00 · 24/10/2026",
    "sendAt": "2026-10-23T08:00:00+07:00", "channels": ["email", "account"], "emailStatus": "Đã gửi"}
 ]}
@@ -92,3 +96,5 @@ Content-Type: application/json
 ## Changes
 
 - 2026-12-05 — Ví dụ: tên tài khoản trong `Authorization: Bearer` đổi từ `bao` thành `customer2` (1 chỗ); vẫn là tài khoản Hồ Gia Bảo (`u-bao`), chỉ đổi tên trong ví dụ. Lý do: rubric PA#4 mục *Demo accounts* đặt tên `customer2` cho khách thứ hai; không có mã PO nào quy định.
+- 2026-12-05 — Nhắc lịch còn được tạo khi Admin đổi giờ thành công cho booking `Chờ cọc 30%` đã có khoản cọc `Đã thanh toán` (booking sang `Đã đặt lịch` bằng khoản cọc bảo lưu). Lý do: PO PA#4 C1.
+- 2026-12-05 — Ví dụ của Bảo thêm nhắc lịch `Đã gửi` của GS-1020. Lý do: dữ liệu mẫu của nhóm thêm GS-1020 (`10-photos.md`, *Dữ liệu ban đầu*).
