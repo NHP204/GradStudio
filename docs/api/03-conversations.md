@@ -225,7 +225,7 @@ Gửi một tin nhắn thường vào hội thoại `:id` đang mở. Tin chat g
 
 Thứ tự kiểm tra: `401` → `403` (vai trò) → `404` → `403` (chủ) → `400` → `409`.
 
-Khách không nhắn được vào hội thoại `Hoàn thành` (A5): máy chủ trả `409`, không lưu tin; front end gửi lại cùng `text` qua `POST /api/messages`, tin đó mở hội thoại mới. Admin nhắn được vào hội thoại ở mọi trạng thái, kể cả `Hoàn thành`.
+Khách không nhắn được vào hội thoại `Hoàn thành` (A5): máy chủ trả `409`, không lưu tin; front end gửi lại cùng `text` qua `POST /api/messages`, tin đó vào hội thoại theo bảng *Tin của khách được nối vào đâu* (hội thoại chưa có booking và chưa `Hoàn thành`; không có thì hội thoại chưa `Hoàn thành` có `updatedAt` mới nhất); chỉ khi khách không còn hội thoại nào chưa `Hoàn thành` thì tin mở hội thoại mới. Admin nhắn được vào hội thoại ở mọi trạng thái, kể cả `Hoàn thành`.
 
 ### Ví dụ: Admin trả lời lần đầu — c-khoa sang Đang tư vấn
 
@@ -567,3 +567,4 @@ Content-Type: application/json
 - 2026-12-05 — `POST /api/booking-requests`: giữ body cũ (không có `conversationId`); yêu cầu vào hội thoại chưa có booking và chưa `Hoàn thành`, không có thì mở hội thoại mới. Thêm ví dụ Bảo gửi yêu cầu → hội thoại mới (vì `c-bao` đã có GS-1023). Lý do: PO PA#4 A5, B2, C6. Quyết định của nhóm khi áp dụng A5/C6 (không phải nguyên văn PO): không nhận `conversationId`, nên "gửi yêu cầu trong hội thoại đã có booking" được xử lý như gửi từ trang dịch vụ, giữ quy tắc mỗi khách tối đa một hội thoại chưa có booking (B2, C6).
 - 2026-12-05 — Ví dụ Admin xem danh sách: 7 hội thoại, thêm `c-bao-cv` (Bảo, `Đã chốt lịch`, GS-1020); tiêu đề ví dụ yêu cầu đặt chụp của Bảo sửa thành "cả hai hội thoại đã có booking". Lý do: dữ liệu mẫu của nhóm thêm GS-1020 (`10-photos.md`, *Dữ liệu ban đầu*).
 - 2026-12-05 — Giá trị khối answer theo file chạy một mình trên seed mới: thời điểm tạo (`sentAt`, `updatedAt`) của 8 ví dụ gửi tin / gửi yêu cầu đổi thành `…`; `id` yêu cầu đặt chụp của Bảo `…` → `br-2` (Linh là `br-1`). Các `id` tin nhắn đã đúng (`m-khoa-2`, `m-linh-3`…`m-linh-6`, `m-hoanganh-7`). Lý do: rubric PA#4 — mỗi file chạy trên seed mới.
+- 2026-12-05 — `POST /api/conversations/:id/messages`: câu "gửi lại qua `POST /api/messages`, tin đó mở hội thoại mới" sửa thành: tin vào hội thoại theo bảng *Tin của khách được nối vào đâu*, chỉ mở hội thoại mới khi khách không còn hội thoại nào chưa `Hoàn thành`. Lý do: câu cũ mâu thuẫn với bảng (A5, B2, C6) — ví dụ Bảo sau khi Nhận ảnh GS-1020 vẫn còn `c-bao` chưa `Hoàn thành`.

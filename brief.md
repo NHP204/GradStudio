@@ -711,3 +711,47 @@ Chạy npm test (TOÀN BỘ) — xanh. Seed + start + node tools/contract-check.
 In git diff --stat và git diff -- server/test docs/api (phải TRỐNG). Liệt kê điểm bạn tự quyết. Không commit.
 
 ````
+
+## Prompt 25 — Test: R5 chọn ảnh; R6 thứ tự bước; S5 upload; S4 ảnh (red)
+````text
+Đọc CLAUDE.md, docs/api/README.md (mục 3, 4, 5), docs/api/10-photos.md, docs/api/07-payments.md (phần 70%), docs/pa4/po-decisions.md
+(A1, C8–C11), docs/pa4/rubric.pdf (R5, R6, S4, S5), server/test/helpers.js, docs/api/fixtures/photo.jpg.
+CHỈ tạo server/test/r5-r6-s5-photos.test.js (được tạo dữ liệu ảnh trong test bằng Buffer: PNG/JPEG nhỏ có byte đầu đúng, file 5 MB + 1
+byte). KHÔNG sửa server/src/, server/scripts/, server/db/, docs/api/, helpers.js (cần helper mới thì DỪNG và báo).
+Supertest, tên test bắt đầu bằng mã, mỗi test có request phải thành công, tự seed lại, không .skip/.only/todo, giá trị từ hợp đồng.
+
+Viết test:
+1. "S5 upload accepts real images only": tuan tải PNG nhỏ vào GS-1023 → 201; file 5 MB + 1 byte → 413 (hoặc 400) đúng dạng lỗi chung;
+   docs/api/fixtures/photo.jpg (HTML) gửi type image/jpeg → 400; sau hai lần bị từ chối số file trong UPLOAD_DIR không tăng.
+2. "S5 the server names stored files": JPEG nhỏ gửi với filename ../../index.js → 201; file mới nằm TRONG UPLOAD_DIR, tên không chứa
+   "..", "/", "index.js"; không có file index.js mới ở thư mục cha.
+3. "S5 files are served as images": GET file ảnh vừa tải (tuan, thao, customer2 chủ booking) → 200, Content-Type image/png hoặc
+   image/jpeg, X-Content-Type-Options nosniff.
+4. "S4 photo files are private": không token → 401; linh (không phải chủ GS-1023) → 403/404; staff3 → 403/404; ảnh không thuộc
+   booking → 404; staff3 tải ảnh vào GS-1023 → 403/404.
+5. "R5 photo choice": customer2 lưu 30 ảnh của GS-1023 → 200; 0 ảnh → 400; 31 ảnh → 400; ảnh của GS-1020 trong GS-1023 → 400;
+   linh chọn ảnh GS-1023 → 403/404.
+6. "R6 remaining 70% only after the shoot and the choice": GS-1023 khi việc chụp chưa Hoàn thành (tuan chuyển về Đang làm) → tạo khoản
+   remainder → 409; chụp Hoàn thành nhưng chưa lưu ảnh → 409; đủ điều kiện → 201 (A1).
+7. "R6 final link and receive in order": GS-1020: đổi ảnh → 409 (đã khoá, C10); GS-1023: thêm link → 409 (chưa trả đủ, chỉnh ảnh chưa
+   xong — C11); GS-1020 Nhận ảnh trước khi có link → 409; thao thêm link https → 200; link không https → 400; customer2 Nhận ảnh →
+   200, GS-1020 Hoàn thành, c-bao-cv Hoàn thành; Nhận ảnh lần hai → 409.
+
+Chạy file test trên CSDL trong DATABASE_URL: phải ĐỎ vì chưa có endpoint. In tên test và lý do đỏ. Không commit.
+
+````
+## Prompt 25b — Trả lời: giữ bảng định tuyến tin (sửa câu 03-conversations.md); siết test 7 vào c-bao và 413
+````text
+Quyết định:
+1. Mâu thuẫn trong 03-conversations.md: giữ bảng "Tin của khách được nối vào đâu" (A5, B2, C6). Sửa câu ở dòng 228 cho khớp bảng:
+   khách gửi tin qua POST /api/messages sau khi hội thoại Hoàn thành thì tin vào hội thoại theo bảng; chỉ mở hội thoại mới khi khách
+   không còn hội thoại nào chưa Hoàn thành. Thêm một dòng vào ## Changes của 03-conversations.md (ngày hôm nay, lý do: câu cũ mâu
+   thuẫn với bảng). Đối chiếu C6 trong docs/pa4/po-decisions.md và trích câu đó trong báo cáo. Không đổi ví dụ nào khác.
+2. Test 7: siết lại — sau khi Bảo Nhận ảnh GS-1020, POST /api/messages của customer2 → 201, tin vào đúng c-bao (không phải c-bao-cv,
+   không mở hội thoại mới); c-bao-cv không có tin mới.
+3. Test 1: file 5 MB + 1 byte chỉ chấp nhận 413 TOO_LARGE (README/10-photos.md đã ghi), không nhận 400.
+Các phần khác giữ nguyên. Chỉ sửa docs/api/03-conversations.md và server/test/r5-r6-s5-photos.test.js.
+TỰ KIỂM lại theo khối TỰ KIỂM của Prompt 25 (test phải ĐỎ đúng lý do). Thêm: contract-check --only 03-conversations.md trên seed mới
+(kiểm cổng trống, npm run seed, npm start ở nền ghi PID, chờ /api/health 200, dừng đúng PID) → 0 FAIL, để chắc câu sửa không làm
+hỏng ví dụ. KHÔNG in nội dung .env hay .env.test. Không commit. Báo ngắn.
+````

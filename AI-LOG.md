@@ -1528,3 +1528,38 @@
 - Ghi chú: trợ lý kiểm cổng 3001 trống, chỉ dừng đúng PID 590 của mình, seed lại CSDL app sau khi thử.
 - Đã kiểm tra: trợ lý chạy toàn bộ test trên CSDL test (.env.test) — 0 fail; contract-check --only 09-jobs.md trên seed mới — 0
   FAIL; tôi đọc kết quả và tự kiểm git diff -- server/test docs/api trống.
+
+## 2026-12-05 — Test: R5 chọn ảnh; R6 thứ tự bước; S5 upload; S4 ảnh (Prompt 25, 25b)
+
+- Công cụ: Claude CLI.
+- Yêu cầu: Prompt 25 trong brief.md — chỉ viết server/test/r5-r6-s5-photos.test.js; trợ lý tự chạy test và báo cáo theo mẫu.
+  Prompt 25b — trả lời câu hỏi về mâu thuẫn trong 03-conversations.md và siết hai chỗ trong test.
+- Giữ lại (Kept): 7 test.
+  - File dựng trong test: PNG 1×1 thật, JPEG nhỏ (FF D8 FF), file 5 MB + 1 byte có byte đầu PNG, fixtures/photo.jpg (HTML) gửi kèm
+    image/jpeg.
+  - Test 1, 2, 4 đếm file trong UPLOAD_DIR trước và sau: lần bị từ chối không để lại file; ../../index.js thêm đúng một file, tên do
+    server tạo, nội dung đúng file gửi; index.js ở thư mục cha không bị tạo hay ghi đè.
+  - Test 3 tải lại và so từng byte; Content-Type theo byte đầu; có X-Content-Type-Options: nosniff.
+  - Giá trị chép từ ví dụ 10-photos.md: p-41, p-42; câu lỗi 400, 413, 403, 404, 409; GS-1023 có 40 ảnh, giới hạn 30; GS-1020 sau
+    khi thêm link và sau khi Nhận ảnh.
+  - Thêm ngoài yêu cầu:
+    - test 1: sau hai lần bị từ chối ảnh kế tiếp vẫn là p-42;
+    - test 4: linh xem bộ ảnh GS-1023 → 403; Hà tải ảnh vào GS-1023 không lưu file;
+    - test 5: chọn ảnh lặp → 400; lưu lần hai thay hẳn danh sách cũ.
+  - Hai ca chuyển từ cặp trước:
+    - sau khi có link, việc Chỉnh ảnh GS-1020 → 409 (từ Cặp 8);
+    - khách nhắn vào c-bao-cv đã Hoàn thành → 409 đúng câu hợp đồng (từ Cặp 3).
+  - Ca suy ra, không có câu cố định trong hợp đồng: Nhận ảnh trước khi có link chỉ kiểm bắt đầu bằng "Chưa nhận ảnh được"; trả 70%
+    khi chụp chưa xong hoặc chưa chọn ảnh chỉ kiểm mã CONFLICT.
+- Đã sửa (Changed):
+  - trợ lý phát hiện 03-conversations.md tự mâu thuẫn: dòng 228 nói tin qua POST /api/messages sau khi hội thoại Hoàn thành thì mở
+    hội thoại mới, còn bảng "Tin của khách được nối vào đâu" cho tin vào hội thoại chưa Hoàn thành mới nhất (với Bảo là c-bao).
+    Tôi chọn giữ bảng (A5, B2, C6; đã có test ở Cặp 3), sửa câu dòng 228 cho khớp, thêm ## Changes; test 7 siết lại: tin vào đúng
+    c-bao (Prompt 25b);
+  - file 5 MB + 1 byte chỉ nhận 413 TOO_LARGE như hợp đồng đã ghi, bỏ "hoặc 400" do Prompt 25 viết thừa (Prompt 25b).
+- Loại bỏ (Rejected): sửa hợp đồng để khách luôn mở hội thoại mới sau khi một hội thoại Hoàn thành — trái với bảng định tuyến và
+  test đã có ở Cặp 3.
+- Tự làm (By hand): đọc báo cáo; quyết định cách xử lý mâu thuẫn trong hợp đồng; đối chiếu 413 TOO_LARGE với quyết định ở bước 2;
+  kiểm git diff -- server/src trống trước khi commit.
+- Đã kiểm tra: trợ lý chạy r5-r6-s5-photos.test.js trên CSDL test (.env.test) — đỏ 7/7, lý do 404 (chưa có endpoint ảnh);
+  contract-check --only 03-conversations.md sau khi sửa câu dòng 228 — 0 FAIL; tôi đọc kết quả.
