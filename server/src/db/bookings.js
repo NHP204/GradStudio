@@ -42,6 +42,7 @@ export async function lockBooking(db, code, customerId = null) {
             b.shoot_type AS "shootType", b.date, b.makeup_staff_id AS "makeupStaffId",
             b.shoot_staff_id AS "shootStaffId", b.edit_staff_id AS "editStaffId", b.room_id AS "roomId",
             b.deposit, b.remainder, b.deposit_status AS "depositStatus", b.remainder_status AS "remainderStatus",
+            b.final_link AS "finalLink",
             ARRAY(SELECT be.extra_id
                     FROM booking_extras be
                     JOIN extras e ON e.id = be.extra_id

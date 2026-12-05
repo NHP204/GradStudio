@@ -699,3 +699,15 @@ Viết test:
 Chạy file test trên CSDL trong DATABASE_URL: phải ĐỎ vì chưa có endpoint. In tên test và lý do đỏ. Không commit.
 
 ````
+
+## Prompt 24 — JOB: việc nhân viên, đổi trạng thái, khoá
+````text
+Đọc CLAUDE.md, docs/api/README.md, docs/api/09-jobs.md, docs/pa4/po-decisions.md (C8, C11), server/test/jobs.test.js.
+Làm cho mọi test trong server/test/jobs.test.js xanh, đúng hợp đồng 09-jobs.md.
+KHÔNG sửa server/test/, docs/api/, server/scripts/seed.js, server/db/schema.sql. Thấy sai: DỪNG và báo.
+Kiểm quyền sở hữu trong câu truy vấn (staff_id = $n); khoá theo C8, C11; đổi trạng thái việc không đổi trạng thái booking.
+Truy vấn chỉ $1…; zod; vai trò từ token.
+Chạy npm test (TOÀN BỘ) — xanh. Seed + start + node tools/contract-check.mjs --only 09-jobs.md — 0 FAIL.
+In git diff --stat và git diff -- server/test docs/api (phải TRỐNG). Liệt kê điểm bạn tự quyết. Không commit.
+
+````

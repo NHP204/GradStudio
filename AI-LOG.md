@@ -5,12 +5,12 @@
 - Tool: Claude (claude AI).
 - Asked for: Prompt 1 trong brief.md — Màn 1 theo docs/pa1, kèm khối Quy tắc.
 - Kept: header / main / footer, nav có aria-current ở "Dịch vụ"; ba
-thẻ `<article>` gói chụp có `<h3>`; tin nhắn chat là `<ol>` có `<time>`; form chat
-action="hoi-thoai.html" có label "Tin nhắn" hiển thị và nút submit "Gửi";
-nav "Chuyển màn demo" gồm ba `<a href>`; chat là khối bình thường ở 360px,
-nằm cạnh hero từ 1280px.
+  thẻ `<article>` gói chụp có `<h3>`; tin nhắn chat là `<ol>` có `<time>`; form chat
+  action="hoi-thoai.html" có label "Tin nhắn" hiển thị và nút submit "Gửi";
+  nav "Chuyển màn demo" gồm ba `<a href>`; chat là khối bình thường ở 360px,
+  nằm cạnh hero từ 1280px.
 - Changed: không — lần trả lời đầu đạt .
-- Rejected: không có. 
+- Rejected: không có.
 - By hand: không.
 
 ## 2026-11-03 — Màn 1: hero chưa khớp PA#1
@@ -18,15 +18,15 @@ nằm cạnh hero từ 1280px.
 - Tool: Claude (claude AI).
 - Asked for: Prompt 2 trong brief.md.
 - Lỗi của trợ lý: đặt cạnh docs/pa1/prototype/01-customer-services-chat.png ở
-1280px thì thấy header là thanh nền nâu đặc nằm trên ảnh, trong khi PA#1 header
-trong suốt đè lên ảnh; lớp phủ tối đều một màu nên ảnh đậm hơn nhiều so với
-thiết kế.
+  1280px thì thấy header là thanh nền nâu đặc nằm trên ảnh, trong khi PA#1 header
+  trong suốt đè lên ảnh; lớp phủ tối đều một màu nên ảnh đậm hơn nhiều so với
+  thiết kế.
 - Kept: header position: absolute, nền trong suốt; hero có padding-top
-bằng chiều cao header; gradient ngang 0.8 → 0.55 → 0.25 từ 1280px; lớp phủ đều
-0.7 dưới 1280px vì chữ trải hết chiều ngang. `<header>` vẫn là con trực tiếp của
-`<body>`, nằm ngoài `<main>` — tab Accessibility vẫn hiện "banner".
+  bằng chiều cao header; gradient ngang 0.8 → 0.55 → 0.25 từ 1280px; lớp phủ đều
+  0.7 dưới 1280px vì chữ trải hết chiều ngang. `<header>` vẫn là con trực tiếp của
+  `<body>`, nằm ngoài `<main>` — tab Accessibility vẫn hiện "banner".
 - Changed: [không thêm / vd. ở 768px h1 bị header che; yêu cầu
-padding-top lấy từ biến chiều cao header].
+  padding-top lấy từ biến chiều cao header].
 - Rejected: không có.
 - By hand: không.
 
@@ -34,13 +34,13 @@ padding-top lấy từ biến chiều cao header].
 
 - Tool: Claude (claude AI).
 - Asked for: Prompt 3 trong brief.md — Màn 2 ở trạng thái "Linh đã chốt 14:00",
-kèm khối Quy tắc.
+  kèm khối Quy tắc.
 - Kept: ba cột ở 1280px, hai cột ở 768px, một cột ở 360px theo thứ tự
-chat → form booking → bảng lịch → gợi ý → danh sách khách; lịch tài nguyên là
-`<table>` có `<caption>` nằm trong div.table-scroll, ô bận có chữ; form booking
-action="lich-chup.html" với nút type="submit" "Tạo booking" và nút
-type="button" "Gửi báo giá vào chat"; mọi trường có `<label>`, "Dịch vụ thêm"
-nằm trong `<fieldset>`; avatar chữ cái đầu; tên khách dài xuống dòng ở 360px.
+  chat → form booking → bảng lịch → gợi ý → danh sách khách; lịch tài nguyên là
+  `<table>` có `<caption>` nằm trong div.table-scroll, ô bận có chữ; form booking
+  action="lich-chup.html" với nút type="submit" "Tạo booking" và nút
+  type="button" "Gửi báo giá vào chat"; mọi trường có `<label>`, "Dịch vụ thêm"
+  nằm trong `<fieldset>`; avatar chữ cái đầu; tên khách dài xuống dòng ở 360px.
 - Changed: không — lần trả lời đầu đạt .
 - Rejected: không có.
 - By hand: không.
@@ -50,27 +50,25 @@ nằm trong `<fieldset>`; avatar chữ cái đầu; tên khách dài xuống dò
 - Tool: Claude (claude AI).
 - Asked for: Prompt 4 trong brief.md — Màn 3, kèm khối Quy tắc.
 - Kept: dải 7 ngày là `<ol>`, ngày 24 có aria-current="date"; timeline
-`<ol>` với 09:00 trong `<del>`; hai `<dl>` cho chi tiết booking và giá (1.800.000đ,
-540.000đ, 1.260.000đ); thẻ booking đứng trước lịch ở 360px, hai cột ở 1280px;
-"Thanh toán cọc 30%" là type="button".
+  `<ol>` với 09:00 trong `<del>`; hai `<dl>` cho chi tiết booking và giá (1.800.000đ,
+  540.000đ, 1.260.000đ); thẻ booking đứng trước lịch ở 360px, hai cột ở 1280px;
+  "Thanh toán cọc 30%" là type="button".
 - Changed: không — lần trả lời đầu đạt.
 - Rejected: không có.
 - By hand: không.
-
-
 
 # PA#3
 
 ## 2026-11-24 — File quy ước cho PA#3 (CLAUDE.md)
 
-- Công cụ:  Claude CLI
+- Công cụ: Claude CLI
 - Yêu cầu: Dựa vào các file đã cung cấp viết lại file Claude.md cho PA#3
 - Giữ lại (Kept): stack React + Vite + React Router, CSS thuần; mục API (chỉ gọi endpoint trong hợp đồng,
   đường dẫn tương đối `/api`); mục Never (không sửa `docs/api/`, `mock/`; không demo control; không ảnh người thật).
 - Đã sửa (Changed): thay toàn bộ quy tắc PA#2 (trang tĩnh, không JavaScript); thêm mục Phạm vi để không sửa
   các trang PA#2 ở gốc repo.
 - Loại bỏ (Rejected): Không.
-- Tự làm (By hand):  không.
+- Tự làm (By hand): không.
 
 ## 2026-11-24 — Hợp đồng: README và 01-auth (Prompt 1)
 
@@ -297,8 +295,8 @@ nằm trong `<fieldset>`; avatar chữ cái đầu; tên khách dài xuống dò
   kiểm loại trước rồi kích thước; id Admin trùng thêm `-2`, `-3`.
 - Đã kiểm tra: mock mới + contract-check → 84/84, 0 FAIL; khởi động lại mock + contract-check lần 2 → 84/84, 0 FAIL, kết quả giống hệt;
   thử tay (fetch): Admin mới đăng nhập 200; hủy GS-1023 nhả lịch Mai/Tuấn/Phòng A, `paid` 3.675.000, nhắc lịch và việc rỗng;
-  cọc GS-1024 → giữ Mai 13–14, Tuấn 14–16, Phòng B, nhắc lịch gửi 23/10 13:00, có j-1024-*; đổi sang 16:00 → lịch và nhắc lịch tính lại;
-  `git diff --stat` chỉ `mock/server.mjs`; `git diff -- docs/api` trống; import chỉ `node:*`.
+  cọc GS-1024 → giữ Mai 13–14, Tuấn 14–16, Phòng B, nhắc lịch gửi 23/10 13:00, có j-1024-_; đổi sang 16:00 → lịch và nhắc lịch tính lại;
+  `git diff --stat` chỉ `mock/server.mjs`; `git diff -- docs/api` trống; import chỉ `node:_`.
 
 ## 2026-11-25 — Client: khung app và G2 đăng nhập (Prompt 10)
 
@@ -435,17 +433,17 @@ nằm trong `<fieldset>`; avatar chữ cái đầu; tên khách dài xuống dò
   "Đã gửi yêu cầu đặt chụp"; câu "lịch chỉ được giữ sau khi đặt cọc 30%" ở đầu form yêu cầu; nhãn "Dịch vụ thêm (không tính thêm tiền)"
   (PO #6); `<h2>` "Tin nhắn" ẩn khỏi mắt (chỉ cho trình đọc màn hình); `/chat` và `/booking-request` chỉ cho customer.
 - Đã kiểm tra: `npm run build` + `npx vite preview` + script CDP (Chrome headless). Normal 49/49 PASS: Linh gửi tin (rỗng → lỗi cạnh ô
-  + `aria-invalid` + `aria-describedby`; 1001 ký tự → lỗi; bấm 2 lần + `requestSubmit` → một POST; nút khoá "Đang gửi…"; tin hiện, ô
-  xoá, không reload); `/booking-request` trống → lỗi cạnh 4 ô, focus ô đầu; ghi chú 501 → lỗi; giữ dữ liệu; gửi → `/chat` + thẻ yêu cầu
-  "Tốt nghiệp cá nhân, Gói Tốt nghiệp Premium, 24/10/2026, 09:00, makeup 08:00, Makeup"; Linh mở `/admin/conversations` → không có quyền;
-  chưa đăng nhập mở c-linh → `/login?next=%2Fadmin%2Fconversations%2Fc-linh`; Thảo: c-linh đầu danh sách, lọc Chưa trả lời (URL,
-  `aria-current`, reload, Back), c-khoa trả lời → Đang tư vấn (cả sau reload), mở thẳng c-linh đủ tin, trả lời vẫn Đang tư vấn,
-  `c-khong-co` → "Không tìm thấy hội thoại." không Thử lại; Linh thấy trả lời của studio. Log mock: 4 POST cho 4 lần gửi, mỗi lần mở
-  trang không request lặp. Slow: 4 route hiện đang tải rồi tải xong (`/chat` 6,2 s = `/me` → danh sách → chi tiết, mỗi bước 2 s);
-  error: 4 route lỗi + Thử lại; empty: "Chưa có tin nhắn nào. Hãy hỏi studio về gói bạn quan tâm.", "Studio chưa có gói chụp nào để
-  đặt…", "Chưa có hội thoại nào.", "Hội thoại chưa có tin nhắn nào.". Mọi route × chế độ × 360/768/1280: không cuộn ngang, một `<h1>`,
-  không nhảy heading, đủ landmark, nút/link/ô ≥ 44px, chữ ≥ 16px, ô nào cũng có label, console không lỗi. `npm run lint` sạch;
-  `git diff -- docs/api mock` trống.
+  - `aria-invalid` + `aria-describedby`; 1001 ký tự → lỗi; bấm 2 lần + `requestSubmit` → một POST; nút khoá "Đang gửi…"; tin hiện, ô
+    xoá, không reload); `/booking-request` trống → lỗi cạnh 4 ô, focus ô đầu; ghi chú 501 → lỗi; giữ dữ liệu; gửi → `/chat` + thẻ yêu cầu
+    "Tốt nghiệp cá nhân, Gói Tốt nghiệp Premium, 24/10/2026, 09:00, makeup 08:00, Makeup"; Linh mở `/admin/conversations` → không có quyền;
+    chưa đăng nhập mở c-linh → `/login?next=%2Fadmin%2Fconversations%2Fc-linh`; Thảo: c-linh đầu danh sách, lọc Chưa trả lời (URL,
+    `aria-current`, reload, Back), c-khoa trả lời → Đang tư vấn (cả sau reload), mở thẳng c-linh đủ tin, trả lời vẫn Đang tư vấn,
+    `c-khong-co` → "Không tìm thấy hội thoại." không Thử lại; Linh thấy trả lời của studio. Log mock: 4 POST cho 4 lần gửi, mỗi lần mở
+    trang không request lặp. Slow: 4 route hiện đang tải rồi tải xong (`/chat` 6,2 s = `/me` → danh sách → chi tiết, mỗi bước 2 s);
+    error: 4 route lỗi + Thử lại; empty: "Chưa có tin nhắn nào. Hãy hỏi studio về gói bạn quan tâm.", "Studio chưa có gói chụp nào để
+    đặt…", "Chưa có hội thoại nào.", "Hội thoại chưa có tin nhắn nào.". Mọi route × chế độ × 360/768/1280: không cuộn ngang, một `<h1>`,
+    không nhảy heading, đủ landmark, nút/link/ô ≥ 44px, chữ ≥ 16px, ô nào cũng có label, console không lỗi. `npm run lint` sạch;
+    `git diff -- docs/api mock` trống.
 
 ## 2026-11-25 — Client: G5–G6, kiểm tra trùng, đề xuất giờ, tạo booking (Prompt 14)
 
@@ -456,7 +454,7 @@ nằm trong `<fieldset>`; avatar chữ cái đầu; tên khách dài xuống dò
   kèm lý do tới khi khách đồng ý); phía khách `/chat`: thẻ đề xuất + "Đồng ý giờ này" / "Từ chối" (`POST /api/proposals/:id/answer`);
   cả trang cuộn, không cột cuộn riêng (Fix these); thứ tự ở 360px chat → kiểm tra → booking → lịch; FRONTEND.md mục 4.
 - Giữ lại (Kept): `components/admin/ScheduleCheck.jsx` — ô Ngày, Giờ bắt đầu chụp (`step=1800`), Gói (`<optgroup>`), Dịch vụ thêm
-  (`<fieldset>`), Thợ makeup (khoá khi không có makeup), Thợ chụp, Phòng; kiểm tra trước khi gửi theo body *slot* của 04 (phút 00/30,
+  (`<fieldset>`), Thợ makeup (khoá khi không có makeup), Thợ chụp, Phòng; kiểm tra trước khi gửi theo body _slot_ của 04 (phút 00/30,
   cả slot gồm makeup trong giờ mở cửa từ `openingHours`); form → `staffIds`; lỗi 400 `staffIds` hiện ở ô thợ; kết quả "Trùng lịch" /
   "Không trùng" + `reasons` nguyên văn + gợi ý "14:00 — makeup 13:00–14:00 · Mai; chụp 14:00–16:00 · Tuấn · Phòng B"; 409 khi đề xuất hiện
   `error.reasons`/`error.suggestions`; nút đề xuất khoá + lý do khi đang có đề xuất "Chờ khách trả lời".
@@ -718,19 +716,17 @@ nằm trong `<fieldset>`; avatar chữ cái đầu; tên khách dài xuống dò
   `?payment=` "như /bookings/GS-1024", `/admin/conversations/c-linh`, `/admin/bookings/GS-1023` và dòng GS-1024 "như GS-1023") nên không
   phải thêm; đối chiếu cột Endpoint của từng route với các lời gọi `apiFetch` / `useApiData` trong code (kể cả lời gọi có điều kiện
   `GET /api/conversations/:id` ở `/chat`, `GET /api/schedule?date=` ở c-linh) — khớp, không chỗ nào phải sửa; ghi rõ PAY-x ở dòng gallery
-  ("PAY-3 khi đi trọn luồng G1→G11, PAY-1 nếu Bảo trả trước"); thêm .gitignore gốc (node_modules/, *.log, mock-log.txt, test-results/ —
+  ("PAY-3 khi đi trọn luồng G1→G11, PAY-1 nếu Bảo trả trước"); thêm .gitignore gốc (node_modules/, \*.log, mock-log.txt, test-results/ —
   không file nào đang track bị bỏ qua).
 - Ghi chú: form đổi lịch không tự kiểm giờ mở cửa vì admin không đọc được /api/settings (chỉ superadmin), dựa vào lỗi 400 của API; lỗi
   400 của ô link file không kích hoạt được qua giao diện vì client chặn trước, API có ví dụ 400 trong docs/api/10-photos.md và
   contract-check PASS. client/dist chưa build lại sau thay đổi của AdminConversation.jsx (prompt chỉ cho sửa 5 file) — cần
   `npm run build` trước khi nộp.
-- Đã kiểm tra: 
-
-
+- Đã kiểm tra:
 
 # PA#4
 
-## 2026-12-05 — File quy ước cho server (CLAUDE.md) 
+## 2026-12-05 — File quy ước cho server (CLAUDE.md)
 
 - Công cụ: không dùng — tự viết CLAUDE.md phần server.
 
@@ -751,7 +747,7 @@ nằm trong `<fieldset>`; avatar chữ cái đầu; tên khách dài xuống dò
 - Ghi chú: trợ lý báo staff3 chưa đăng nhập được trên mock (mock/data/users.json, u-ha không có email/mật khẩu) — để nguyên,
   mock không được chấm ở PA#4; seed của server sẽ tạo tài khoản này (Prompt 8). FRONTEND.md mục 4 còn ghi "bao" là tên
   người dùng, sửa ở bước front end.
-- Đã kiểm tra: git diff --stat chỉ docs/api/*.md và FRONTEND.md; Select-String không còn "token:bao".
+- Đã kiểm tra: git diff --stat chỉ docs/api/\*.md và FRONTEND.md; Select-String không còn "token:bao".
 
 ## 2026-12-05 — Hợp đồng: hội thoại và đề xuất (Prompt 2, 2b)
 
@@ -835,7 +831,7 @@ nằm trong `<fieldset>`; avatar chữ cái đầu; tên khách dài xuống dò
     so hạn theo vnp_PayDate, dữ liệu mẫu GS-1020 — sẽ ghi vào BACKEND.md mục 9.
   - Để lại cho Prompt 7: 07 tự tạo GS-1024 trên seed mới. Để lại cho Prompt 5: quy tắc C11 khi thêm link trong 10.
 - Đã kiểm tra: git diff --stat chỉ README, 03, 05, 06, 07, 08, 09, 10; Select-String không còn "/result"; không có giá trị
-  bí mật nào, chỉ tên biến VNP_*; node tools/contract-check.mjs không có lỗi cấu trúc (chỉ ECONNREFUSED vì chưa có server);
+  bí mật nào, chỉ tên biến VNP\_\*; node tools/contract-check.mjs không có lỗi cấu trúc (chỉ ECONNREFUSED vì chưa có server);
   [x/x] endpoint có ví dụ.
 
 ## 2026-12-05 — Hợp đồng: việc nhân viên, upload và file ảnh, chọn ảnh, link, Nhận ảnh (Prompt 5, 5b)
@@ -924,14 +920,14 @@ nằm trong `<fieldset>`; avatar chữ cái đầu; tên khách dài xuống dò
 ## 2026-12-05 — Hợp đồng: mỗi file chạy trên seed mới (Prompt 7, 7b)
 
 - Công cụ: Claude CLI.
-- Yêu cầu: Prompt 7 và 7b trong brief.md — docs/api/*.md tự đủ khi máy chấm seed lại và khởi động lại server trước mỗi file;
+- Yêu cầu: Prompt 7 và 7b trong brief.md — docs/api/\*.md tự đủ khi máy chấm seed lại và khởi động lại server trước mỗi file;
   thêm ví dụ đề xuất bị thay và hội thoại đã có booking vào 05; 06 tự tạo đề xuất (PO A2, B3, C5; rubric R8, cách chấm).
 - Giữ lại (Kept):
   - Rà từng file 03–11 trên seed mới. Cần request chuẩn bị ở đầu file: 06 (đề xuất p-1 + Linh đồng ý), 07 và 08 (đề xuất +
     đồng ý + Admin tạo GS-1024). Không cần: 03, 04, 05, 09, 10, 11. Mỗi request chuẩn bị có khối answer; dòng ## Changes
     "file bắt đầu bằng các request tạo … qua API, vì mỗi file chạy trên seed mới".
   - Ví dụ cũ đổi bắt buộc (cọc thành công cần chữ ký VNPay thật, không tạo được bằng request): 08 — nhắc lịch của Linh thành
-    `{"reminders": []}` (GS-1024 còn Chờ cọc 30%); 09 — bỏ việc j-1024-* khỏi danh sách của Mai và Tuấn.
+    `{"reminders": []}` (GS-1024 còn Chờ cọc 30%); 09 — bỏ việc j-1024-\* khỏi danh sách của Mai và Tuấn.
   - 05 thêm 4 ví dụ ở cuối: đề xuất vào c-bao (đã có GS-1023) → 409; Admin gửi p-2 sau khi Linh đồng ý p-1 → p-1 Đã thay thế,
     c-linh về Đang tư vấn; trả lời p-1 → 409; tạo booking theo p-1 → 409.
   - README mục 5: seed lại trước mỗi file; mã do server tạo trên seed mới (p-1, GS-1024, PAY-1, j-<số>-…, m-<x>-<số tiếp theo>,
@@ -957,8 +953,10 @@ nằm trong `<fieldset>`; avatar chữ cái đầu; tên khách dài xuống dò
   có ví dụ (mọi ví dụ "fetch failed" vì chưa có server); git diff --stat chỉ docs/api;
   [chạy lại contract-check với server sau Prompt 8 và ghi kết quả].
 
-## 2026-12-05 — tạo dự án server, kiểm npm ci --ignore-scripts 
-- Công cụ: không dùng.  
+## 2026-12-05 — tạo dự án server, kiểm npm ci --ignore-scripts
+
+- Công cụ: không dùng.
+
 ## 2026-12-05 — Server: khung server/, schema, seed, khung test (Prompt 8, 8b)
 
 - Công cụ: Claude CLI.
@@ -967,8 +965,8 @@ nằm trong `<fieldset>`; avatar chữ cái đầu; tên khách dài xuống dò
   Prompt 8b — chỉ sửa docs/api/README.md: thêm GET /api/health vào bảng endpoint, ví dụ và dòng ## Changes.
 - Giữ lại (Kept):
   - .env.example: 19 biến, mỗi biến một dòng chú thích, giá trị giữ chỗ; STUDIO_ADDRESS là địa chỉ mẫu.
-  - config.js là module duy nhất đọc process.env: thiếu hoặc trống JWT_SECRET / DATABASE_URL → in thông báo, exit 1; không mặc định
-    cho bí mật (VNP_*, SMTP_USER/PASS); JWT_EXPIRES_IN > 24 giờ → dừng; UPLOAD_DIR trong server/src/ → dừng. Hai hàm thời gian:
+  - config.js là module duy nhất đọc process.env: thiếu hoặc trống JWT*SECRET / DATABASE_URL → in thông báo, exit 1; không mặc định
+    cho bí mật (VNP*\*, SMTP_USER/PASS); JWT_EXPIRES_IN > 24 giờ → dừng; UPLOAD_DIR trong server/src/ → dừng. Hai hàm thời gian:
     appNow() (APP_NOW, chỉ cho nhắc lịch đến hạn) và realNow() (thời điểm tạo, hạn thanh toán, vnp_CreateDate/ExpireDate).
   - app.js tạo app không listen: express.json (100 KB), router /api, 404 JSON, MỘT error handler (middleware/error.js): JSON hỏng
     → 400; zod → 400 + fields theo đường dẫn ("openingHours.weekday"); AppError → đúng status/code, kèm reasons/suggestions khi
@@ -992,7 +990,7 @@ nằm trong `<fieldset>`; avatar chữ cái đầu; tên khách dài xuống dò
     dòng ## Changes ngày 2026-12-05.
 - Đã sửa (Changed):
   - Script test: tôi yêu cầu "node --env-file=.env --test --test-concurrency=1 test/"; trợ lý chạy thử thấy Node 22.14 coi
-    test/ là một file (MODULE_NOT_FOUND), đổi thành "… test/*.test.js" (Node tự mở rộng glob, chạy được cả trên cmd).
+    test/ là một file (MODULE_NOT_FOUND), đổi thành "… test/\*.test.js" (Node tự mở rộng glob, chạy được cả trên cmd).
   - Trợ lý báo GET /api/health chưa có trong bảng endpoint của hợp đồng → Prompt 8b đưa vào README trước khi commit code.
 - Loại bỏ (Rejected): không có.
 - Tự làm (By hand): [copy .env.example → .env và điền giá trị; npm run seed 2 lần; npm start; xoá JWT_SECRET → npm start dừng;
@@ -1121,7 +1119,7 @@ nằm trong `<fieldset>`; avatar chữ cái đầu; tên khách dài xuống dò
   - CONV routing from the service page;
   - CONV booking request validation;
   - S4 conversations are private.
-  Đồng ý các điểm trợ lý tự quyết:
+    Đồng ý các điểm trợ lý tự quyết:
   - giá trị mong đợi chép từ ví dụ của hợp đồng; chỗ có … (thời điểm, id do server tạo) chỉ kiểm dạng: sentAt, updatedAt là giờ
     ISO có múi giờ, id hội thoại mới là chuỗi;
   - id đánh lại từ seed vì mỗi test seed lại (linh gửi tin đầu tiên → m-linh-3; yêu cầu đầu tiên của Bảo → br-1), khác với ví dụ
@@ -1162,9 +1160,8 @@ nằm trong `<fieldset>`; avatar chữ cái đầu; tên khách dài xuống dò
   - POST /api/conversations/:id/messages
   - POST /api/messages
   - POST /api/booking-requests
-  Kèm src/time.js và requireRoleWithMessage trong middleware.
-  - Kiểm quyền trong câu truy vấn (c.customer_id = $2 trong WHERE); không lấy được thì truy vấn kiểm tồn tại để phân biệt 404 với
-    403.
+    Kèm src/time.js và requireRoleWithMessage trong middleware.
+  - Kiểm quyền trong câu truy vấn (c.customer_id = $2 trong WHERE); không lấy được thì truy vấn kiểm tồn tại để phân biệt 404 với 403.
   - Thứ tự kiểm đúng hợp đồng: 401 → 403 vai trò → 404 → 403 chủ → 400 → 409.
   - Gửi tin trong một transaction: khoá dòng hội thoại (FOR UPDATE), thêm tin, tăng bộ đếm, cập nhật updated_at và trạng thái.
     Chỉ khi Admin trả lời hội thoại Chưa trả lời thì trạng thái mới chuyển sang Đang tư vấn.
@@ -1175,7 +1172,7 @@ nằm trong `<fieldset>`; avatar chữ cái đầu; tên khách dài xuống dò
     - yêu cầu đặt chụp bỏ bước giữa;
     - khách nhắn vào hội thoại Hoàn thành qua :id → 409, Admin vẫn nhắn được.
   - Id theo README mục 5, đếm trong transaction nên lần bị từ chối không làm nhảy số; SQL chỉ dùng $1….
-  Đồng ý các điểm trợ lý tự quyết:
+    Đồng ý các điểm trợ lý tự quyết:
   - id hội thoại mới c-<n>, tin trong đó m-<n>-<k> (hợp đồng để …);
   - giờ trả về luôn dạng +07:00;
   - from.name lấy full_name;
@@ -1216,7 +1213,7 @@ nằm trong `<fieldset>`; avatar chữ cái đầu; tên khách dài xuống dò
   - R1 half-open slots;
   - R1 opening hours;
   - R1 schedule of the day.
-  Đồng ý các điểm trợ lý tự quyết:
+    Đồng ý các điểm trợ lý tự quyết:
   - ca 09:00, 14:00, 13:00, 19:00 so cả câu trả lời với ví dụ tương ứng trong 04-schedule.md (lý do, giờ đề nghị, giờ mở cửa thứ
     Bảy);
   - thêm ngoài yêu cầu ở test 1: gửi kiểm lại từng giờ đề nghị, phải "không trùng";
@@ -1257,7 +1254,7 @@ nằm trong `<fieldset>`; avatar chữ cái đầu; tên khách dài xuống dò
   - Câu lý do đúng mẫu hợp đồng, câu giờ mở cửa đứng trước; booking ghi mã trong ngoặc, khung bận cố định ghi nhãn.
   - Gợi ý: tối đa 3, bước 60 phút, gần nhất trước, bằng nhau thì sớm hơn trước, cùng người và phòng, trong giờ mở cửa.
   - zod kiểm body và query; SQL chỉ dùng $1….
-  Đồng ý các điểm trợ lý tự quyết:
+    Đồng ý các điểm trợ lý tự quyết:
   - nhãn khung bận: Makeup/Chụp <tiêu đề hoặc loại chụp> · <mã>; phòng chỉ ghi mã booking;
   - khung lấn sang ngày khác ghi "hôm trước"/"hôm sau" trong câu lý do (hợp đồng không có mẫu);
   - makeup và chụp cùng ngoài giờ thì gộp vào một câu, nối bằng "và";
@@ -1288,7 +1285,7 @@ nằm trong `<fieldset>`; avatar chữ cái đầu; tên khách dài xuống dò
   - R2 newer proposal replaces older;
   - R2 new proposal after agreement without booking;
   - R2 one booking per conversation.
-  Đồng ý các điểm trợ lý tự quyết:
+    Đồng ý các điểm trợ lý tự quyết:
   - giá trị mong đợi chép từ ví dụ hợp đồng:
     - p-1 lúc 14:00 kèm tin m-linh-3 "14:00 còn lịch nha Linh. Makeup 13:00–14:00, chụp 14:00–16:00. Bạn chốt giờ này không?";
     - linh đồng ý: tin m-linh-4 "Dạ em chốt lịch 14:00 ạ.", hội thoại Đã chốt lịch;
@@ -1408,7 +1405,7 @@ nằm trong `<fieldset>`; avatar chữ cái đầu; tên khách dài xuống dò
     - câu thất bại "Thanh toán không thành công, booking vẫn chờ cọc.";
     - nhắc r-GS-1024 "Makeup 13:00 · 24/10/2026" gửi lúc 2026-10-23T13:00:00+07:00;
     - các câu 409 về thanh toán đang chờ, hết hạn, không có quyền.
-  Đồng ý các điểm trợ lý tự chọn:
+      Đồng ý các điểm trợ lý tự chọn:
   - test 3: Hà chỉnh ảnh (khác thợ chụp Tuấn) để thấy việc chỉnh ảnh giao đúng người; Hà xem được GS-1024 nhờ có việc; lịch 24/10
     có khung bận của GS-1024;
   - test 6: booking thứ hai đi đủ chuỗi yêu cầu → đề xuất → đồng ý → tạo, ra GS-1025; lý do giờ bị chiếm chỉ kiểm có chứa
@@ -1465,8 +1462,8 @@ nằm trong `<fieldset>`; avatar chữ cái đầu; tên khách dài xuống dò
 - Công cụ: Claude CLI.
 - Yêu cầu: 22b — thêm dòng 400 vnp_PayDate vào 07-payments.md (## Changes) và test S2 cho bí mật VNPay (đỏ); 22c — config.js bắt
   buộc VNP_TMN_CODE, VNP_HASH_SECRET.
-- Giữ lại (Kept): dòng lỗi vnp_PayDate trong hợp đồng; test "S2 the server stops without VNPay secrets"; config.js dừng khi thiếu
-  hai biến; .env.example có chữ giữ chỗ cho VNP_*; bỏ nhánh 500 lúc tạo thanh toán.
+- Giữ lại (Kept): dòng lỗi vnp*PayDate trong hợp đồng; test "S2 the server stops without VNPay secrets"; config.js dừng khi thiếu
+  hai biến; .env.example có chữ giữ chỗ cho VNP*\*; bỏ nhánh 500 lúc tạo thanh toán.
 - Đã sửa (Changed): không.
 - Loại bỏ (Rejected): không có.
 - Tự làm (By hand): quyết định theo luật S2 (thiếu bí mật thì dừng); kiểm git diff -- server/test chỉ thêm dòng ở 22b, trống ở 22c.
@@ -1484,11 +1481,11 @@ nằm trong `<fieldset>`; avatar chữ cái đầu; tên khách dài xuống dò
   - JOB locks;
   - JOB cancelled booking;
   - S4 jobs belong to their staff.
-  Giá trị chép từ ví dụ 09-jobs.md:
+    Giá trị chép từ ví dụ 09-jobs.md:
   - danh sách việc của Mai và Tuấn (ngày, giờ, nơi, khách, ghi chú, trạng thái);
   - câu lỗi: trạng thái lạ (400), việc chụp GS-1020 đã khoá (409), chưa chỉnh ảnh được (409), việc của người khác (403), khách
     xem việc (403).
-  Thêm ngoài yêu cầu:
+    Thêm ngoài yêu cầu:
   - test 1: Hà (staff3) chỉ thấy việc của mình <bổ sung từ báo cáo>;
   - test 3: việc chỉnh ảnh GS-1020 (đã lưu ảnh chọn, đã trả 70%, chưa có link) đổi được → 200;
   - test 5:
@@ -1502,3 +1499,32 @@ nằm trong `<fieldset>`; avatar chữ cái đầu; tên khách dài xuống dò
     Prompt 25;
   - GS-1022 chưa có việc — test 4 vẫn hủy GS-1022 và kiểm không có việc nào; hủy thêm GS-1023 (3 việc) để kiểm việc vẫn hiện, ghi
     chú bắt đầu "Booking đã hủy — ", trạng thái giữ nguyên, cập nhật → 409 "Booking GS-1023 đã
+
+## 2026-12-05 — JOB: việc nhân viên, đổi trạng thái, khoá (Prompt 24)
+
+- Công cụ: Claude CLI.
+- Yêu cầu: Prompt 24 trong brief.md — làm server/test/jobs.test.js xanh, đúng 09-jobs.md; trợ lý tự kiểm và báo cáo theo mẫu.
+- Giữ lại (Kept): GET /api/jobs, PATCH /api/jobs/:id.
+  - Quyền trong câu truy vấn: danh sách lọc j.staff_id = $1; sửa việc khoá dòng bằng WHERE id = $1 AND staff_id = $2. Không có
+    việc → 404; việc của người khác → 403 "Đây không phải việc được giao cho bạn.". Thứ tự kiểm 404 → 403 → 400 → 409.
+  - Khoá theo C8, C11:
+    - booking đã hủy → 409;
+    - Makeup và Chụp ảnh khoá khi khách đã trả 70%;
+    - Chỉnh ảnh khoá khi đã có link ảnh hoàn thiện; chỉ sang Đang làm hoặc Hoàn thành khi khách đã lưu ảnh chọn và đã trả 70%, câu
+      lỗi nêu đủ điều còn thiếu; về Chưa bắt đầu được bất cứ lúc nào chưa có link.
+  - Đổi trạng thái việc chỉ cập nhật bảng jobs; câu trả lời kèm {code, status} của booking để thấy booking không đổi (PO #2).
+  - zod kiểm status; SQL chỉ dùng $1….
+    Đồng ý các điểm trợ lý tự quyết:
+  - ngày, giờ, nơi của việc đọc từ booking lúc trả lời (bảng jobs không có các cột đó), nên đổi giờ booking thì việc tự theo;
+    Makeup ở "Phòng makeup", Chụp ảnh ở phòng của booking, Chỉnh ảnh không có lịch — đúng ví dụ;
+  - khoá booking trước, việc sau, cùng thứ tự với luồng thanh toán và đổi giờ để tránh deadlock; server đọc mã booking của việc
+    trước (không khoá);
+  - lockBooking trả thêm finalLink để kiểm khoá việc Chỉnh ảnh;
+  - câu 403 hợp đồng không ghi cho vai trò không phải nhân viên khi sửa việc: "Chỉ nhân viên cập nhật được việc được giao."; câu
+    403 khi xem danh sách giữ đúng ví dụ.
+- Đã sửa (Changed): không.
+- Loại bỏ (Rejected): không có.
+- Tự làm (By hand): đọc báo cáo; kiểm git diff -- server/test docs/api trống.
+- Ghi chú: trợ lý kiểm cổng 3001 trống, chỉ dừng đúng PID 590 của mình, seed lại CSDL app sau khi thử.
+- Đã kiểm tra: trợ lý chạy toàn bộ test trên CSDL test (.env.test) — 0 fail; contract-check --only 09-jobs.md trên seed mới — 0
+  FAIL; tôi đọc kết quả và tự kiểm git diff -- server/test docs/api trống.
