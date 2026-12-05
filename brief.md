@@ -328,3 +328,38 @@ Chỉ sửa docs/api/README.md. Thêm GET /api/health vào bảng endpoint (côn
 ngay trong README.md: GET /api/health → 200 với đúng body server đang trả. Thêm dòng ## Changes của README: ngày, thêm endpoint
 kiểm tra server cho script chạy từng file trên seed mới. Không sửa file nào khác. In git diff --stat. Không commit.
 ````
+
+## Prompt 9 — Test: AUTH sign-in, token, roles, passwords; S1 sign-in; S2 secrets (red)
+````text
+Đọc CLAUDE.md, docs/api/README.md (mục 3, 4, 5), docs/api/01-auth.md, FRONTEND.md mục 3, docs/pa4/rubric.pdf (tiêu chí 5,
+S1, S2), server/src/config.js, server/test/helpers.js.
+CHỈ tạo server/test/auth.test.js. KHÔNG sửa server/src/, server/scripts/, server/db/, server/.env.example, docs/api/,
+server/test/helpers.js (cần helper mới thì DỪNG và báo).
+Test gửi HTTP thật bằng supertest vào app (trừ test S2 chạy tiến trình con). Tên mỗi test bắt đầu bằng mã. Mỗi test có ít nhất
+một request PHẢI THÀNH CÔNG lẫn các request bị từ chối. Mỗi test tự seed lại bằng helpers. Không .skip/.only/todo.
+Giá trị mong đợi lấy đúng từ hợp đồng.
+
+Viết các test:
+1. "AUTH sign-in with the demo accounts": cả 7 tài khoản trong FRONTEND.md mục 3 đăng nhập được, trả token và user {id, name, role}
+   đúng vai trò; giải mã token (jsonwebtoken.decode chỉ trong test) có exp và exp − iat ≤ 86400; body thiếu email → 400 fields.email.
+2. "AUTH wrong password and unknown e-mail answer the same": sai mật khẩu của linh và email không tồn tại trả cùng status, cùng
+   error.code, cùng error.message.
+3. "AUTH protected endpoint refuses bad tokens": GET /api/auth/me với token đúng → 200 và đúng user; trả 401 cho: không header;
+   token ký bằng 'wrong-secret'; token alg none (tự dựng header {"alg":"none"} + payload + chữ ký rỗng); token hết hạn (ký bằng
+   JWT_SECRET thật với exp trong quá khứ); token lấy từ đăng nhập thật nhưng sửa payload (role → superadmin) giữ chữ ký cũ.
+4. "AUTH role comes from the token": đăng nhập linh với body có thêm "role": "superadmin" → user.role vẫn customer;
+   GET /api/auth/me bằng token đó → role customer.
+5. "AUTH passwords are stored hashed": truy vấn bảng người dùng qua pool của server (import pool, chỉ đọc) — không giá trị nào
+   bằng mật khẩu demo dạng chữ (linh-demo, thao-demo…), cột mật khẩu bắt đầu bằng "$2" (bcrypt).
+6. "S1 sign-in is not injectable": đăng nhập với email "' OR '1'='1", "'; DROP TABLE users; --", và email {"$ne": null}
+   (object thay vì chuỗi) → 400 hoặc 401, không bao giờ 500, không có token; sau đó linh vẫn đăng nhập được (bảng còn nguyên).
+7. "S2 the server stops without JWT_SECRET": child_process.spawnSync node src/index.js (cwd server/) với env copy từ
+   process.env nhưng XOÁ JWT_SECRET → mã thoát khác 0, output có chữ JWT_SECRET; tương tự với JWT_SECRET = "short" (ngắn hơn
+   32 ký tự) → mã thoát khác 0, output nhắc độ dài tối thiểu 32; với JWT_SECRET 48 ký tự và PORT=0 → tiến trình KHÔNG thoát
+   trong 2 giây (kill sau đó).
+   (Quy tắc mới: JWT_SECRET phải dài ít nhất 32 ký tự — chưa có trong config.js nên test này đỏ.)
+
+Chạy file test trên CSDL trong DATABASE_URL: phải ĐỎ vì chưa có endpoint auth / chưa có kiểm độ dài JWT_SECRET (không phải lỗi
+cú pháp, kết nối hay helper). In danh sách tên test và lý do đỏ của từng test. Không commit.
+
+````

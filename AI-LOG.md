@@ -1013,3 +1013,17 @@ nằm trong `<fieldset>`; avatar chữ cái đầu; tên khách dài xuống dò
   JWT_SECRET, thiếu DATABASE_URL, JWT_EXPIRES_IN=48h → dừng với thông báo, exit 1; test trên CSDL rỗng 3/3 qua (Git Bash và
   cmd). git diff --stat sau Prompt 8b: docs/api/README.md (+35 −1), server/package.json (+8 −3), 15 file mới trong server/
   chưa theo dõi (nhớ git add); [chạy node tools/contract-check.mjs với server và ghi kết quả].
+
+## 2026-12-05 — Test: AUTH, S1 sign-in, S2 (Prompt 9)
+
+- Công cụ: Claude CLI.
+- Yêu cầu: Prompt 9 trong brief.md — chỉ viết server/test/auth.test.js.
+- Giữ lại (Kept): 7 test: AUTH sign-in with the demo accounts; AUTH wrong password and unknown e-mail answer the same;
+  AUTH protected endpoint refuses bad tokens; AUTH role comes from the token; AUTH passwords are stored hashed;
+  S1 sign-in is not injectable; S2 the server stops without JWT_SECRET.
+- Đã sửa (Changed): không .
+- Loại bỏ (Rejected): không có .
+- Tự làm (By hand): đọc test theo checklist; kiểm JWT_SECRET trong server/.env đủ 32 ký tự.
+- Ghi chú: quy tắc mới JWT_SECRET ≥ 32 ký tự để S2 có test đỏ thật (thiếu biến thì khung server đã dừng từ Prompt 8).
+- Đã kiểm tra: chạy auth.test.js trên gradstudio_test — đỏ <7/7>; 1–6 do 404 /api/auth/login, S2 do JWT_SECRET "short"
+  không bị chặn; không lỗi cú pháp hay kết nối.
