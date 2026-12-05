@@ -1276,3 +1276,31 @@ nằm trong `<fieldset>`; avatar chữ cái đầu; tên khách dài xuống dò
   - git diff -- server/test docs/api trống;
   - npm test toàn bộ trên gradstudio_test xanh <24/24>;
   - contract-check --only 04-schedule.md trên seed mới 0 FAIL.
+
+  ## 2026-12-05 — Test: R2 tạo booking chỉ sau khi khách đồng ý; đề xuất thay thế (Prompt 17)
+
+- Công cụ: Claude CLI.
+- Yêu cầu: Prompt 17 trong brief.md — chỉ viết server/test/r2-agree.test.js; trợ lý tự chạy test và báo cáo theo mẫu.
+- Giữ lại (Kept): 6 test:
+  - R2 booking is refused before agreement;
+  - R2 booking after agreement;
+  - R2 people and room must match the proposal;
+  - R2 newer proposal replaces older;
+  - R2 new proposal after agreement without booking;
+  - R2 one booking per conversation.
+  Đồng ý các điểm trợ lý tự quyết:
+  - giá trị mong đợi chép từ ví dụ hợp đồng:
+    - p-1 lúc 14:00 kèm tin m-linh-3 "14:00 còn lịch nha Linh. Makeup 13:00–14:00, chụp 14:00–16:00. Bạn chốt giờ này không?";
+    - linh đồng ý: tin m-linh-4 "Dạ em chốt lịch 14:00 ạ.", hội thoại Đã chốt lịch;
+    - GS-1024 đủ mọi trường: 1800000 / 540000 / 1260000, Chờ cọc 30%;
+    - 4 câu 409: "Khách chưa đồng ý giờ đề xuất.", "Hội thoại này đã có booking GS-1024.", "Đề xuất này đã được thay bằng đề
+      xuất mới.", "Hội thoại đã có booking, không gửi đề xuất mới được.";
+  - createdAt, answeredAt, sentAt chỉ kiểm dạng giờ ISO có múi giờ;
+  - thêm ngoài yêu cầu:
+    - test 3: sau hai lần bị từ chối, tạo booking với Hà chỉnh ảnh (thợ chụp bất kỳ, C11) → 201, vẫn GS-1024 — kiểm luôn các lần
+      bị từ chối không tạo dữ liệu;
+    - test 4: sau khi khách từ chối p-2 vẫn đề xuất được p-3; p-2 giữ Đã từ chối, p-1 giữ Đã thay thế;
+    - test 5: khách đồng ý p-2 rồi tạo booking → GS-1024 lúc 15:00 (makeup 14:00–15:00, chụp 15:00–17:00);
+    - test 6: đề xuất vào c-bao (đã có GS-1023) → 409 như ví dụ hợp đồng; c-linh giữ Đã chốt lịch và GS-1024, p-1 giữ Đã đồng
+      ý, không tạo đề xuất mới;
+  - giờ của các ca 15:00 và 16:00 (p-2, p-3, booking theo p-2) tính theo quy tắc khung giờ trong

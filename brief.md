@@ -513,3 +513,28 @@ Chạy npm test (TOÀN BỘ) — xanh. Seed + start + node tools/contract-check.
 In git diff --stat và git diff -- server/test docs/api (phải TRỐNG). Liệt kê điểm bạn tự quyết. Không commit.
 
 ````
+
+## Prompt 17 — Test: R2 tạo booking chỉ sau khi khách đồng ý; đề xuất thay thế (red)
+````text
+   Đọc CLAUDE.md, docs/api/README.md (mục 3, 4, 5), docs/api/05-proposals.md, docs/api/06-bookings.md (phần POST /api/bookings),
+docs/pa4/po-decisions.md (A2, A3, B3, C5, C11), docs/pa4/rubric.pdf (R2), server/test/helpers.js.
+CHỈ tạo server/test/r2-agree.test.js. KHÔNG sửa server/src/, server/scripts/, server/db/, docs/api/, helpers.js
+(cần helper mới thì DỪNG và báo). Supertest, tên test bắt đầu bằng mã, mỗi test có request phải thành công, tự seed lại,
+không .skip/.only/todo, giá trị từ hợp đồng.
+
+Viết test:
+1. "R2 booking is refused before agreement": thao đề xuất 14:00 cho c-linh (Mai, Tuấn, Phòng B) → 201 p-1; thao POST /api/bookings
+   theo p-1 (đủ makeupStaffId, shootStaffId, editStaffId, roomId) → 409.
+2. "R2 booking after agreement": linh đồng ý p-1 → 200, c-linh Đã chốt lịch; thao tạo booking → 201, GS-1024, Chờ cọc 30%, gắn c-linh;
+   tạo lần hai → 409; linh POST /api/bookings → 403.
+3. "R2 people and room must match the proposal": tạo booking với shootStaffId khác đề xuất → 409; editStaffId là Mai (không phải
+   thợ chụp) → 400 fields.editStaffId.
+4. "R2 newer proposal replaces older": đề xuất p-1 rồi p-2 → p-1 Đã thay thế; linh trả lời p-1 → 409; khách từ chối p-2 → hội thoại
+   giữ Đang tư vấn (A3, B3).
+5. "R2 new proposal after agreement without booking": linh đồng ý p-1, thao gửi p-2 trước khi tạo booking → c-linh về Đang tư vấn;
+   tạo booking theo p-1 → 409 (C5).
+6. "R2 one booking per conversation": sau khi tạo GS-1024, thao gửi đề xuất mới cho c-linh → 409 (A2).
+
+Chạy file test trên CSDL trong DATABASE_URL: phải ĐỎ vì chưa có endpoint. In tên test và lý do đỏ. Không commit.
+
+````
