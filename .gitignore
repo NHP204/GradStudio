@@ -2,3 +2,7 @@ node_modules/
 *.log
 mock-log.txt
 test-results/
+
+server/.env
+server/uploads/
+marking.env
