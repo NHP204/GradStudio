@@ -417,3 +417,38 @@ Chạy npm test (TOÀN BỘ) — xanh. Seed + start + node tools/contract-check.
 In git diff --stat và git diff -- server/test docs/api (phải TRỐNG). Liệt kê điểm bạn tự quyết. Không commit.
 
 ````
+
+## Prompt 13 — Test: CONV hội thoại, tin nhắn, định tuyến, yêu cầu đặt chụp; S4 hội thoại (red)
+````text
+Đọc CLAUDE.md, docs/api/README.md (mục 3, 4, 5), docs/api/03-conversations.md, docs/pa3/po-decisions.md (số 4, 6),
+docs/pa4/po-decisions.md (A5, B2, C6), docs/pa4/rubric.pdf (S4), server/test/helpers.js.
+CHỈ tạo server/test/conversations.test.js. KHÔNG sửa server/src/, server/scripts/, server/db/, docs/api/, helpers.js
+(cần helper mới thì DỪNG và báo). Supertest, tên test bắt đầu bằng mã, mỗi test có request phải thành công, tự seed lại,
+không .skip/.only/todo, giá trị từ hợp đồng.
+
+Viết test:
+1. "CONV lists": linh GET /api/conversations chỉ thấy hội thoại của mình; thao thấy đủ 7 hội thoại kèm trạng thái;
+   GET /api/conversations/c-linh bằng linh và thao → 200 có tin nhắn.
+2. "CONV messages and automatic status": thao trả lời c-khoa → 201, c-khoa thành Đang tư vấn (PO #4); linh gửi tin 1–1000 ký tự
+   vào c-linh → 201; text rỗng hoặc 1001 ký tự → 400 fields.text.
+3. "CONV completed conversation": admin nhắn vào c-hoanganh (Hoàn thành) → 201; (theo hợp đồng) khách nhắn vào hội thoại Hoàn thành
+   qua :id → 409 — nếu không có khách demo nào sở hữu hội thoại Hoàn thành trên seed thì DỪNG và báo, không bỏ qua.
+4. "CONV routing from the service page": linh POST /api/messages → tin vào c-linh; customer2 POST /api/booking-requests → mở hội thoại
+   mới (c-bao đã có GS-1023); customer2 POST /api/messages ngay sau đó → vào hội thoại mới vừa mở; thao POST /api/messages → 403
+   (A5, B2, C6).
+5. "CONV booking request validation": thiếu date → 400 fields.date; gửi kèm price → 400 (theo hợp đồng); yêu cầu hợp lệ → 201.
+6. "S4 conversations are private": customer2 GET /api/conversations/c-linh → 403 (hoặc 404 theo hợp đồng) và gửi tin vào c-linh →
+   403/404, c-linh không có tin mới; không token → 401; customer2 GET /api/conversations không có c-linh.
+
+Chạy file test trên CSDL trong DATABASE_URL: phải ĐỎ vì chưa có endpoint. In tên test và lý do đỏ. Không commit.
+
+````
+
+## Prompt 13b — Trả lời: ca khách nhắn vào hội thoại Hoàn thành chuyển sang test ảnh
+
+````text
+Làm theo phương án 2. Test 3 chỉ kiểm admin (thao) nhắn vào c-hoanganh → 201 và hội thoại vẫn Hoàn thành. Ca khách nhắn vào hội
+thoại Hoàn thành → 409, và POST /api/messages của khách đó mở hội thoại mới, sẽ nằm trong test photos/receive ở cặp sau (sau khi
+customer2 Nhận ảnh GS-1020). Ghi một dòng chú thích trong test 3 nói rõ điều này. Không sửa seed, hợp đồng. Chỉ tạo
+server/test/conversations.test.js.
+````

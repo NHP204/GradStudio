@@ -1108,3 +1108,45 @@ nằm trong `<fieldset>`; avatar chữ cái đầu; tên khách dài xuống dò
   - git diff -- server/test docs/api trống;
   - npm test toàn bộ trên gradstudio_test xanh 12/12 (auth 7, catalogue 2, health 3);
   - contract-check --only 02-catalogue.md trên seed mới 0 FAIL.
+
+  ## 2026-12-05 — Test: CONV hội thoại, tin nhắn, định tuyến; S4 hội thoại (Prompt 13, 13b)
+
+- Công cụ: Claude CLI.
+- Yêu cầu: Prompt 13 trong brief.md — chỉ viết server/test/conversations.test.js. Prompt 13b — trả lời câu hỏi của trợ lý về
+  hội thoại Hoàn thành.
+- Giữ lại (Kept): 6 test:
+  - CONV lists;
+  - CONV messages and automatic status;
+  - CONV completed conversation;
+  - CONV routing from the service page;
+  - CONV booking request validation;
+  - S4 conversations are private.
+  Đồng ý các điểm trợ lý tự quyết:
+  - giá trị mong đợi chép từ ví dụ của hợp đồng; chỗ có … (thời điểm, id do server tạo) chỉ kiểm dạng: sentAt, updatedAt là giờ
+    ISO có múi giờ, id hội thoại mới là chuỗi;
+  - id đánh lại từ seed vì mỗi test seed lại (linh gửi tin đầu tiên → m-linh-3; yêu cầu đầu tiên của Bảo → br-1), khác với ví dụ
+    chạy nối tiếp trong hợp đồng;
+  - test 5: yêu cầu hợp lệ phải ra đúng br-1 và m-linh-3, để kiểm luôn các lần bị từ chối trước đó không tạo dữ liệu;
+  - test 6 chờ đúng 403 như hợp đồng ghi (khách không phải chủ hội thoại), không nhận 404;
+  - phần thêm ngoài yêu cầu, đã đối chiếu với 03-conversations.md:
+    - tin 1000 ký tự kèm khoảng trắng hai đầu được lưu đã bỏ khoảng trắng (dòng 205, 442);
+    - customer2 gửi kèm conversationId "c-bao" bị bỏ qua (dòng 444);
+    - hội thoại mới đứng đầu danh sách của Bảo, theo updatedAt (dòng 76);
+    - không token → 401 cho GET chi tiết và POST tin;
+    - mai (staff) xem danh sách → 403 (dòng 89);
+    - c-linh giữ nguyên đúng như ví dụ sau các lần bị từ chối.
+- Đã sửa (Changed): Prompt 13 test 3 cần một khách demo sở hữu hội thoại Hoàn thành, nhưng seed không có (c-hoanganh thuộc
+  u-hoanganh không có tài khoản). Trợ lý dừng và hỏi, đưa 3 phương án. Tôi chọn: test 3 chỉ kiểm thao nhắn vào c-hoanganh → 201
+  (m-hoanganh-7, hội thoại vẫn Hoàn thành, giữ GS-1021), kèm chú thích trong test. Ca khách nhắn vào hội thoại Hoàn thành → 409
+  chuyển sang test ảnh ở Cặp 9, sau khi customer2 Nhận ảnh GS-1020 (Prompt 13b); đã thêm ca này vào Prompt 25 trong file prompt.
+- Loại bỏ (Rejected):
+  - tạo trạng thái bằng final-link và receive ngay trong test hội thoại, vì test sẽ phụ thuộc endpoint của Cặp 9 và npm test toàn
+    bộ sẽ đỏ qua nhiều cặp;
+  - dừng hẳn để sửa seed hoặc hợp đồng, vì không cần thiết.
+- Tự làm (By hand):
+  - đối chiếu các ý thêm ngoài yêu cầu với 03-conversations.md bằng Select-String (dòng 76, 89, 165, 205, 221, 442, 444) — đều có
+    trong hợp đồng;
+  - đọc test theo checklist.
+- Ghi chú: code chặn khách nhắn vào hội thoại Hoàn thành (409) sẽ viết ở Prompt 14 nhưng chỉ có test ở Cặp 9.
+- Đã kiểm tra: chạy conversations.test.js trên gradstudio_test — đỏ 6/6, lý do 404 (chưa có /api/conversations, /api/messages,
+  /api/booking-requests); không lỗi cú pháp hay kết nối.
