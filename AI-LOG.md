@@ -1393,3 +1393,40 @@ nằm trong `<fieldset>`; avatar chữ cái đầu; tên khách dài xuống dò
 - Ghi chú: trợ lý kiểm cổng 3001 trống, chỉ dừng PID của mình, seed lại CSDL app sau khi thử tay.
 - Đã kiểm tra: trợ lý chạy toàn bộ test trên CSDL test (.env.test) — 0 fail; contract-check --only 06-bookings.md trên seed mới
   — 0 FAIL; tôi đọc kết quả.
+
+  ## 2026-12-05 — Test: R4 cọc giữ chỗ; R8 kết quả có chữ ký, gửi lặp, khoản còn hạn; S4 thanh toán (Prompt 21)
+
+- Công cụ: Claude CLI.
+- Yêu cầu: Prompt 21 trong brief.md — chỉ viết server/test/r4-r8-payments.test.js; trợ lý tự chạy test và báo cáo theo mẫu.
+- Giữ lại (Kept): 8 test.
+  - Kết quả "từ VNPay" dựng offline: đọc vnp_TxnRef, vnp_Amount, vnp_TmnCode, vnp_OrderInfo từ redirectUrl; thêm mã phản hồi,
+    trạng thái, vnp_PayDate (giờ thật, giờ Việt Nam); ký bằng helpers.signVnp; không request nào ra mạng.
+  - Giá trị chép từ hợp đồng:
+    - PAY-1, 540000, vnp_Amount 54000000, vnp_OrderInfo "Coc 30% GS-1024";
+    - hạn đúng 15 phút, vnp_ExpireDate khớp expiresAt;
+    - câu lỗi chữ ký "Thiếu chữ ký VNPay.", "Chữ ký VNPay không hợp lệ.";
+    - câu thất bại "Thanh toán không thành công, booking vẫn chờ cọc.";
+    - nhắc r-GS-1024 "Makeup 13:00 · 24/10/2026" gửi lúc 2026-10-23T13:00:00+07:00;
+    - các câu 409 về thanh toán đang chờ, hết hạn, không có quyền.
+  Đồng ý các điểm trợ lý tự chọn:
+  - test 3: Hà chỉnh ảnh (khác thợ chụp Tuấn) để thấy việc chỉnh ảnh giao đúng người; Hà xem được GS-1024 nhờ có việc; lịch 24/10
+    có khung bận của GS-1024;
+  - test 6: booking thứ hai đi đủ chuỗi yêu cầu → đề xuất → đồng ý → tạo, ra GS-1025; lý do giờ bị chiếm chỉ kiểm có chứa
+    "GS-1024"; đổi sang 16:00 (Mai 15:00–16:00, Tuấn 16:00–18:00, chạm nhưng không trùng GS-1024); nhắc GS-1025 "Makeup 15:00 ·
+    24/10/2026" gửi lúc 2026-10-23T15:00:00+07:00;
+  - thêm ngoài yêu cầu:
+    - test 1: kind lạ → 400 đúng ví dụ; GET /api/payments/PAY-1 khớp lần vừa tạo;
+    - test 5: lần mới sau thất bại có vnp_TxnRef khác lần cũ;
+    - test 8: Admin trả thay → 403; khách khác đọc PAY-1 → 403; các lần bị từ chối không làm nhảy mã.
+- Đã sửa (Changed): không.
+- Loại bỏ (Rejected): kiểm việc được giao qua GET /api/jobs — giữ đọc bảng jobs qua pool (chỉ đọc), để không kéo endpoint của
+  Cặp 8 lên sớm.
+- Tự làm (By hand):
+  - đọc báo cáo, liếc tên test;
+  - quyết định: GET /api/reminders làm ở Prompt 22 (đã thêm vào prompt); kiểm việc bằng đọc CSDL;
+  - tính tay khung 16:00 của GS-1025 và giờ gửi nhắc;
+  - kiểm vnp_PayDate trong test lấy từ đồng hồ thật, không từ APP_NOW.
+- Ghi chú: test 3, 4, 5, 6 kiểm nhắc qua GET /api/reminders; test 3 và 6 đọc bảng jobs. Cặp code phải làm thêm GET /api/reminders,
+  nếu không các test này đỏ mãi.
+- Đã kiểm tra: trợ lý chạy r4-r8-payments.test.js trên CSDL test (.env.test) — đỏ 8/8, lý do 404 (chưa có endpoint thanh toán);
+  tôi đọc kết quả.

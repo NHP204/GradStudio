@@ -591,3 +591,37 @@ Chạy npm test (TOÀN BỘ) — xanh. Seed + start + node tools/contract-check.
 In git diff --stat và git diff -- server/test docs/api (phải TRỐNG). Liệt kê điểm bạn tự quyết. Không commit.
 
 ````
+
+## Prompt 21 — Test: R4 cọc giữ chỗ; R8 kết quả có chữ ký, gửi lặp, khoản còn hạn; S4 thanh toán (red)
+````text
+Đọc CLAUDE.md, docs/api/README.md (mục 3, 4, 5), docs/api/07-payments.md, docs/api/06-bookings.md, docs/pa3/po-decisions.md (số 7, 8),
+docs/pa4/po-decisions.md (C1, C2, C3, C11), docs/pa4/rubric.pdf (R4, R8, S4), server/test/helpers.js (signVnp).
+CHỈ tạo server/test/r4-r8-payments.test.js. KHÔNG sửa server/src/, server/scripts/, server/db/, docs/api/, helpers.js
+(cần helper mới thì DỪNG và báo). Supertest, tên test bắt đầu bằng mã, mỗi test có request phải thành công, tự seed lại,
+không .skip/.only/todo, giá trị từ hợp đồng. Test chạy OFFLINE: không gọi VNPay; kết quả "từ VNPay" do test tự dựng và ký bằng
+helpers.signVnp với VNP_HASH_SECRET của môi trường (đọc tham số từ redirectUrl server trả: vnp_TxnRef, vnp_Amount, vnp_TmnCode).
+Tạo GS-1024 qua API khi cần.
+
+Viết test:
+1. "R8 redirect URL is signed": linh tạo khoản cọc GS-1024 → 201, payment PAY-1 Chờ thanh toán, amount 540000, expiresAt; redirectUrl bắt
+   đầu bằng VNP_URL, có vnp_Amount=54000000, vnp_ReturnUrl, vnp_TxnRef, vnp_ExpireDate, vnp_SecureHash đúng (signVnp trên các tham
+   số còn lại cho cùng giá trị); body có amount → 400.
+2. "R8 forged results are refused": vnpay-return thiếu vnp_SecureHash → 400; chữ ký sai → 400; ký đúng nhưng vnp_Amount khác → 400;
+   vnp_TxnRef lạ (ký đúng) → 404; booking vẫn Chờ cọc 30%.
+3. "R4 successful deposit holds the slot": kết quả ký đúng, vnp_ResponseCode "00", vnp_TransactionStatus "00", vnp_PayDate trong hạn →
+   200, booking Đã đặt lịch, slotHeld true; có 3 việc j-1024-makeup (Mai), j-1024-shoot (Tuấn), j-1024-edit (người chỉnh ảnh đã chọn);
+   GET /api/reminders của linh có nhắc GS-1024 sendAt = mốc sớm nhất − 24 giờ.
+4. "R8 the same result twice is applied once": gửi lại đúng kết quả đó → 200 cùng kết quả (hoặc 409), không 500; số việc và số nhắc
+   không đổi, booking vẫn Đã đặt lịch.
+5. "R8 a failed payment changes nothing": khoản khác, vnp_ResponseCode "24" (khách hủy) ký đúng → khoản Thất bại, booking giữ nguyên;
+   sau đó tạo khoản mới được.
+6. "R4 slot taken in the meantime": tạo booking thứ hai cùng 14:00, Mai, Tuấn, Phòng B cho customer2 (qua yêu cầu đặt chụp → đề xuất →
+   đồng ý → tạo booking); cọc GS-1024 thành công trước; cọc booking thứ hai thành công → vẫn Chờ cọc 30%, khoản Đã thanh toán,
+   slotHeld false, có reason; thao đổi booking thứ hai sang giờ trống → Đã đặt lịch bằng cọc đã thu, có việc và nhắc (C1).
+7. "R8 a pending payment blocks changes": linh có khoản còn hạn → tạo khoản cọc mới → 409; thao hủy hoặc đổi giờ GS-1024 → 409, message
+   có giờ hết hạn (C2, C3); kết quả ký đúng nhưng vnp_PayDate sau expiresAt, booking chưa hủy → 409, không đổi gì.
+8. "S4 only the booking's customer pays": customer2 tạo khoản cọc GS-1024 → 403/404; không token → 401.
+
+Chạy file test trên CSDL trong DATABASE_URL: phải ĐỎ vì chưa có endpoint. In tên test và lý do đỏ. Không commit.
+
+````
