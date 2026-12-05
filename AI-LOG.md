@@ -959,3 +959,57 @@ nằm trong `<fieldset>`; avatar chữ cái đầu; tên khách dài xuống dò
 
 ## 2026-12-05 — tạo dự án server, kiểm npm ci --ignore-scripts 
 - Công cụ: không dùng.  
+## 2026-12-05 — Server: khung server/, schema, seed, khung test (Prompt 8, 8b)
+
+- Công cụ: Claude CLI.
+- Yêu cầu: Prompt 8 trong brief.md — dựng khung server/ (chưa có endpoint nghiệp vụ nào ngoài GET /api/health): .env.example,
+  config.js, app.js + index.js, db/pool.js, db/schema.sql, scripts/seed.js, test/helpers.js + health.test.js, scripts npm.
+  Prompt 8b — chỉ sửa docs/api/README.md: thêm GET /api/health vào bảng endpoint, ví dụ và dòng ## Changes.
+- Giữ lại (Kept):
+  - .env.example: 19 biến, mỗi biến một dòng chú thích, giá trị giữ chỗ; STUDIO_ADDRESS là địa chỉ mẫu.
+  - config.js là module duy nhất đọc process.env: thiếu hoặc trống JWT_SECRET / DATABASE_URL → in thông báo, exit 1; không mặc định
+    cho bí mật (VNP_*, SMTP_USER/PASS); JWT_EXPIRES_IN > 24 giờ → dừng; UPLOAD_DIR trong server/src/ → dừng. Hai hàm thời gian:
+    appNow() (APP_NOW, chỉ cho nhắc lịch đến hạn) và realNow() (thời điểm tạo, hạn thanh toán, vnp_CreateDate/ExpireDate).
+  - app.js tạo app không listen: express.json (100 KB), router /api, 404 JSON, MỘT error handler (middleware/error.js): JSON hỏng
+    → 400; zod → 400 + fields theo đường dẫn ("openingHours.weekday"); AppError → đúng status/code, kèm reasons/suggestions khi
+    có; multer LIMIT_FILE_SIZE → 413 TOO_LARGE fields.file; còn lại → 500 SERVER, không stack. Không cors(), tắt x-powered-by.
+    index.js: app.listen(config.port), log một dòng mỗi request (method, path, status), dừng gọn khi SIGINT/SIGTERM.
+  - db/pool.js: Pool từ DATABASE_URL; query(text, params) chỉ nhận SQL cố định + mảng tham số; transaction(fn);
+    nextCounter(tx, name). Cột DATE trả nguyên chuỗi YYYY-MM-DD (không lệch múi giờ).
+  - db/schema.sql: 23 bảng; CHECK mọi trạng thái đúng chữ README mục 4; bookings.conversation_id UNIQUE (một hội thoại một
+    booking); payments có txn_ref UNIQUE, expires_at, các cột kết quả VNPay; photos có file_name do server tạo, khoá
+    (booking_code, id); photo_selections khoá ngoại tới ảnh của chính booking (R5). Bảng counters cho p-n, GS-n, PAY-n, br-n.
+  - scripts/seed.js (npm run seed): DROP/CREATE SCHEMA public, chạy schema.sql, nạp dữ liệu ban đầu trong một giao dịch;
+    11 người dùng (7 tài khoản demo, mật khẩu bcryptjs), catalogue của 02, giờ mở cửa và nhắc 24 giờ, khung bận của Hà và
+    Phòng A ngày 24/10, 7 hội thoại / 23 tin, GS-1020…GS-1023, 5 việc, 48 ảnh PNG minh hoạ tạo bằng Buffer + zlib
+    (scripts/png.js) ghi vào UPLOAD_DIR dưới tên UUID, GS-1020 chọn 5 ảnh và khoá, 2 nhắc Đã gửi; bộ đếm booking = 1023.
+  - test/helpers.js: resetDb() gọi chính seed(); app từ createApp(); login(name) qua POST /api/auth/login theo bảng demo;
+    signVnp(params) HMAC-SHA512 bằng VNP_HASH_SECRET, sắp tên, mã hoá như mã mẫu VNPay (viết độc lập với code server).
+    test/health.test.js: health 200, đường lạ 404 đúng dạng lỗi, JSON hỏng 400.
+  - package.json: "type": "module", scripts start / seed / test / reminders (reminders.js tạm in "chưa làm"). Không thêm gói.
+  - Prompt 8b: README mục 6 thêm dòng GET /api/health (Khách vãng lai, không token), 33 → 34 endpoint; mục 7 mới "Kiểm tra
+    server" với ví dụ GET /api/health → 200 {"status": "ok"} (đúng body server trả) và lỗi 500 khi không nối được CSDL;
+    dòng ## Changes ngày 2026-12-05.
+- Đã sửa (Changed):
+  - Script test: tôi yêu cầu "node --env-file=.env --test --test-concurrency=1 test/"; trợ lý chạy thử thấy Node 22.14 coi
+    test/ là một file (MODULE_NOT_FOUND), đổi thành "… test/*.test.js" (Node tự mở rộng glob, chạy được cả trên cmd).
+  - Trợ lý báo GET /api/health chưa có trong bảng endpoint của hợp đồng → Prompt 8b đưa vào README trước khi commit code.
+- Loại bỏ (Rejected): không có.
+- Tự làm (By hand): [copy .env.example → .env và điền giá trị; npm run seed 2 lần; npm start; xoá JWT_SECRET → npm start dừng;
+  npm test — ghi kết quả].
+- Ghi chú:
+  - Hợp đồng không nêu, trợ lý tự điền và đã báo (cần tôi xác nhận hoặc bổ sung hợp đồng): 3 tin đầu của c-bao-cv
+    (m-bao-cv-1…3); ghi chú việc j-1020-shoot / j-1020-edit; người chỉnh ảnh của GS-1021, GS-1022 (Hà); GS-1021 không có việc,
+    ảnh, nhắc; tin cũ của c-trang, c-bao, c-hoanganh và tên ngắn lấy từ mock PA#3; 4 khách không có tài khoản để email và mật
+    khẩu NULL. Không mục nào làm đổi câu trả lời của ví dụ trong docs/api.
+  - Trợ lý tự quyết thêm: bảng busy_blocks (khung bận không phải booking), skills, cột bookings.title ("Kỷ yếu 12A3") cho nhãn
+    lịch bận; extras của booking ở bảng booking_extras, của đề xuất / yêu cầu là mảng text[] có CHECK; giờ lưu 'HH:MM' (domain
+    hhmm); lần thanh toán quá hạn vẫn lưu "Chờ thanh toán", đọc ra "Thất bại"; JSON quá 100 KB → 400; thiếu APP_NOW thì dùng
+    đồng hồ thật; seed chỉ xoá file tên UUID trong UPLOAD_DIR.
+  - login(name) sẽ lỗi cho tới khi làm POST /api/auth/login.
+- Đã kiểm tra: trợ lý chạy trên một PostgreSQL 17 tạm (cụm riêng trong thư mục tạm, cổng 55432, không phải CSDL của nhóm):
+  seed 2 lần liên tiếp cùng trạng thái (đếm từng bảng, tin cuối mỗi hội thoại khớp 03, ảnh p-01…p-40 và p-1020-01…08 là PNG
+  đọc được); npm start → GET /api/health 200, đường lạ 404, JSON hỏng 400, gửi Origin lạ không có header CORS; thiếu hoặc trống
+  JWT_SECRET, thiếu DATABASE_URL, JWT_EXPIRES_IN=48h → dừng với thông báo, exit 1; test trên CSDL rỗng 3/3 qua (Git Bash và
+  cmd). git diff --stat sau Prompt 8b: docs/api/README.md (+35 −1), server/package.json (+8 −3), 15 file mới trong server/
+  chưa theo dõi (nhớ git add); [chạy node tools/contract-check.mjs với server và ghi kết quả].

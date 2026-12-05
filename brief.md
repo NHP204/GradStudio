@@ -271,3 +271,60 @@ Kiểm lại toàn bộ 03–11 theo quy tắc này (vd. 05: tin nhắn tạo tr
 Giá trị server tự tạo không đoán chắc được (thời gian thật, vnp_TxnRef, redirectUrl, expiresAt) thì ghi "…".
 Liệt kê các ví dụ đã đổi giá trị. Mỗi file sửa có dòng ## Changes. In git diff --stat. Không commit.
 ````
+
+## Prompt 8 — Khung server
+````text
+Đọc CLAUDE.md, docs/api/ (tất cả, đặc biệt README mục 3 dạng lỗi, mục 4 trạng thái, mục 5 dữ liệu và quy ước id),
+FRONTEND.md mục 3, docs/pa3/po-decisions.md, docs/pa4/po-decisions.md, docs/pa4/rubric.pdf (What you build, Where things go,
+tiêu chí 4, 5).
+
+Dựng khung server/ — CHƯA làm endpoint nghiệp vụ nào ngoài GET /api/health.
+KHÔNG sửa docs/api/, client/, mock/. Không thêm gói ngoài package.json hiện có. Hợp đồng thiếu gì để dựng seed: DỪNG và báo.
+
+1. server/.env.example — mọi biến server đọc, giá trị giữ chỗ, mỗi biến một dòng chú thích:
+   PORT=3001, DATABASE_URL=postgres://user:password@localhost:5432/gradstudio, JWT_SECRET=change-me-long-random,
+   JWT_EXPIRES_IN=2h, APP_NOW=2026-10-23T14:00:00+07:00, UPLOAD_DIR=./uploads, UPLOAD_MAX_BYTES=5242880,
+   PAYMENT_TTL_MINUTES=15, STUDIO_ADDRESS="12 Đường Số 1, Quận 5, TP. Hồ Chí Minh (địa chỉ mẫu)",
+   VNP_TMN_CODE=your-tmn-code, VNP_HASH_SECRET=your-hash-secret,
+   VNP_URL=https://sandbox.vnpayment.vn/paymentv2/vpcpay.html, VNP_RETURN_URL=http://localhost:4173/thanh-toan/ket-qua,
+   SMTP_HOST=localhost, SMTP_PORT=1025, SMTP_USER=, SMTP_PASS=, MAIL_FROM="GradStudio <no-reply@gradstudio.test>".
+2. server/src/config.js — module DUY NHẤT đọc process.env; thiếu JWT_SECRET hoặc DATABASE_URL → in thông báo và process.exit(1);
+   không giá trị mặc định cho bí mật. Hai hàm thời gian tách biệt: appNow() từ APP_NOW (chỉ cho nghiệp vụ "hôm nay": nhắc lịch
+   đến hạn) và realNow() đồng hồ thật (thời điểm tạo bản ghi, hạn khoản thanh toán, vnp_CreateDate/ExpireDate).
+3. server/src/app.js — tạo app: express.json (giới hạn kích thước), router dưới /api, 404 cho đường lạ dưới /api, MỘT error handler:
+   JSON hỏng → 400; lỗi zod → 400 + fields; lỗi nghiệp vụ → đúng status và code (kể cả TOO_LARGE 413), có reasons/suggestions khi
+   hợp đồng yêu cầu; lỗi khác → 500 "SERVER" không stack. Dạng lỗi đúng README mục 3. KHÔNG cors(). Không listen trong app.js.
+   server/src/index.js — app.listen(config.port); log một dòng mỗi request (method, path, status).
+4. server/src/db/pool.js — pg Pool từ DATABASE_URL; helper query(text, params) chỉ nhận tham số $1…; helper transaction.
+5. server/db/schema.sql — đủ bảng cho mọi tài nguyên trong docs/api (users, services, packages, extras, samples, reviews, staff có
+   skill, rooms, settings với giờ mở cửa weekday/weekend và reminderHoursBefore, conversations, messages, booking_requests,
+   proposals, bookings — UNIQUE mỗi hội thoại một booking, booking_extras, payments có txn_ref và expires_at, jobs, photos với tên
+   file do server tạo, photo_selections, reminders). CHECK cho mọi trạng thái đúng tên README mục 4.
+   Bộ đếm cho mã sinh theo thứ tự (bảng counters hoặc sequence) để mã khớp README mục 5.
+6. server/scripts/seed.js (npm run seed) — DROP SCHEMA public CASCADE; CREATE SCHEMA public; chạy schema.sql; nạp ĐÚNG dữ liệu ban đầu
+   mà docs/api mô tả (README mục 5 và các mục "Dữ liệu ban đầu" của từng file): 7 tài khoản demo theo FRONTEND.md mục 3 (mật khẩu băm
+   bằng bcryptjs); giờ mở cửa weekday 08:00–20:00, weekend 07:30–20:00, nhắc trước 24 giờ; Mai bận 08:00–12:00 ngày 24/10 (GS-1023
+   Đã đặt lịch); GS-1020, GS-1021, GS-1022, GS-1023 đúng như hợp đồng (GS-1023 có đủ 3 việc, việc chụp Hoàn thành, 40 ảnh;
+   GS-1020 đã trả đủ, 8 ảnh đã chọn và khóa); hội thoại, tin nhắn, nhắc lịch đúng hợp đồng. Ảnh xem trước là PNG nhỏ tạo bằng Buffer
+   (không thư viện ảnh), ghi vào UPLOAD_DIR dưới tên do server tạo. Chạy 2 lần liên tiếp cho cùng trạng thái.
+   Mã sinh theo thứ tự cố định đúng README mục 5: đề xuất p-1, p-2…; booking mới tiếp sau mã lớn nhất (GS-1024); khoản PAY-1…;
+   yêu cầu br-1…; việc j-<số booking>-makeup|shoot|edit; tin nhắn m-<khách>-<số tiếp theo>. Không UUID ngẫu nhiên, trừ vnp_TxnRef
+   và tên file ảnh.
+7. Khung test: server/test/helpers.js — reset CSDL bằng chính hàm seed (CSDL trong DATABASE_URL); tạo app từ app.js; login(name) trả
+   token theo bảng Demo accounts; signVnp(params) ký tham số VNPay bằng VNP_HASH_SECRET của môi trường test (HMAC-SHA512, tham số
+   sắp xếp theo tên). server/test/health.test.js — một test nhỏ.
+8. package.json scripts: "start": "node --env-file=.env src/index.js", "seed": "node --env-file=.env scripts/seed.js",
+   "test": "node --env-file=.env --test --test-concurrency=1 test/", "reminders": "node --env-file=.env scripts/reminders.js"
+   (reminders.js tạm in "chưa làm").
+
+Tôi tự chạy lại: copy .env.example → .env (tôi tự điền, KHÔNG hỏi mật khẩu hay khóa); npm run seed 2 lần; npm start trả lời
+GET /api/health trong 30 giây; xóa JWT_SECRET → npm start dừng có thông báo; npm test xanh.
+Liệt kê điểm bạn tự quyết. In git diff --stat. Không commit.
+````
+
+## Prompt 8b - thêm GET /api/health vào hợp đồng
+````text
+Chỉ sửa docs/api/README.md. Thêm GET /api/health vào bảng endpoint (công khai, dùng để kiểm server đã chạy) và một ví dụ
+ngay trong README.md: GET /api/health → 200 với đúng body server đang trả. Thêm dòng ## Changes của README: ngày, thêm endpoint
+kiểm tra server cho script chạy từng file trên seed mới. Không sửa file nào khác. In git diff --stat. Không commit.
+````
