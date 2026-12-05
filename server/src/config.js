@@ -69,7 +69,12 @@ function resolveUploadDir(raw) {
   return dir;
 }
 
+// HS256 cần khoá đủ dài để không đoán được: tối thiểu 32 ký tự.
+const JWT_SECRET_MIN_LENGTH = 32;
 const jwtSecret = required('JWT_SECRET');
+if (jwtSecret.length < JWT_SECRET_MIN_LENGTH) {
+  stop(`JWT_SECRET phải dài tối thiểu ${JWT_SECRET_MIN_LENGTH} ký tự (đang có ${jwtSecret.length}). Đặt một chuỗi ngẫu nhiên dài trong server/.env.`);
+}
 const databaseUrl = required('DATABASE_URL');
 const appNowMs = parseAppNow(optionalSecret('APP_NOW'));
 

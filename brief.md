@@ -363,3 +363,21 @@ Chạy file test trên CSDL trong DATABASE_URL: phải ĐỎ vì chưa có endpo
 cú pháp, kết nối hay helper). In danh sách tên test và lý do đỏ của từng test. Không commit.
 
 ````
+
+## Prompt 10 — AUTH: đăng nhập JWT, middleware, độ dài JWT_SECRET
+````text
+Đọc CLAUDE.md, docs/api/README.md, docs/api/01-auth.md, docs/pa4/rubric.pdf (tiêu chí 5, S1, S2), server/test/auth.test.js.
+Làm cho mọi test trong server/test/auth.test.js xanh, đúng hợp đồng 01-auth.md.
+KHÔNG sửa file nào trong server/test/, docs/api/, server/scripts/seed.js, server/db/schema.sql. Thấy test, hợp đồng, seed hoặc
+schema sai: DỪNG và báo, không sửa.
+- POST /api/auth/login: kiểm body bằng zod (email là chuỗi, mật khẩu là chuỗi; object → 400); so mật khẩu bằng bcryptjs;
+  sai mật khẩu và email không tồn tại trả ĐÚNG MỘT câu lỗi giống nhau (và vẫn chạy bcrypt.compare với một hash giả để thời gian
+  tương đương); token jsonwebtoken.sign HS256 với JWT_SECRET, expiresIn từ config (≤ 24 giờ); payload chỉ sub và role.
+- Middleware requireAuth: jwt.verify với algorithms: ['HS256'] (không bao giờ jwt.decode), lỗi → 401 dạng lỗi chung;
+  requireRole(...roles) → 403. Vai trò chỉ từ token. GET /api/auth/me đọc người dùng từ CSDL theo sub.
+- config.js: JWT_SECRET dài dưới 32 ký tự → in thông báo nêu độ dài tối thiểu 32 và process.exit(1). Sửa giá trị giữ chỗ
+  JWT_SECRET trong server/.env.example cho đủ 32 ký tự trở lên (vẫn là chữ giữ chỗ, không phải bí mật thật).
+- Truy vấn chỉ dùng $1….
+Chạy npm test (TOÀN BỘ) — xanh. Seed + start + node tools/contract-check.mjs --only 01-auth.md — 0 FAIL.
+In git diff --stat và git diff -- server/test docs/api (phải TRỐNG). Liệt kê điểm bạn tự quyết. Không commit.
+````

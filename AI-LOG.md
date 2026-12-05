@@ -1027,3 +1027,32 @@ nằm trong `<fieldset>`; avatar chữ cái đầu; tên khách dài xuống dò
 - Ghi chú: quy tắc mới JWT_SECRET ≥ 32 ký tự để S2 có test đỏ thật (thiếu biến thì khung server đã dừng từ Prompt 8).
 - Đã kiểm tra: chạy auth.test.js trên gradstudio_test — đỏ <7/7>; 1–6 do 404 /api/auth/login, S2 do JWT_SECRET "short"
   không bị chặn; không lỗi cú pháp hay kết nối.
+
+  ## 2026-12-05 — AUTH: đăng nhập JWT, middleware, JWT_SECRET ≥ 32 (Prompt 10)
+
+- Công cụ: Claude CLI.
+- Yêu cầu: Prompt 10 trong brief.md — làm server/test/auth.test.js xanh, đúng docs/api/01-auth.md; không sửa test, hợp đồng,
+  seed, schema.
+- Giữ lại (Kept): src/routes/auth.js, src/middleware/auth.js (requireAuth, requireRole), src/middleware/validate.js,
+  src/services/auth.js, src/config.js (JWT_SECRET ngắn hơn 32 ký tự thì dừng), .env.example (giá trị giữ chỗ đủ 32 ký tự).
+  Đồng ý các điểm trợ lý tự quyết:
+  - 401 dùng hai câu: thiếu header theo ví dụ hợp đồng ("Vui lòng đăng nhập."); token hỏng, hết hạn hoặc sai chữ ký dùng câu
+    riêng; cùng error.code;
+  - requireAuth đọc tài khoản từ CSDL mỗi request; token không ứng với tài khoản nào, hoặc vai trò lệch với CSDL → 401;
+  - câu lỗi từng trường mà hợp đồng không ghi thì lấy theo mock; thêm "Email phải là chuỗi ký tự." và
+    "Mật khẩu phải là chuỗi ký tự." cho sai kiểu;
+  - kiểm email bằng cùng biểu thức với mock để server và mock nhận cùng tập email;
+  - body không phải JSON hoặc trống coi như {}, báo cả email lẫn password; trường lạ (role) bị bỏ;
+  - thêm validateBody để các route sau dùng lại.
+- Đã sửa (Changed): không.
+- Loại bỏ (Rejected): không có.
+- Tự làm (By hand):
+  - đọc code: không có jwt.decode; jwt.verify có algorithms ['HS256']; SQL chỉ dùng $1…, không ghép chuỗi;
+  - kiểm gói dùng bcryptjs (không phải bcrypt);
+  - kiểm tiến trình node sau npm test: chỉ còn npm start (npm-cli + src/index.js), không có tiến trình con sót lại của test S2.
+- Ghi chú: trợ lý tự dừng hai tiến trình node khi chạy contract-check; đó là một lần npm start (tiến trình npm và server con),
+  không phải tiến trình sót từ test.
+- Đã kiểm tra:
+  - git diff -- server/test docs/api trống;
+  - npm test toàn bộ trên gradstudio_test xanh <x/x> (gồm ca JWT_SECRET 48 ký tự của S2);
+  - contract-check --only 01-auth.md trên seed mới 0 FAIL.
