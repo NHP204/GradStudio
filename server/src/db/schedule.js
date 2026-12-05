@@ -94,3 +94,12 @@ export async function findPackage(db, packageId) {
   );
   return rows[0] ?? null;
 }
+
+/**
+ * Khoá lịch của một ngày tới hết giao dịch: các lần giữ chỗ / đổi giờ cùng ngày chạy lần lượt, nên hai booking
+ * cọc song song cho cùng người/phòng không cùng được giữ chỗ (R4). Khoá tư vấn của PostgreSQL, tự nhả khi COMMIT/ROLLBACK.
+ * @param {string} date 'YYYY-MM-DD'
+ */
+export async function lockScheduleDay(db, date) {
+  await db.query("SELECT pg_advisory_xact_lock(hashtextextended('schedule:' || $1, 0))", [date]);
+}

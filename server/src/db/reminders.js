@@ -45,3 +45,17 @@ export async function rescheduleReminder(db, id, milestone, sendAt) {
 export async function deleteBookingReminders(db, bookingCode) {
   await db.query('DELETE FROM reminders WHERE booking_code = $1', [bookingCode]);
 }
+
+/** Nhắc lịch của các booking của một khách (quyền trong WHERE), sendAt sớm nhất trước. */
+export async function listCustomerReminders(db, customerId) {
+  const { rows } = await db.query(
+    `SELECT r.id, r.booking_code AS "bookingCode", r.milestone, r.send_at AS "sendAt", r.channels,
+            r.email_status AS "emailStatus"
+       FROM reminders r
+       JOIN bookings b ON b.code = r.booking_code
+      WHERE b.customer_id = $1
+      ORDER BY r.send_at, r.id`,
+    [customerId],
+  );
+  return rows;
+}

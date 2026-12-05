@@ -625,3 +625,25 @@ Viết test:
 Chạy file test trên CSDL trong DATABASE_URL: phải ĐỎ vì chưa có endpoint. In tên test và lý do đỏ. Không commit.
 
 ````
+
+## Prompt 22 — R4, R8: thanh toán VNPay (chữ ký, hạn 15 phút, kiểm lại chỗ, gửi lặp)
+````text
+Đọc CLAUDE.md, docs/api/README.md, docs/api/07-payments.md, docs/api/06-bookings.md, docs/api/08-reminders.md (phần tạo nhắc),
+docs/pa4/po-decisions.md (C1, C2, C3, C11, C12, C13), server/test/r4-r8-payments.test.js.
+Làm cho mọi test trong server/test/r4-r8-payments.test.js xanh, đúng hợp đồng 07-payments.md.
+KHÔNG sửa server/test/, docs/api/, server/scripts/seed.js, server/db/schema.sql. Thấy sai: DỪNG và báo.
+- Ký và kiểm chữ ký VNPay trong server/src/services/vnpay.js: HMAC-SHA512 với VNP_HASH_SECRET, tham số vnp_* sắp xếp theo tên,
+  mã hoá đúng cách VNPay quy định; so sánh chữ ký bằng crypto.timingSafeEqual. Không tin bất kỳ trường nào khi chữ ký sai.
+- vnp_TxnRef duy nhất toàn cục (tách khỏi PAY-n), lưu trong khoản; vnp_CreateDate, vnp_ExpireDate theo đồng hồ thật giờ GMT+7,
+  hạn PAYMENT_TTL_MINUTES; số tiền = amount × 100 do server tính.
+- Áp dụng kết quả trong MỘT transaction có khoá dòng (SELECT … FOR UPDATE trên khoản và booking) để gửi lặp hoặc gửi song song chỉ
+  áp dụng một lần.
+- Cọc thành công: dùng lại hàm kiểm tra trùng (chỉ người và phòng, không giờ mở cửa); trống → Đã đặt lịch, tạo 3 việc, tạo nhắc lịch
+  (hàm tạo nhắc đặt trong server/src/services/reminders.js để cặp R9 dùng lại); bị chiếm → giữ Chờ cọc, ghi reason.
+- Đổi giờ booking Chờ cọc đã có cọc Đã thanh toán (C1): nếu còn trống → Đã đặt lịch, tạo việc và nhắc (sửa service của cặp R7 nếu cần,
+  không sửa test của cặp đó).
+Truy vấn chỉ $1…; zod; vai trò từ token; kiểm quyền sở hữu trong câu truy vấn.
+Chạy npm test (TOÀN BỘ) — xanh. Seed + start + node tools/contract-check.mjs --only 07-payments.md — 0 FAIL.
+In git diff --stat và git diff -- server/test docs/api (phải TRỐNG). Liệt kê điểm bạn tự quyết. Không commit.
+
+````

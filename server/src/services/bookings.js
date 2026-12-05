@@ -11,7 +11,7 @@ import {
   listVisibleBookings, lockBooking, pendingPaymentUntil, shootJobStatus, updateBookingSlot,
 } from '../db/bookings.js';
 import { findProposalForUpdate, proposalUsedByBooking } from '../db/proposals.js';
-import { listRooms, listStaff } from '../db/schedule.js';
+import { listRooms, listStaff, lockScheduleDay } from '../db/schedule.js';
 import { realNow } from '../config.js';
 import { AppError, conflict, forbidden, notFound, validationError } from '../errors.js';
 import { zodFields } from '../middleware/error.js';
@@ -251,6 +251,8 @@ export async function rescheduleBooking(code, body) {
     await refuseWhilePaying(tx, code, 'đổi giờ');
 
     // Kiểm như POST /api/schedule/check, không tính chính booking này; giờ mở cửa hiện tại (C4).
+    // Khoá lịch ngày mới: không cùng lúc với một lần giữ chỗ khác trong ngày đó.
+    await lockScheduleDay(tx, slot.date);
     const check = await checkSlot(slot, { db: tx, ignoreBookingCode: code });
     if (check.clash) {
       const message = check.busy ? 'Giờ mới bị trùng lịch.' : 'Giờ mới nằm ngoài giờ mở cửa.';

@@ -33,23 +33,24 @@ export async function bookingExists(db, code) {
 
 /**
  * Khoá dòng booking tới hết giao dịch (đổi giờ, hủy, cọc); trả các cột cần cho luật nghiệp vụ.
+ * customerId khác null → chỉ booking của khách đó (quyền nằm trong WHERE).
  * @returns {Promise<object | null>}
  */
-export async function lockBooking(db, code) {
+export async function lockBooking(db, code, customerId = null) {
   const { rows } = await db.query(
     `SELECT b.code, b.number, b.status, b.customer_id AS "customerId", b.package_id AS "packageId",
             b.shoot_type AS "shootType", b.date, b.makeup_staff_id AS "makeupStaffId",
             b.shoot_staff_id AS "shootStaffId", b.edit_staff_id AS "editStaffId", b.room_id AS "roomId",
-            b.deposit_status AS "depositStatus", b.remainder_status AS "remainderStatus",
+            b.deposit, b.remainder, b.deposit_status AS "depositStatus", b.remainder_status AS "remainderStatus",
             ARRAY(SELECT be.extra_id
                     FROM booking_extras be
                     JOIN extras e ON e.id = be.extra_id
                    WHERE be.booking_code = b.code
                    ORDER BY e.position) AS extras
        FROM bookings b
-      WHERE b.code = $1
+      WHERE b.code = $1 AND ($2::text IS NULL OR b.customer_id = $2)
         FOR UPDATE OF b`,
-    [code],
+    [code, customerId],
   );
   return rows[0] ?? null;
 }

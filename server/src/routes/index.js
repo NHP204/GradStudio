@@ -7,6 +7,8 @@ import conversations from './conversations.js';
 import schedule from './schedule.js';
 import proposals from './proposals.js';
 import bookings from './bookings.js';
+import payments from './payments.js';
+import reminders from './reminders.js';
 
 const api = Router();
 
@@ -17,5 +19,7 @@ api.use(conversations);
 api.use(schedule);
 api.use(proposals);
 api.use(bookings);
+api.use(payments);
+api.use(reminders);
 
 export default api;

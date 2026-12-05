@@ -1430,3 +1430,32 @@ nằm trong `<fieldset>`; avatar chữ cái đầu; tên khách dài xuống dò
   nếu không các test này đỏ mãi.
 - Đã kiểm tra: trợ lý chạy r4-r8-payments.test.js trên CSDL test (.env.test) — đỏ 8/8, lý do 404 (chưa có endpoint thanh toán);
   tôi đọc kết quả.
+
+  ## 2026-12-05 — R4, R8: thanh toán VNPay sandbox (Prompt 22)
+
+- Công cụ: Claude CLI.
+- Yêu cầu: Prompt 22 trong brief.md — làm server/test/r4-r8-payments.test.js xanh, đúng 07-payments.md; thêm GET /api/reminders
+  (08-reminders.md); trợ lý tự kiểm và báo cáo theo mẫu.
+- Giữ lại (Kept): tạo lần thanh toán, POST /api/payments/vnpay-return, GET /api/payments/:id, GET /api/reminders; ký/kiểm chữ ký
+  HMAC-SHA512 trong services/vnpay.js; áp dụng kết quả trong một transaction có khoá dòng; holdBooking tạo việc và nhắc.
+  Đồng ý các điểm trợ lý tự quyết:
+  - GET /api/reminders làm ở cặp này vì 4 test kiểm nhắc qua nó; câu 403 theo ví dụ "Chỉ khách có nhắc lịch.";
+  - vnp_PayDate thiếu hoặc sai dạng (dù chữ ký đúng) → 400 fields.vnp_PayDate — sẽ ghi vào hợp đồng ở Prompt 22b;
+  - gửi lại kết quả cũ trả slotHeld, reason, message đã ghi, còn booking là trạng thái hiện tại;
+  - câu thông báo hợp đồng không ghi: cọc bị chiếm giờ (khoản cọc bảo lưu), thanh toán cho booking đã hủy (hoàn tiền), các câu 409
+    như "Khoản cọc 30% của GS-… đã được thanh toán.";
+  - trả 70%: booking chưa Đã đặt lịch thì chỉ nêu điều đó (đúng ví dụ); đã Đã đặt lịch thì nêu đủ phần còn thiếu;
+  - giờ tạo lần thanh toán làm tròn xuống tới giây để vnp_ExpireDate khớp expiresAt.
+- Đã sửa (Changed): trợ lý tự phát hiện lỗ hổng mà test hiện có không bắt được — hai booking cùng giờ cọc song song thì mỗi
+  transaction thấy booking kia còn Chờ cọc, nên cả hai cùng giữ chỗ. Đã chặn bằng khoá theo ngày (pg_advisory_xact_lock) trước bước
+  kiểm lại và giữ chỗ, cả khi đổi giờ.
+- Loại bỏ (Rejected): thiếu biến VNPay thì server vẫn khởi động, tạo thanh toán mới báo 500 — đổi thành dừng server khi khởi động,
+  giống JWT_SECRET (Prompt 22b, 22c).
+- Tự làm (By hand):
+  - đọc báo cáo; kiểm git diff -- server/test docs/api trống;
+  - quyết định ghi lỗi vnp_PayDate vào hợp đồng và bắt buộc bí mật VNPay khi khởi động (theo luật S2).
+- Ghi chú: trợ lý thử trên server bằng cách gửi cùng lúc 6 kết quả thành công (GS-1024, GS-1025 cùng 14:00, mỗi booking 3 bản
+  lặp) — cả 6 đều 200; chỉ GS-1024 giữ chỗ; GS-1025 vẫn Chờ cọc, có cọc bảo lưu; đúng 3 việc, 1 nhắc, 2 lần Thành công. Trợ lý
+  kiểm cổng 3001 trống, chỉ dừng PID của mình, seed lại CSDL app sau khi thử.
+- Đã kiểm tra: trợ lý chạy toàn bộ test trên CSDL test (.env.test) — 0 fail; contract-check --only 07-payments.md trên seed mới
+  — 0 FAIL; tôi đọc kết quả và tự kiểm git diff -- server/test docs/api trống.
