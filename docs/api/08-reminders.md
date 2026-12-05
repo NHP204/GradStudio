@@ -2,6 +2,101 @@
 
 Dạng lỗi, mã lỗi, token, tên trạng thái: xem `README.md` mục 2, 3, 4. Booking: `06-bookings.md`. Thanh toán: `07-payments.md`.
 
+## Chuẩn bị trạng thái (chạy trên seed mới)
+
+Máy chấm seed lại trước mỗi file; seed không có GS-1024. Ba request dưới đây tạo GS-1024 (`Chờ cọc 30%`) qua API, để ví dụ của Linh cho thấy booking chưa cọc không có nhắc lịch: đề xuất `p-1`, Linh đồng ý, Admin tạo booking. Mô tả đầy đủ: `05-proposals.md`, `06-bookings.md`.
+
+### Chuẩn bị: Admin Thảo đề xuất 14:00 cho Linh (`p-1`)
+
+```http
+POST /api/conversations/c-linh/proposals
+Authorization: Bearer {{token:thao}}
+Content-Type: application/json
+
+{"date": "2026-10-24", "shootStart": "14:00", "packageId": "pkg-tn-premium", "extras": ["makeup"], "staffIds": ["u-mai", "u-tuan"], "roomId": "room-b"}
+```
+
+```http
+HTTP/1.1 201 Created
+Content-Type: application/json
+
+{
+  "proposal": {
+    "id": "p-1", "conversationId": "c-linh", "status": "Chờ khách trả lời",
+    "date": "2026-10-24", "shootStart": "14:00",
+    "packageId": "pkg-tn-premium", "packageName": "Gói Tốt nghiệp Premium", "extras": ["makeup"],
+    "makeup": {"start": "13:00", "end": "14:00", "staff": {"id": "u-mai", "name": "Mai"}},
+    "shoot": {"start": "14:00", "end": "16:00", "staff": {"id": "u-tuan", "name": "Tuấn"}, "room": {"id": "room-b", "name": "Phòng B"}},
+    "createdAt": "…", "answeredAt": null
+  },
+  "message": {
+    "id": "m-linh-3", "type": "proposal", "from": {"id": "u-thao", "name": "Thảo", "role": "admin"},
+    "text": "14:00 còn lịch nha Linh. Makeup 13:00–14:00, chụp 14:00–16:00. Bạn chốt giờ này không?",
+    "sentAt": "…", "request": null,
+    "proposal": {…}
+  },
+  "conversation": {"id": "c-linh", "status": "Đang tư vấn", "updatedAt": "…"}
+}
+```
+
+### Chuẩn bị: Linh đồng ý 14:00 — `c-linh` Đã chốt lịch
+
+```http
+POST /api/proposals/p-1/answer
+Authorization: Bearer {{token:linh}}
+Content-Type: application/json
+
+{"answer": "accept"}
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+{
+  "proposal": {
+    "id": "p-1", "conversationId": "c-linh", "status": "Đã đồng ý",
+    "date": "2026-10-24", "shootStart": "14:00",
+    "packageId": "pkg-tn-premium", "packageName": "Gói Tốt nghiệp Premium", "extras": ["makeup"],
+    "makeup": {"start": "13:00", "end": "14:00", "staff": {"id": "u-mai", "name": "Mai"}},
+    "shoot": {"start": "14:00", "end": "16:00", "staff": {"id": "u-tuan", "name": "Tuấn"}, "room": {"id": "room-b", "name": "Phòng B"}},
+    "createdAt": "…", "answeredAt": "…"
+  },
+  "message": {
+    "id": "m-linh-4", "type": "text", "from": {"id": "u-linh", "name": "Nguyễn Thùy Linh", "role": "customer"},
+    "text": "Dạ em chốt lịch 14:00 ạ.", "sentAt": "…", "request": null, "proposal": null
+  },
+  "conversation": {"id": "c-linh", "status": "Đã chốt lịch", "updatedAt": "…"}
+}
+```
+
+### Chuẩn bị: Admin Thảo tạo GS-1024 (`Chờ cọc 30%`)
+
+```http
+POST /api/bookings
+Authorization: Bearer {{token:thao}}
+Content-Type: application/json
+
+{"conversationId": "c-linh", "proposalId": "p-1", "packageId": "pkg-tn-premium", "shootType": "Tốt nghiệp cá nhân", "extras": ["makeup"], "makeupStaffId": "u-mai", "shootStaffId": "u-tuan", "editStaffId": "u-tuan", "roomId": "room-b"}
+```
+
+```http
+HTTP/1.1 201 Created
+Content-Type: application/json
+
+{"booking": {
+  "code": "GS-1024", "status": "Chờ cọc 30%",
+  "customer": {"id": "u-linh", "name": "Nguyễn Thùy Linh"}, "conversationId": "c-linh",
+  "package": {"id": "pkg-tn-premium", "name": "Gói Tốt nghiệp Premium", "durationMinutes": 120, "editedPhotos": 30},
+  "shootType": "Tốt nghiệp cá nhân", "extras": ["makeup"], "date": "2026-10-24",
+  "makeup": {"start": "13:00", "end": "14:00", "staff": {"id": "u-mai", "name": "Mai"}},
+  "shoot": {"start": "14:00", "end": "16:00", "staff": {"id": "u-tuan", "name": "Tuấn"}, "room": {"id": "room-b", "name": "Phòng B"}},
+  "price": 1800000, "deposit": 540000, "remainder": 1260000, "paid": 0,
+  "payments": {"deposit": {"amount": 540000, "status": "Chưa thanh toán"}, "remainder": {"amount": 1260000, "status": "Chưa thanh toán"}},
+  "finalLink": null
+}}
+```
+
 ## Quy tắc chung
 
 - **Tạo khi** booking thành `Đã đặt lịch`: cọc thành công và giữ được chỗ (`07-payments.md`), **hoặc** Admin đổi giờ thành công cho booking `Chờ cọc 30%` đã có khoản cọc `Đã thanh toán` (C1, `PATCH /api/bookings/:code` trong `06-bookings.md`). Booking `Chờ cọc 30%` không có nhắc lịch. Nhắc **hiện trong tài khoản ngay khi tạo**, `emailStatus` = `Đã lên lịch`.
@@ -62,7 +157,9 @@ Nhắc lịch của khách đang đăng nhập, `sendAt` sớm nhất trước (
 | 403 | `FORBIDDEN` | vai trò không phải `customer` | `{}` |
 | 500 | `SERVER` | `MOCK_MODE=error` | `{}` |
 
-### Ví dụ: Linh thấy nhắc lịch của GS-1024 sau khi cọc
+### Ví dụ: Linh chưa có nhắc lịch — GS-1024 còn `Chờ cọc 30%`
+
+GS-1024 vừa tạo ở phần *Chuẩn bị* còn `Chờ cọc 30%` nên chưa có nhắc lịch. Nhắc `r-GS-1024` (mốc `Makeup 13:00 · 24/10/2026`, `sendAt` `2026-10-23T13:00:00+07:00`, `Đã lên lịch`) chỉ có sau khi cọc thành công — kết quả VNPay có chữ ký thật, không tạo được bằng request trên seed mới (`07-payments.md`). Dạng đối tượng `reminder` xem ở ví dụ của Bảo bên dưới.
 
 ```http
 GET /api/reminders
@@ -73,10 +170,7 @@ Authorization: Bearer {{token:linh}}
 HTTP/1.1 200 OK
 Content-Type: application/json
 
-{"reminders": [
-  {"id": "r-GS-1024", "bookingCode": "GS-1024", "milestone": "Makeup 13:00 · 24/10/2026",
-   "sendAt": "2026-10-23T13:00:00+07:00", "channels": ["email", "account"], "emailStatus": "Đã lên lịch"}
-]}
+{"reminders": []}
 ```
 
 ### Ví dụ: Bảo thấy nhắc lịch đã gửi của GS-1020 và GS-1023
@@ -122,3 +216,6 @@ Content-Type: application/json
 - 2026-12-05 — Đổi `Lỗi gửi` → `Gửi lỗi`; `sendAt` tính theo `reminderHoursBefore` tại lúc tạo nhắc; nhắc hiện trong tài khoản ngay khi tạo; đến hạn khi `sendAt` ≤ `APP_NOW`, gửi ở lần chạy `npm run reminders` kế tiếp, không bỏ qua vì quá muộn, mỗi nhắc gửi một lần; `Gửi lỗi` là trạng thái cuối, không tự gửi lại. Lý do: PO PA#4 C12, C13; rubric R9.
 - 2026-12-05 — Đổi giờ: nhắc chưa gửi (`Đã lên lịch`, `Gửi lỗi`) sửa tại chỗ theo giờ mới; nhắc `Đã gửi` giữ nguyên và tạo nhắc mới (`id` `r-<mã>-2`, …); bỏ câu "Mỗi booking có một nhắc lịch". Hủy: mọi nhắc của booking bị xoá, không gửi. Lý do: PO PA#4 C12; PO #3, #5. Cách đặt `id` và sửa tại chỗ là quyết định của nhóm.
 - 2026-12-05 — Thêm mục *Nội dung email nhắc lịch*: mã booking, giờ của mốc sớm nhất, địa điểm "GradStudio, <tên phòng chụp> — <STUDIO_ADDRESS>"; địa chỉ lấy từ biến môi trường `STUDIO_ADDRESS` (giá trị mẫu là địa chỉ giả). Lý do: rubric PA#4 R9; quyết định của nhóm (đã chốt) về nguồn địa chỉ.
+- 2026-12-05 — file bắt đầu bằng các request tạo GS-1024 (`Chờ cọc 30%`: đề xuất `p-1`, Linh đồng ý, Admin tạo booking) qua API, vì mỗi file chạy trên seed mới.
+- 2026-12-05 — Ví dụ của Linh đổi từ "thấy nhắc `r-GS-1024` sau khi cọc" thành `{"reminders": []}` (GS-1024 còn `Chờ cọc 30%`): cọc thành công cần kết quả VNPay có chữ ký thật, không tạo được bằng request trên seed mới. Lý do: rubric PA#4 R8 (bước chỉ cổng tạo được thể hiện bằng các lần bị từ chối) và cách chấm seed lại trước mỗi file.
+- 2026-12-05 — Hai request chuẩn bị: thời điểm tạo đổi thành `…`. Lý do: rubric PA#4 — mỗi file chạy trên seed mới.

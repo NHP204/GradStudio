@@ -136,7 +136,21 @@ Chỉ các bước trên đổi trạng thái booking: `Chờ cọc 30%` → `Đ
 
 ## 5. Thứ tự file
 
-`contract-check` gửi file này trước, rồi các file khác theo thứ tự chữ cái, từ trên xuống, tới một mock vừa khởi động. Các file được đánh số (`01-auth.md`, `02-…`) theo thứ tự của luồng G1–G11.
+`contract-check` gửi file này trước, rồi các file khác theo thứ tự chữ cái, từ trên xuống. Các file được đánh số (`01-auth.md`, `02-…`) theo thứ tự của luồng G1–G11.
+
+**Mỗi file chạy trên seed mới** (PA#4): máy chấm chạy `npm run seed` và khởi động lại server trước mỗi file. Vì vậy mỗi file tự đủ: ví dụ nào cần trạng thái mà seed không có thì file đó **bắt đầu bằng các request tạo trạng thái ấy qua API** (mục *Chuẩn bị trạng thái* ở đầu file, mỗi request có câu trả lời), và dòng `## Changes` của file ghi rõ. Bước chỉ cổng thanh toán tạo được (kết quả VNPay có chữ ký) không tạo bằng request được: file thể hiện bước đó bằng các lần bị từ chối và ghi rõ.
+
+**Mã do máy chủ tạo, trên seed mới** — để các file viết sẵn được đường dẫn:
+- seed **không có đề xuất giờ nào**: đề xuất đầu tiên tạo qua API là `p-1`, tiếp theo `p-2`, …;
+- booking mới tiếp theo là `GS-1024` (số sau mã lớn nhất của seed, `GS-1023`);
+- seed **không có lần thanh toán nào**: lần đầu tiên là `PAY-1` (`07-payments.md`);
+- việc tạo khi booking sang `Đã đặt lịch` có `id` `j-<số booking>-makeup`, `-shoot`, `-edit` (`09-jobs.md`).
+- tin nhắn mới trong hội thoại `c-<x>` có `id` `m-<x>-<số tiếp theo>` (seed: `c-linh` có `m-linh-1`, `m-linh-2`, nên tin đầu tiên tạo qua API là `m-linh-3`); seed không có yêu cầu đặt chụp nào, yêu cầu đầu tiên là `br-1`;
+- ảnh tải lên lấy số tiếp theo của booking (GS-1023: `p-41`, `p-42`, …); Admin mới có `id` `u-<phần trước @ của email>`.
+
+**Giá trị trong khối answer** là đúng những gì máy chủ trả khi file đó **chạy một mình trên seed mới** (không theo lần chạy nối tiếp nhiều file). Giá trị máy chủ tự tạo mà không đoán chắc được — thời điểm tạo (`sentAt`, `createdAt`, `answeredAt`, `updatedAt` của thứ vừa tạo/đổi), `expiresAt`, `redirectUrl`, `vnp_TxnRef`, `id` của hội thoại mới và tin trong hội thoại mới, câu `message` có chứa giờ hết hạn — ghi `…`.
+
+Dữ liệu ban đầu dùng trong các ví dụ: GS-1020…GS-1023, các hội thoại `c-linh`, `c-khoa`, `c-han`, `c-trang`, `c-bao`, `c-bao-cv`, `c-hoanganh` (`03-conversations.md`, `06-bookings.md`, `10-photos.md`). GS-1024 **không** có trong seed.
 
 ## 6. Bảng endpoint
 
@@ -191,3 +205,5 @@ Chỉ các bước trên đổi trạng thái booking: `Chờ cọc 30%` → `Đ
 - 2026-12-05 — Mục 4, Booking: ghi rõ các bước đổi trạng thái hợp lệ (cọc / đổi giờ C1, Nhận ảnh khi đã trả đủ và có link), điều kiện trả 70% và thêm link; mọi bước nhảy khác → `409`. Lý do: rubric PA#4 R6; PO PA#4 A1, C1, C11.
 - 2026-12-05 — Mục 6: thêm `GET /api/bookings/:code/photos/:photoId/file` (customer chủ, staff được giao, admin); 32 → 33 endpoint. Lý do: rubric PA#4 S4, S5 (file ảnh chỉ người được phép mở, luôn trả kiểu ảnh).
 - 2026-12-05 — Mục 4, *Email nhắc lịch*: đổi `Lỗi gửi` → `Gửi lỗi`; `Đã lên lịch` gồm cả nhắc đã đến hạn mà chưa tới lần chạy `npm run reminders` kế tiếp; `Đã gửi` chỉ một lần; `Gửi lỗi` không tự gửi lại. Lý do: PO PA#4 C12, C13; rubric R9.
+- 2026-12-05 — Mục 5: ghi rõ máy chấm seed lại và khởi động lại server trước mỗi file, mỗi file tự tạo trạng thái thiếu qua API ở đầu file; mã do máy chủ tạo trên seed mới (đề xuất bắt đầu `p-1`, booking mới `GS-1024`, lần thanh toán `PAY-1`, `id` việc `j-<số>-…`); seed không có đề xuất và lần thanh toán nào. Lý do: rubric PA#4 (chấm mỗi file trên seed mới; bước chỉ cổng tạo được thể hiện bằng lần bị từ chối).
+- 2026-12-05 — Mục 5: thêm quy ước `id` tin nhắn (`m-<x>-<số tiếp theo>`), yêu cầu đặt chụp (`br-1`…), ảnh tải lên, Admin mới; ghi rõ giá trị trong khối answer là của file chạy một mình trên seed mới, giá trị không đoán chắc được ghi `…`. Lý do: rubric PA#4 (seed lại trước mỗi file; ví dụ phải đúng câu trả lời của server).

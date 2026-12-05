@@ -241,8 +241,8 @@ Content-Type: application/json
 HTTP/1.1 201 Created
 Content-Type: application/json
 
-{"message": {"id": "m-khoa-2", "type": "text", "from": {"id": "u-thao", "name": "Thảo", "role": "admin"}, "text": "Khoảng 45 phút bạn nhé.", "sentAt": "2026-10-22T17:30:00+07:00", "request": null, "proposal": null},
- "conversation": {"id": "c-khoa", "status": "Đang tư vấn", "updatedAt": "2026-10-22T17:30:00+07:00"}}
+{"message": {"id": "m-khoa-2", "type": "text", "from": {"id": "u-thao", "name": "Thảo", "role": "admin"}, "text": "Khoảng 45 phút bạn nhé.", "sentAt": "…", "request": null, "proposal": null},
+ "conversation": {"id": "c-khoa", "status": "Đang tư vấn", "updatedAt": "…"}}
 ```
 
 ### Ví dụ: Admin trả lời tiếp — c-linh vẫn Đang tư vấn
@@ -259,8 +259,8 @@ Content-Type: application/json
 HTTP/1.1 201 Created
 Content-Type: application/json
 
-{"message": {"id": "m-linh-3", "type": "text", "from": {"id": "u-thao", "name": "Thảo", "role": "admin"}, "text": "Mai bận buổi sáng, mình đang xem giờ khác cho bạn.", "sentAt": "2026-10-22T17:31:00+07:00", "request": null, "proposal": null},
- "conversation": {"id": "c-linh", "status": "Đang tư vấn", "updatedAt": "2026-10-22T17:31:00+07:00"}}
+{"message": {"id": "m-linh-3", "type": "text", "from": {"id": "u-thao", "name": "Thảo", "role": "admin"}, "text": "Mai bận buổi sáng, mình đang xem giờ khác cho bạn.", "sentAt": "…", "request": null, "proposal": null},
+ "conversation": {"id": "c-linh", "status": "Đang tư vấn", "updatedAt": "…"}}
 ```
 
 ### Ví dụ: Linh trả lời
@@ -277,8 +277,8 @@ Content-Type: application/json
 HTTP/1.1 201 Created
 Content-Type: application/json
 
-{"message": {"id": "m-linh-4", "type": "text", "from": {"id": "u-linh", "name": "Nguyễn Thùy Linh", "role": "customer"}, "text": "Dạ em chờ ạ.", "sentAt": "2026-10-22T17:32:00+07:00", "request": null, "proposal": null},
- "conversation": {"id": "c-linh", "status": "Đang tư vấn", "updatedAt": "2026-10-22T17:32:00+07:00"}}
+{"message": {"id": "m-linh-4", "type": "text", "from": {"id": "u-linh", "name": "Nguyễn Thùy Linh", "role": "customer"}, "text": "Dạ em chờ ạ.", "sentAt": "…", "request": null, "proposal": null},
+ "conversation": {"id": "c-linh", "status": "Đang tư vấn", "updatedAt": "…"}}
 ```
 
 ### Ví dụ: Admin vẫn nhắn được vào hội thoại Hoàn thành
@@ -295,8 +295,8 @@ Content-Type: application/json
 HTTP/1.1 201 Created
 Content-Type: application/json
 
-{"message": {"id": "m-hoanganh-7", "type": "text", "from": {"id": "u-thao", "name": "Thảo", "role": "admin"}, "text": "Cảm ơn bạn đã chọn studio, hẹn gặp lại nhé.", "sentAt": "2026-10-22T17:32:30+07:00", "request": null, "proposal": null},
- "conversation": {"id": "c-hoanganh", "status": "Hoàn thành", "updatedAt": "2026-10-22T17:32:30+07:00"}}
+{"message": {"id": "m-hoanganh-7", "type": "text", "from": {"id": "u-thao", "name": "Thảo", "role": "admin"}, "text": "Cảm ơn bạn đã chọn studio, hẹn gặp lại nhé.", "sentAt": "…", "request": null, "proposal": null},
+ "conversation": {"id": "c-hoanganh", "status": "Hoàn thành", "updatedAt": "…"}}
 ```
 
 Ví dụ `409` khi khách nhắn vào hội thoại `Hoàn thành` không có ở đây: dữ liệu mẫu chỉ có `c-hoanganh` ở `Hoàn thành`, và khách đó không có tài khoản demo. Trạng thái này có sau bước Nhận ảnh (`10-photos.md`).
@@ -378,9 +378,9 @@ Content-Type: application/json
 HTTP/1.1 201 Created
 Content-Type: application/json
 
-{"message": {"id": "m-linh-5", "type": "request", "from": {"id": "u-linh", "name": "Nguyễn Thùy Linh", "role": "customer"}, "text": "", "sentAt": "2026-10-22T17:33:00+07:00",
+{"message": {"id": "m-linh-5", "type": "request", "from": {"id": "u-linh", "name": "Nguyễn Thùy Linh", "role": "customer"}, "text": "", "sentAt": "…",
    "request": {"id": "br-1", "shootType": "Tốt nghiệp cá nhân", "packageId": "pkg-tn-premium", "packageName": "Gói Tốt nghiệp Premium", "date": "2026-10-24", "shootStart": "09:00", "makeupStart": "08:00", "extras": ["makeup"], "note": ""}, "proposal": null},
- "conversation": {"id": "c-linh", "status": "Đang tư vấn", "updatedAt": "2026-10-22T17:33:00+07:00"}}
+ "conversation": {"id": "c-linh", "status": "Đang tư vấn", "updatedAt": "…"}}
 ```
 
 ### Ví dụ: thiếu ngày
@@ -416,9 +416,9 @@ Content-Type: application/json
 HTTP/1.1 201 Created
 Content-Type: application/json
 
-{"message": {"id": "…", "type": "request", "from": {"id": "u-bao", "name": "Hồ Gia Bảo", "role": "customer"}, "text": "Em muốn chụp thêm ảnh tốt nghiệp cá nhân.", "sentAt": "2026-10-22T17:34:00+07:00",
-   "request": {"id": "…", "shootType": "Tốt nghiệp cá nhân", "packageId": "pkg-tn-premium", "packageName": "Gói Tốt nghiệp Premium", "date": "2026-11-14", "shootStart": "09:00", "makeupStart": null, "extras": [], "note": "Em muốn chụp thêm ảnh tốt nghiệp cá nhân."}, "proposal": null},
- "conversation": {"id": "…", "status": "Chưa trả lời", "updatedAt": "2026-10-22T17:34:00+07:00"}}
+{"message": {"id": "…", "type": "request", "from": {"id": "u-bao", "name": "Hồ Gia Bảo", "role": "customer"}, "text": "Em muốn chụp thêm ảnh tốt nghiệp cá nhân.", "sentAt": "…",
+   "request": {"id": "br-2", "shootType": "Tốt nghiệp cá nhân", "packageId": "pkg-tn-premium", "packageName": "Gói Tốt nghiệp Premium", "date": "2026-11-14", "shootStart": "09:00", "makeupStart": null, "extras": [], "note": "Em muốn chụp thêm ảnh tốt nghiệp cá nhân."}, "proposal": null},
+ "conversation": {"id": "…", "status": "Chưa trả lời", "updatedAt": "…"}}
 ```
 
 ## POST /api/messages
@@ -476,8 +476,8 @@ Content-Type: application/json
 HTTP/1.1 201 Created
 Content-Type: application/json
 
-{"message": {"id": "m-linh-6", "type": "text", "from": {"id": "u-linh", "name": "Nguyễn Thùy Linh", "role": "customer"}, "text": "Studio cho em gửi xe ở đâu ạ?", "sentAt": "2026-10-22T17:35:00+07:00", "request": null, "proposal": null},
- "conversation": {"id": "c-linh", "status": "Đang tư vấn", "updatedAt": "2026-10-22T17:35:00+07:00"}}
+{"message": {"id": "m-linh-6", "type": "text", "from": {"id": "u-linh", "name": "Nguyễn Thùy Linh", "role": "customer"}, "text": "Studio cho em gửi xe ở đâu ạ?", "sentAt": "…", "request": null, "proposal": null},
+ "conversation": {"id": "c-linh", "status": "Đang tư vấn", "updatedAt": "…"}}
 ```
 
 ### Ví dụ: Bảo nhắn từ trang dịch vụ — nối vào hội thoại chưa có booking vừa mở ở ví dụ yêu cầu trên, không vào `c-bao`
@@ -494,8 +494,8 @@ Content-Type: application/json
 HTTP/1.1 201 Created
 Content-Type: application/json
 
-{"message": {"id": "…", "type": "text", "from": {"id": "u-bao", "name": "Hồ Gia Bảo", "role": "customer"}, "text": "Em đi một mình, có cần đặt thêm makeup không ạ?", "sentAt": "2026-10-22T17:36:00+07:00", "request": null, "proposal": null},
- "conversation": {"id": "…", "status": "Chưa trả lời", "updatedAt": "2026-10-22T17:36:00+07:00"}}
+{"message": {"id": "…", "type": "text", "from": {"id": "u-bao", "name": "Hồ Gia Bảo", "role": "customer"}, "text": "Em đi một mình, có cần đặt thêm makeup không ạ?", "sentAt": "…", "request": null, "proposal": null},
+ "conversation": {"id": "…", "status": "Chưa trả lời", "updatedAt": "…"}}
 ```
 
 ### Ví dụ: Admin không dùng được endpoint này
@@ -566,3 +566,4 @@ Content-Type: application/json
 - 2026-12-05 — `POST /api/conversations/:id/messages`: bỏ dòng "Không có 409: tin nhắn gửi được ở mọi trạng thái hội thoại"; khách nhắn vào hội thoại `Hoàn thành` → `409` "Hội thoại đã hoàn thành — gửi tin mới sẽ mở hội thoại mới." (front end gửi lại qua `POST /api/messages`); Admin vẫn nhắn được. Thêm ví dụ Admin nhắn vào `c-hoanganh` (`Hoàn thành`) → 201. Không có ví dụ 409 của khách: seed không có khách demo nào có hội thoại `Hoàn thành`. Lý do: PO PA#4 A5 (tin mới vào hội thoại Hoàn thành mở hội thoại mới), C6. Quyết định của nhóm khi áp dụng A5/C6 (không phải nguyên văn PO): trả 409 thay vì tự mở hội thoại mới từ endpoint có `:id`; A5 chỉ nói về tin của khách nên Admin không bị chặn.
 - 2026-12-05 — `POST /api/booking-requests`: giữ body cũ (không có `conversationId`); yêu cầu vào hội thoại chưa có booking và chưa `Hoàn thành`, không có thì mở hội thoại mới. Thêm ví dụ Bảo gửi yêu cầu → hội thoại mới (vì `c-bao` đã có GS-1023). Lý do: PO PA#4 A5, B2, C6. Quyết định của nhóm khi áp dụng A5/C6 (không phải nguyên văn PO): không nhận `conversationId`, nên "gửi yêu cầu trong hội thoại đã có booking" được xử lý như gửi từ trang dịch vụ, giữ quy tắc mỗi khách tối đa một hội thoại chưa có booking (B2, C6).
 - 2026-12-05 — Ví dụ Admin xem danh sách: 7 hội thoại, thêm `c-bao-cv` (Bảo, `Đã chốt lịch`, GS-1020); tiêu đề ví dụ yêu cầu đặt chụp của Bảo sửa thành "cả hai hội thoại đã có booking". Lý do: dữ liệu mẫu của nhóm thêm GS-1020 (`10-photos.md`, *Dữ liệu ban đầu*).
+- 2026-12-05 — Giá trị khối answer theo file chạy một mình trên seed mới: thời điểm tạo (`sentAt`, `updatedAt`) của 8 ví dụ gửi tin / gửi yêu cầu đổi thành `…`; `id` yêu cầu đặt chụp của Bảo `…` → `br-2` (Linh là `br-1`). Các `id` tin nhắn đã đúng (`m-khoa-2`, `m-linh-3`…`m-linh-6`, `m-hoanganh-7`). Lý do: rubric PA#4 — mỗi file chạy trên seed mới.

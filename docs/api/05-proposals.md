@@ -93,15 +93,15 @@ Content-Type: application/json
     "packageId": "pkg-tn-premium", "packageName": "Gói Tốt nghiệp Premium", "extras": ["makeup"],
     "makeup": {"start": "13:00", "end": "14:00", "staff": {"id": "u-mai", "name": "Mai"}},
     "shoot": {"start": "14:00", "end": "16:00", "staff": {"id": "u-tuan", "name": "Tuấn"}, "room": {"id": "room-b", "name": "Phòng B"}},
-    "createdAt": "2026-10-22T17:40:00+07:00", "answeredAt": null
+    "createdAt": "…", "answeredAt": null
   },
   "message": {
-    "id": "m-linh-6", "type": "proposal", "from": {"id": "u-thao", "name": "Thảo", "role": "admin"},
+    "id": "m-linh-3", "type": "proposal", "from": {"id": "u-thao", "name": "Thảo", "role": "admin"},
     "text": "14:00 còn lịch nha Linh. Makeup 13:00–14:00, chụp 14:00–16:00. Bạn chốt giờ này không?",
-    "sentAt": "2026-10-22T17:40:00+07:00", "request": null,
+    "sentAt": "…", "request": null,
     "proposal": {…}
   },
-  "conversation": {"id": "c-linh", "status": "Đang tư vấn", "updatedAt": "2026-10-22T17:40:00+07:00"}
+  "conversation": {"id": "c-linh", "status": "Đang tư vấn", "updatedAt": "…"}
 }
 ```
 
@@ -225,13 +225,13 @@ Content-Type: application/json
     "packageId": "pkg-tn-premium", "packageName": "Gói Tốt nghiệp Premium", "extras": ["makeup"],
     "makeup": {"start": "13:00", "end": "14:00", "staff": {"id": "u-mai", "name": "Mai"}},
     "shoot": {"start": "14:00", "end": "16:00", "staff": {"id": "u-tuan", "name": "Tuấn"}, "room": {"id": "room-b", "name": "Phòng B"}},
-    "createdAt": "2026-10-22T17:40:00+07:00", "answeredAt": "2026-10-22T17:45:00+07:00"
+    "createdAt": "…", "answeredAt": "…"
   },
   "message": {
-    "id": "m-linh-7", "type": "text", "from": {"id": "u-linh", "name": "Nguyễn Thùy Linh", "role": "customer"},
-    "text": "Dạ em chốt lịch 14:00 ạ.", "sentAt": "2026-10-22T17:45:00+07:00", "request": null, "proposal": null
+    "id": "m-linh-4", "type": "text", "from": {"id": "u-linh", "name": "Nguyễn Thùy Linh", "role": "customer"},
+    "text": "Dạ em chốt lịch 14:00 ạ.", "sentAt": "…", "request": null, "proposal": null
   },
-  "conversation": {"id": "c-linh", "status": "Đã chốt lịch", "updatedAt": "2026-10-22T17:45:00+07:00"}
+  "conversation": {"id": "c-linh", "status": "Đã chốt lịch", "updatedAt": "…"}
 }
 ```
 
@@ -252,6 +252,96 @@ Content-Type: application/json
 {"error": {"code": "CONFLICT", "message": "Đề xuất này đã được trả lời.", "fields": {}}}
 ```
 
+### Ví dụ: hội thoại đã có booking — không gửi đề xuất mới được
+
+`c-bao` đã có GS-1023 trong dữ liệu ban đầu (A2, C5). Body *slot* hợp lệ, nên lỗi là `409` chứ không phải `400`.
+
+```http
+POST /api/conversations/c-bao/proposals
+Authorization: Bearer {{token:thao}}
+Content-Type: application/json
+
+{"date": "2026-10-24", "shootStart": "15:00", "packageId": "pkg-tn-premium", "extras": ["makeup"], "staffIds": ["u-mai", "u-tuan"], "roomId": "room-b"}
+```
+
+```http
+HTTP/1.1 409 Conflict
+Content-Type: application/json
+
+{"error": {"code": "CONFLICT", "message": "Hội thoại đã có booking, không gửi đề xuất mới được.", "fields": {}}}
+```
+
+### Ví dụ: Admin gửi đề xuất mới sau khi Linh đã đồng ý — `p-1` Đã thay thế, `c-linh` về Đang tư vấn (B3, C5)
+
+`c-linh` chưa có booking, nên Admin vẫn gửi được đề xuất khác. `p-1` (đã đồng ý) thành `Đã thay thế`, hội thoại quay về `Đang tư vấn`, Tạo booking khóa lại cho đến khi Linh đồng ý `p-2`.
+
+```http
+POST /api/conversations/c-linh/proposals
+Authorization: Bearer {{token:thao}}
+Content-Type: application/json
+
+{"date": "2026-10-24", "shootStart": "15:00", "packageId": "pkg-tn-premium", "extras": ["makeup"], "staffIds": ["u-mai", "u-tuan"], "roomId": "room-b"}
+```
+
+```http
+HTTP/1.1 201 Created
+Content-Type: application/json
+
+{
+  "proposal": {
+    "id": "p-2", "conversationId": "c-linh", "status": "Chờ khách trả lời",
+    "date": "2026-10-24", "shootStart": "15:00",
+    "packageId": "pkg-tn-premium", "packageName": "Gói Tốt nghiệp Premium", "extras": ["makeup"],
+    "makeup": {"start": "14:00", "end": "15:00", "staff": {"id": "u-mai", "name": "Mai"}},
+    "shoot": {"start": "15:00", "end": "17:00", "staff": {"id": "u-tuan", "name": "Tuấn"}, "room": {"id": "room-b", "name": "Phòng B"}},
+    "createdAt": "…", "answeredAt": null
+  },
+  "message": {
+    "id": "m-linh-5", "type": "proposal", "from": {"id": "u-thao", "name": "Thảo", "role": "admin"},
+    "text": "15:00 còn lịch nha Linh. Makeup 14:00–15:00, chụp 15:00–17:00. Bạn chốt giờ này không?",
+    "sentAt": "…", "request": null,
+    "proposal": {…}
+  },
+  "conversation": {"id": "c-linh", "status": "Đang tư vấn", "updatedAt": "…"}
+}
+```
+
+### Ví dụ: trả lời đề xuất cũ đã bị thay — 409
+
+```http
+POST /api/proposals/p-1/answer
+Authorization: Bearer {{token:linh}}
+Content-Type: application/json
+
+{"answer": "accept"}
+```
+
+```http
+HTTP/1.1 409 Conflict
+Content-Type: application/json
+
+{"error": {"code": "CONFLICT", "message": "Đề xuất này đã được thay bằng đề xuất mới.", "fields": {}}}
+```
+
+### Ví dụ: không tạo booking theo giờ đã đồng ý trước đó (C5)
+
+`p-1` đã `Đã thay thế`, không còn `Đã đồng ý` (`06-bookings.md`).
+
+```http
+POST /api/bookings
+Authorization: Bearer {{token:thao}}
+Content-Type: application/json
+
+{"conversationId": "c-linh", "proposalId": "p-1", "packageId": "pkg-tn-premium", "shootType": "Tốt nghiệp cá nhân", "extras": ["makeup"], "makeupStaffId": "u-mai", "shootStaffId": "u-tuan", "editStaffId": "u-tuan", "roomId": "room-b"}
+```
+
+```http
+HTTP/1.1 409 Conflict
+Content-Type: application/json
+
+{"error": {"code": "CONFLICT", "message": "Khách chưa đồng ý giờ đề xuất.", "fields": {}}}
+```
+
 ## Changes
 
 - 2026-12-05 — Bảng trạng thái đề xuất chuyển sang `README.md` mục 4 (ở đây chỉ còn dòng trỏ về); thêm trạng thái `Đã thay thế`. Lý do: PO PA#4 B3.
@@ -260,3 +350,5 @@ Content-Type: application/json
 - 2026-12-05 — `POST /api/conversations/:id/proposals`: thêm 409 "Hội thoại đã có booking, không gửi đề xuất mới được." (kể cả booking `Đã hủy`), kiểm tra trước khi kiểm tra trùng lịch. Lý do: PO PA#4 A2, C5. Chưa thêm ví dụ cho `Đã thay thế` và cho 409 này: ví dụ của file chạy nối tiếp và `06-bookings.md` dùng `p-1` đã đồng ý để tạo GS-1024, một đề xuất thay `p-1` sẽ làm hỏng bước đó.
 - 2026-12-05 — `POST /api/conversations/:id/proposals`: slot ngoài giờ mở cửa (ngày thường / cuối tuần) bị từ chối bằng `409` kèm `reasons` bằng chữ và `suggestions`, cùng dạng với trùng lịch (trước là `400` trên `shootStart`); không chặn ngày trong quá khứ. Lý do: PO PA#4 C4.
 - 2026-12-05 — Ví dụ `POST /api/bookings` khi khách chưa đồng ý: body thêm `makeupStaffId`, `shootStaffId`, `editStaffId`, `roomId` (bắt buộc từ nay, `06-bookings.md`) để câu trả lời vẫn là `409` "Khách chưa đồng ý giờ đề xuất." chứ không phải `400`. Lý do: PO PA#4 C11.
+- 2026-12-05 — Thêm ví dụ ở cuối file (không cần request chuẩn bị: `p-1` tạo ngay trong file, `c-bao` đã có GS-1023 trong seed): gửi đề xuất vào `c-bao` đã có booking → 409; Admin gửi `p-2` sau khi Linh đã đồng ý `p-1` → `p-1` Đã thay thế, `c-linh` về Đang tư vấn; trả lời `p-1` → 409; tạo booking theo `p-1` → 409. Lý do: PO PA#4 A2, B3, C5; mỗi file chạy trên seed mới.
+- 2026-12-05 — Giá trị khối answer theo file chạy một mình trên seed mới: `id` tin nhắn `m-linh-6` → `m-linh-3` (đề xuất `p-1`), `m-linh-7` → `m-linh-4` (Linh đồng ý), `m-linh-8` → `m-linh-5` (đề xuất `p-2`); `createdAt`, `answeredAt`, `sentAt`, `updatedAt` của 3 ví dụ đó đổi thành `…`. Lý do: rubric PA#4 — mỗi file chạy trên seed mới.

@@ -111,7 +111,7 @@ Content-Type: application/json
 HTTP/1.1 201 Created
 Content-Type: application/json
 
-{"admin": {"id": "u-quan", "name": "Nguyễn Minh Quân", "email": "quan@gradstudio.test", "createdAt": "2026-10-22T18:00:00+07:00"}}
+{"admin": {"id": "u-quan", "name": "Nguyễn Minh Quân", "email": "quan@gradstudio.test", "createdAt": "…"}}
 ```
 
 ### Ví dụ: email đã có tài khoản
@@ -263,3 +263,4 @@ Content-Type: application/json
 - 2026-12-05 — Đối tượng `settings`, `GET`/`PUT /api/settings`: `openingHours` đổi từ `{open, close}` thành `{weekday: {open, close}, weekend: {open, close}}` (Thứ Hai–Thứ Sáu / Thứ Bảy, Chủ nhật); dữ liệu ban đầu weekday 08:00–20:00, weekend 07:30–20:00 (bao GS-1023 makeup từ 08:00 và GS-1024, Thứ Bảy 24/10/2026). Lỗi 400 tách theo `openingHours`, `openingHours.weekday`, `openingHours.weekend`. Sửa ví dụ thành công (cuối tuần tới 21:00) và ví dụ 400 (ngày thường đóng trước mở). Lý do: PO PA#4 C4.
 - 2026-12-05 — `reminderHoursBefore`: bỏ quy tắc cũ "đổi giá trị thì nhắc `Đã lên lịch` được tính lại `sendAt`"; nay chỉ áp dụng cho nhắc tạo sau đó, nhắc đã tạo giữ nguyên. Lý do: PO PA#4 C13.
 - 2026-12-05 — Đổi giờ mở cửa không đổi booking đã có, kể cả booking ngoài giờ mới; kiểm tra lại khi cọc chỉ xét người và phòng. Lý do: PO PA#4 C4.
+- 2026-12-05 — Ví dụ tạo Admin Nguyễn Minh Quân: `createdAt` đổi thành `…` (thời điểm do máy chủ tạo). Lý do: rubric PA#4 — mỗi file chạy trên seed mới.

@@ -457,7 +457,7 @@ Content-Type: application/json
 HTTP/1.1 201 Created
 Content-Type: application/json
 
-{"payment": {"id": "…", "bookingCode": "GS-1023", "kind": "remainder", "amount": 8575000, "status": "Chờ thanh toán", "expiresAt": "…"},
+{"payment": {"id": "PAY-1", "bookingCode": "GS-1023", "kind": "remainder", "amount": 8575000, "status": "Chờ thanh toán", "expiresAt": "…"},
  "redirectUrl": "…"}
 ```
 
@@ -667,3 +667,4 @@ Content-Type: application/json
 - 2026-12-05 — Chọn ảnh: 1 đến `limit` ảnh, chỉ ảnh của booking đó; khoá ở bản lưu gần nhất lúc trả 70%. Thêm ví dụ danh sách trống (400) và ảnh của GS-1020 gửi cho GS-1023 (400). Lý do: PO PA#4 C9, C10; rubric R5.
 - 2026-12-05 — Thêm link chỉ khi đã trả đủ và việc Chỉnh ảnh `Hoàn thành`, khác → `409`; thêm ví dụ 409 cho GS-1023. Ghi rõ điều kiện trả 70% (việc Chụp ảnh `Hoàn thành` + đã lưu ảnh chọn) và Nhận ảnh (đã trả đủ + có link), mọi bước nhảy khác → `409`. Lý do: PO PA#4 C11, A1; rubric R6.
 - 2026-12-05 — Dữ liệu ban đầu: việc chụp GS-1023 `Hoàn thành`, việc chỉnh ảnh `Chưa bắt đầu`; mọi ảnh xem trước ban đầu là PNG minh hoạ do seed tạo trong `UPLOAD_DIR` (không trả SVG). Ví dụ "(chuẩn bị) Tuấn cập nhật việc chụp GS-1023 Hoàn thành" giữ request, đổi tiêu đề và lời giải thích thành "đặt lại cho chắc khi các file chạy nối tiếp". Lý do: dữ liệu mẫu của nhóm để G9 chạy trên seed mới; PO PA#4 A1.
+- 2026-12-05 — Ví dụ tạo lần thanh toán 70% cho GS-1023: `id` `…` → `PAY-1` (lần thanh toán đầu tiên trên seed mới). Lý do: rubric PA#4 — mỗi file chạy trên seed mới.

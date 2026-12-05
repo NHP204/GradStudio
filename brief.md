@@ -243,3 +243,31 @@ vd. "12 Đường Số 1, Quận 5, TP. Hồ Chí Minh (địa chỉ mẫu)" —
 Mẫu email nêu mã booking, giờ của mốc sớm nhất, địa điểm.
 Đồng ý các điểm 1–7. Mỗi file sửa có dòng ## Changes. In git diff --stat. Không commit.
 ````
+
+## Prompt 7 — Hợp đồng: mỗi file tự tạo trạng thái trên seed mới
+````text
+Đọc CLAUDE.md, docs/api/ (tất cả), docs/pa3/po-decisions.md, docs/pa4/po-decisions.md, docs/pa4/rubric.pdf.
+Chỉ sửa các file nêu dưới đây. KHÔNG sửa mock/, client/, server/. Không ghi giá trị bí mật nào, chỉ tên biến.
+Mỗi file sửa: thêm dòng vào "## Changes" — ngày, thay đổi gì, vì sao (trích mã quyết định, vd. "PO PA#4 C2").
+Nếu hai quyết định mâu thuẫn hoặc thiếu thông tin: DỪNG và liệt kê cho tôi, không tự chọn.
+Cuối cùng in git diff --stat và danh sách điểm bạn tự quyết. Không commit.
+Sửa docs/api/*.md.
+Máy chấm seed lại và khởi động lại server TRƯỚC MỖI FILE docs/api/*.md. Với từng file 03–11: nếu ví dụ cần trạng thái mà
+seed không có (vd. GS-1024 chưa tồn tại, đề xuất chưa đồng ý), thêm ở ĐẦU file các request tạo trạng thái đó qua API,
+mỗi request có khối answer. Dưới "## Changes" của file đó thêm: "<ngày> — file bắt đầu bằng các request tạo <trạng thái>
+qua API, vì mỗi file chạy trên seed mới." Bước chỉ cổng thanh toán tạo được (kết quả có chữ ký) thì thể hiện bằng các lần
+bị từ chối và ghi rõ trong file.
+Liệt kê cho tôi: mỗi file cần trạng thái gì, đã thêm request nào. Không đổi kết quả của ví dụ cũ trừ chỗ bắt buộc.Thêm vào 05-proposals.md (sau phần tạo trạng thái): ví dụ đề xuất bị thay (gửi đề xuất mới → đề xuất cũ Đã thay thế,
+trả lời đề xuất cũ → 409) và ví dụ hội thoại đã có booking → gửi đề xuất mới 409. 06-bookings.md tự tạo đề xuất và
+Linh đồng ý ở đầu file thay vì dùng p-1 của 05.
+
+````
+
+## Prompt 7b — Chốt các điểm của Prompt 7
+````text
+Đồng ý các điểm 1, 2, 3, 5, 6. Sửa điểm 4: mọi giá trị trong khối answer (id tin nhắn, id đề xuất, mã booking, PAY-n, id việc,
+thời gian) phải khớp đúng những gì server trả khi file đó chạy MỘT MÌNH trên seed mới — không theo lần chạy nối tiếp nhiều file.
+Kiểm lại toàn bộ 03–11 theo quy tắc này (vd. 05: tin nhắn tạo trong file là m-linh-3, m-linh-4… chứ không phải m-linh-6/-7).
+Giá trị server tự tạo không đoán chắc được (thời gian thật, vnp_TxnRef, redirectUrl, expiresAt) thì ghi "…".
+Liệt kê các ví dụ đã đổi giá trị. Mỗi file sửa có dòng ## Changes. In git diff --stat. Không commit.
+````

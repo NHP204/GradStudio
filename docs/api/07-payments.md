@@ -2,6 +2,101 @@
 
 Dạng lỗi, mã lỗi, token, tên trạng thái: xem `README.md` mục 2, 3, 4. Booking: xem `06-bookings.md`. Mọi số tiền là số nguyên, đơn vị đồng (VND).
 
+## Chuẩn bị trạng thái (chạy trên seed mới)
+
+Máy chấm seed lại trước mỗi file; seed không có GS-1024. Ba request dưới đây tạo GS-1024 (`Chờ cọc 30%`) qua API: đề xuất `p-1`, Linh đồng ý, Admin tạo booking. Mô tả đầy đủ: `05-proposals.md`, `06-bookings.md`.
+
+### Chuẩn bị: Admin Thảo đề xuất 14:00 cho Linh (`p-1`)
+
+```http
+POST /api/conversations/c-linh/proposals
+Authorization: Bearer {{token:thao}}
+Content-Type: application/json
+
+{"date": "2026-10-24", "shootStart": "14:00", "packageId": "pkg-tn-premium", "extras": ["makeup"], "staffIds": ["u-mai", "u-tuan"], "roomId": "room-b"}
+```
+
+```http
+HTTP/1.1 201 Created
+Content-Type: application/json
+
+{
+  "proposal": {
+    "id": "p-1", "conversationId": "c-linh", "status": "Chờ khách trả lời",
+    "date": "2026-10-24", "shootStart": "14:00",
+    "packageId": "pkg-tn-premium", "packageName": "Gói Tốt nghiệp Premium", "extras": ["makeup"],
+    "makeup": {"start": "13:00", "end": "14:00", "staff": {"id": "u-mai", "name": "Mai"}},
+    "shoot": {"start": "14:00", "end": "16:00", "staff": {"id": "u-tuan", "name": "Tuấn"}, "room": {"id": "room-b", "name": "Phòng B"}},
+    "createdAt": "…", "answeredAt": null
+  },
+  "message": {
+    "id": "m-linh-3", "type": "proposal", "from": {"id": "u-thao", "name": "Thảo", "role": "admin"},
+    "text": "14:00 còn lịch nha Linh. Makeup 13:00–14:00, chụp 14:00–16:00. Bạn chốt giờ này không?",
+    "sentAt": "…", "request": null,
+    "proposal": {…}
+  },
+  "conversation": {"id": "c-linh", "status": "Đang tư vấn", "updatedAt": "…"}
+}
+```
+
+### Chuẩn bị: Linh đồng ý 14:00 — `c-linh` Đã chốt lịch
+
+```http
+POST /api/proposals/p-1/answer
+Authorization: Bearer {{token:linh}}
+Content-Type: application/json
+
+{"answer": "accept"}
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+{
+  "proposal": {
+    "id": "p-1", "conversationId": "c-linh", "status": "Đã đồng ý",
+    "date": "2026-10-24", "shootStart": "14:00",
+    "packageId": "pkg-tn-premium", "packageName": "Gói Tốt nghiệp Premium", "extras": ["makeup"],
+    "makeup": {"start": "13:00", "end": "14:00", "staff": {"id": "u-mai", "name": "Mai"}},
+    "shoot": {"start": "14:00", "end": "16:00", "staff": {"id": "u-tuan", "name": "Tuấn"}, "room": {"id": "room-b", "name": "Phòng B"}},
+    "createdAt": "…", "answeredAt": "…"
+  },
+  "message": {
+    "id": "m-linh-4", "type": "text", "from": {"id": "u-linh", "name": "Nguyễn Thùy Linh", "role": "customer"},
+    "text": "Dạ em chốt lịch 14:00 ạ.", "sentAt": "…", "request": null, "proposal": null
+  },
+  "conversation": {"id": "c-linh", "status": "Đã chốt lịch", "updatedAt": "…"}
+}
+```
+
+### Chuẩn bị: Admin Thảo tạo GS-1024 (`Chờ cọc 30%`)
+
+```http
+POST /api/bookings
+Authorization: Bearer {{token:thao}}
+Content-Type: application/json
+
+{"conversationId": "c-linh", "proposalId": "p-1", "packageId": "pkg-tn-premium", "shootType": "Tốt nghiệp cá nhân", "extras": ["makeup"], "makeupStaffId": "u-mai", "shootStaffId": "u-tuan", "editStaffId": "u-tuan", "roomId": "room-b"}
+```
+
+```http
+HTTP/1.1 201 Created
+Content-Type: application/json
+
+{"booking": {
+  "code": "GS-1024", "status": "Chờ cọc 30%",
+  "customer": {"id": "u-linh", "name": "Nguyễn Thùy Linh"}, "conversationId": "c-linh",
+  "package": {"id": "pkg-tn-premium", "name": "Gói Tốt nghiệp Premium", "durationMinutes": 120, "editedPhotos": 30},
+  "shootType": "Tốt nghiệp cá nhân", "extras": ["makeup"], "date": "2026-10-24",
+  "makeup": {"start": "13:00", "end": "14:00", "staff": {"id": "u-mai", "name": "Mai"}},
+  "shoot": {"start": "14:00", "end": "16:00", "staff": {"id": "u-tuan", "name": "Tuấn"}, "room": {"id": "room-b", "name": "Phòng B"}},
+  "price": 1800000, "deposit": 540000, "remainder": 1260000, "paid": 0,
+  "payments": {"deposit": {"amount": 540000, "status": "Chưa thanh toán"}, "remainder": {"amount": 1260000, "status": "Chưa thanh toán"}},
+  "finalLink": null
+}}
+```
+
 ## Luồng thanh toán
 
 1. Khách tạo một **lần thanh toán** cho một khoản (`POST /api/bookings/:code/payments`). Máy chủ trả `redirectUrl` = trang thanh toán VNPay sandbox, kèm tham số đã ký.
@@ -134,6 +229,8 @@ Content-Type: application/json
 
 ### Ví dụ: đang có lần thanh toán còn hạn — chưa tạo lần mới được
 
+`message` có dạng "Bạn đang có một lần thanh toán đến HH:MM. Hãy hoàn tất hoặc bấm Hủy trên trang VNPay.", với HH:MM là `expiresAt` của `PAY-1` (đồng hồ thật, không đoán trước được) nên ghi `…`.
+
 ```http
 POST /api/bookings/GS-1024/payments
 Authorization: Bearer {{token:linh}}
@@ -146,12 +243,12 @@ Content-Type: application/json
 HTTP/1.1 409 Conflict
 Content-Type: application/json
 
-{"error": {"code": "CONFLICT", "message": "Bạn đang có một lần thanh toán đến 17:55. Hãy hoàn tất hoặc bấm Hủy trên trang VNPay.", "fields": {}}}
+{"error": {"code": "CONFLICT", "message": "…", "fields": {}}}
 ```
 
 ### Ví dụ: Admin chưa hủy được khi khách đang thanh toán (C2)
 
-`POST /api/bookings/:code/cancel` được mô tả trong `06-bookings.md`; ví dụ đặt ở đây vì cần lần thanh toán `PAY-1` còn hạn. Giờ trong `message` là `expiresAt` của lần đó.
+`POST /api/bookings/:code/cancel` được mô tả trong `06-bookings.md`; ví dụ đặt ở đây vì cần lần thanh toán `PAY-1` còn hạn. `message` có dạng "Khách đang thanh toán GS-1024, đến HH:MM mới hủy được.", HH:MM là `expiresAt` của `PAY-1` nên ghi `…`.
 
 ```http
 POST /api/bookings/GS-1024/cancel
@@ -162,10 +259,12 @@ Authorization: Bearer {{token:thao}}
 HTTP/1.1 409 Conflict
 Content-Type: application/json
 
-{"error": {"code": "CONFLICT", "message": "Khách đang thanh toán GS-1024, đến 17:55 mới hủy được.", "fields": {}}}
+{"error": {"code": "CONFLICT", "message": "…", "fields": {}}}
 ```
 
 ### Ví dụ: Admin chưa đổi giờ được khi khách đang thanh toán (C3)
+
+`message` có dạng "Khách đang thanh toán GS-1024, đến HH:MM mới đổi giờ được." (HH:MM = `expiresAt`, ghi `…`).
 
 ```http
 PATCH /api/bookings/GS-1024
@@ -179,7 +278,7 @@ Content-Type: application/json
 HTTP/1.1 409 Conflict
 Content-Type: application/json
 
-{"error": {"code": "CONFLICT", "message": "Khách đang thanh toán GS-1024, đến 17:55 mới đổi giờ được.", "fields": {}}}
+{"error": {"code": "CONFLICT", "message": "…", "fields": {}}}
 ```
 
 ### Ví dụ: gửi kèm số tiền
@@ -388,3 +487,5 @@ Content-Type: application/json
 - 2026-12-05 — Cọc thành công chỉ kiểm tra lại người và phòng, **không** xét giờ mở cửa; giờ bị chiếm thì khoản cọc được bảo lưu và Admin đổi giờ để booking sang `Đã đặt lịch` (C1); cọc thành công tạo cả ba việc theo người Admin đã chọn khi tạo booking. Lý do: PO PA#4 C4, C1, C11.
 - 2026-12-05 — Điều kiện trả 70% thêm "việc chụp ảnh `Hoàn thành`" bên cạnh "đã lưu ảnh chọn"; ví dụ "chưa chọn ảnh" đổi thành "chưa cọc thì chưa trả phần còn lại" (GS-1024 vẫn `Chờ cọc 30%` vì không có kết quả thành công nào). Thêm ví dụ gửi kèm `amount` → `400`. Lý do: PO PA#4 A1, C8; rubric R3.
 - 2026-12-05 — "Kết quả sau hạn" xét theo `vnp_PayDate` (có chữ ký, GMT+7, `yyyyMMddHHmmss`) so với `expiresAt`, không theo lúc máy chủ nhận: `vnp_PayDate` ≤ `expiresAt` → xử lý bình thường dù nhận muộn; `vnp_PayDate` > `expiresAt` → booking chưa hủy `409`, đã hủy thì ghi nhận và giữ `Đã hủy`. Lý do: PO PA#4 C2 — tránh tiền đã trừ trong hạn mà kết quả về chậm bị từ chối; quyết định của nhóm khi áp dụng PO C2.
+- 2026-12-05 — file bắt đầu bằng các request tạo GS-1024 (`Chờ cọc 30%`: đề xuất `p-1`, Linh đồng ý, Admin tạo booking) qua API, vì mỗi file chạy trên seed mới. Kết quả VNPay thành công cần chữ ký thật nên vẫn chỉ thể hiện bằng các lần bị từ chối (đã ghi ở *Luồng thanh toán*).
+- 2026-12-05 — Hai request chuẩn bị: thời điểm tạo đổi thành `…`. Ba ví dụ 409 khi đang thanh toán (tạo lần mới, Admin hủy, Admin đổi giờ): `message` chứa giờ hết hạn theo đồng hồ thật nên đổi thành `…`, dạng câu ghi bằng chữ ngay trên ví dụ. Lý do: rubric PA#4 — mỗi file chạy trên seed mới; giá trị không đoán chắc được ghi `…`.

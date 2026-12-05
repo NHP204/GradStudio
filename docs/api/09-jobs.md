@@ -52,7 +52,7 @@ Việc được giao cho nhân viên đang đăng nhập (G8), xếp theo mã bo
 
 ### Ví dụ: việc của Mai
 
-GS-1024 có việc từ ví dụ cọc thành công trong `07-payments.md`.
+Trên seed mới Mai chỉ có việc của GS-1023. GS-1024 chỉ có việc sau khi cọc thành công — kết quả VNPay có chữ ký thật, không tạo được bằng request (`07-payments.md`); khi đó Mai có thêm `j-1024-makeup`.
 
 ```http
 GET /api/jobs
@@ -65,13 +65,13 @@ Content-Type: application/json
 
 {"jobs": [
   {"id": "j-1023-makeup", "bookingCode": "GS-1023", "kind": "Makeup", "date": "2026-10-24", "start": "08:00", "end": "12:00", "place": "Phòng makeup",
-   "customer": {"id": "u-bao", "name": "Hồ Gia Bảo"}, "note": "Makeup cho lớp 12A3 (35 học sinh).", "status": "Chưa bắt đầu"},
-  {"id": "j-1024-makeup", "bookingCode": "GS-1024", "kind": "Makeup", "date": "2026-10-24", "start": "13:00", "end": "14:00", "place": "Phòng makeup",
-   "customer": {"id": "u-linh", "name": "Nguyễn Thùy Linh"}, "note": "Makeup chụp tốt nghiệp cá nhân.", "status": "Chưa bắt đầu"}
+   "customer": {"id": "u-bao", "name": "Hồ Gia Bảo"}, "note": "Makeup cho lớp 12A3 (35 học sinh).", "status": "Chưa bắt đầu"}
 ]}
 ```
 
 ### Ví dụ: việc của Tuấn
+
+Trên seed mới Tuấn có việc chụp và chỉnh ảnh của GS-1023; việc của GS-1024 chỉ có sau khi cọc thành công (như trên).
 
 ```http
 GET /api/jobs
@@ -86,11 +86,7 @@ Content-Type: application/json
   {"id": "j-1023-shoot", "bookingCode": "GS-1023", "kind": "Chụp ảnh", "date": "2026-10-24", "start": "10:00", "end": "12:00", "place": "Phòng A",
    "customer": {"id": "u-bao", "name": "Hồ Gia Bảo"}, "note": "Chụp kỷ yếu lớp 12A3 — Gói Kỷ yếu lớp · 35 học sinh.", "status": "Hoàn thành"},
   {"id": "j-1023-edit", "bookingCode": "GS-1023", "kind": "Chỉnh ảnh", "date": null, "start": null, "end": null, "place": null,
-   "customer": {"id": "u-bao", "name": "Hồ Gia Bảo"}, "note": "Chỉnh 30 ảnh khách chọn, sau khi khách chọn ảnh.", "status": "Chưa bắt đầu"},
-  {"id": "j-1024-shoot", "bookingCode": "GS-1024", "kind": "Chụp ảnh", "date": "2026-10-24", "start": "14:00", "end": "16:00", "place": "Phòng B",
-   "customer": {"id": "u-linh", "name": "Nguyễn Thùy Linh"}, "note": "Chụp tốt nghiệp cá nhân — Gói Tốt nghiệp Premium.", "status": "Chưa bắt đầu"},
-  {"id": "j-1024-edit", "bookingCode": "GS-1024", "kind": "Chỉnh ảnh", "date": null, "start": null, "end": null, "place": null,
-   "customer": {"id": "u-linh", "name": "Nguyễn Thùy Linh"}, "note": "Chỉnh 30 ảnh khách chọn, sau khi khách chọn ảnh.", "status": "Chưa bắt đầu"}
+   "customer": {"id": "u-bao", "name": "Hồ Gia Bảo"}, "note": "Chỉnh 30 ảnh khách chọn, sau khi khách chọn ảnh.", "status": "Chưa bắt đầu"}
 ]}
 ```
 
@@ -243,3 +239,4 @@ Content-Type: application/json
 - 2026-12-05 — Bỏ "Hủy booking: các việc bị xoá"; việc của booking đã hủy vẫn hiện trong `GET /api/jobs` với `note` bắt đầu bằng "Booking đã hủy — ", `PATCH` → `409`, không tính vào lịch bận; bỏ dòng "Không có 409" và "404 kể cả việc của booking đã hủy". Lý do: PO PA#4 C8.
 - 2026-12-05 — Chuyển trạng thái việc theo thứ tự nào cũng được, trừ các khoá: Makeup/Chụp ảnh khoá khi khách đã trả 70%; Chỉnh ảnh khoá khi đã có link; Chỉnh ảnh chỉ sang `Đang làm`/`Hoàn thành` khi khách đã lưu ảnh chọn và trả 70%; bị khoá → `409` kèm lý do. Thêm ví dụ 409 cho việc chỉnh ảnh GS-1023 (Tuấn) và việc chụp GS-1020 (Hà, `staff3`). Lý do: PO PA#4 C8, C11.
 - 2026-12-05 — Dữ liệu ban đầu: việc chụp GS-1023 `Hoàn thành` (để G9 chạy trên seed mới). Ví dụ đổi theo: `GET /api/jobs` của Tuấn — `j-1023-shoot` thành `Hoàn thành`; ví dụ "Tuấn bắt đầu chụp GS-1023" thành "Tuấn chuyển ngược việc chụp từ Hoàn thành về Đang làm" (cùng request, cùng câu trả lời). Lý do: yêu cầu dữ liệu mẫu của nhóm; PO PA#4 A1, C8.
+- 2026-12-05 — Ví dụ `GET /api/jobs` của Mai và Tuấn bỏ các việc của GS-1024 (`j-1024-makeup`, `j-1024-shoot`, `j-1024-edit`) và câu "GS-1024 có việc từ ví dụ cọc thành công trong 07": việc chỉ có khi cọc thành công, cần kết quả VNPay có chữ ký thật, không tạo được bằng request trên seed mới. File không cần request chuẩn bị (mọi ví dụ còn lại dùng GS-1020, GS-1023 của seed). Lý do: rubric PA#4 R8 và cách chấm seed lại trước mỗi file.

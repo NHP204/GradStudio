@@ -2,6 +2,74 @@
 
 Dạng lỗi, mã lỗi, token, tên trạng thái: xem `README.md` mục 2, 3, 4. Body *slot*, `window`, quy tắc trùng lịch, giờ mở cửa, `suggestion`: xem `04-schedule.md`. Đề xuất giờ: xem `05-proposals.md`. Mọi số tiền là số nguyên, đơn vị đồng (VND).
 
+## Chuẩn bị trạng thái (chạy trên seed mới)
+
+Máy chấm seed lại trước mỗi file; seed không có đề xuất nào. Hai request dưới đây tạo đề xuất `p-1` (14:00, Mai, Tuấn, Phòng B) và cho Linh đồng ý, để file này tạo được GS-1024 từ `p-1`. Mô tả đầy đủ: `05-proposals.md`.
+
+### Chuẩn bị: Admin Thảo đề xuất 14:00 cho Linh (`p-1`)
+
+```http
+POST /api/conversations/c-linh/proposals
+Authorization: Bearer {{token:thao}}
+Content-Type: application/json
+
+{"date": "2026-10-24", "shootStart": "14:00", "packageId": "pkg-tn-premium", "extras": ["makeup"], "staffIds": ["u-mai", "u-tuan"], "roomId": "room-b"}
+```
+
+```http
+HTTP/1.1 201 Created
+Content-Type: application/json
+
+{
+  "proposal": {
+    "id": "p-1", "conversationId": "c-linh", "status": "Chờ khách trả lời",
+    "date": "2026-10-24", "shootStart": "14:00",
+    "packageId": "pkg-tn-premium", "packageName": "Gói Tốt nghiệp Premium", "extras": ["makeup"],
+    "makeup": {"start": "13:00", "end": "14:00", "staff": {"id": "u-mai", "name": "Mai"}},
+    "shoot": {"start": "14:00", "end": "16:00", "staff": {"id": "u-tuan", "name": "Tuấn"}, "room": {"id": "room-b", "name": "Phòng B"}},
+    "createdAt": "…", "answeredAt": null
+  },
+  "message": {
+    "id": "m-linh-3", "type": "proposal", "from": {"id": "u-thao", "name": "Thảo", "role": "admin"},
+    "text": "14:00 còn lịch nha Linh. Makeup 13:00–14:00, chụp 14:00–16:00. Bạn chốt giờ này không?",
+    "sentAt": "…", "request": null,
+    "proposal": {…}
+  },
+  "conversation": {"id": "c-linh", "status": "Đang tư vấn", "updatedAt": "…"}
+}
+```
+
+### Chuẩn bị: Linh đồng ý 14:00 — `c-linh` Đã chốt lịch
+
+```http
+POST /api/proposals/p-1/answer
+Authorization: Bearer {{token:linh}}
+Content-Type: application/json
+
+{"answer": "accept"}
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+{
+  "proposal": {
+    "id": "p-1", "conversationId": "c-linh", "status": "Đã đồng ý",
+    "date": "2026-10-24", "shootStart": "14:00",
+    "packageId": "pkg-tn-premium", "packageName": "Gói Tốt nghiệp Premium", "extras": ["makeup"],
+    "makeup": {"start": "13:00", "end": "14:00", "staff": {"id": "u-mai", "name": "Mai"}},
+    "shoot": {"start": "14:00", "end": "16:00", "staff": {"id": "u-tuan", "name": "Tuấn"}, "room": {"id": "room-b", "name": "Phòng B"}},
+    "createdAt": "…", "answeredAt": "…"
+  },
+  "message": {
+    "id": "m-linh-4", "type": "text", "from": {"id": "u-linh", "name": "Nguyễn Thùy Linh", "role": "customer"},
+    "text": "Dạ em chốt lịch 14:00 ạ.", "sentAt": "…", "request": null, "proposal": null
+  },
+  "conversation": {"id": "c-linh", "status": "Đã chốt lịch", "updatedAt": "…"}
+}
+```
+
 ## Quy tắc chung
 
 - **Giá do máy chủ tính** (PO #6, R3): `price` = giá của gói; `deposit` = 30% của `price`, làm tròn xuống tới 1.000đ; `remainder` = `price` − `deposit`. Extras (`makeup`, `costume`) chỉ được ghi lại để xếp người và trang phục, không có giá. Admin không sửa giá, không giảm giá. Body không có trường giá nào.
@@ -515,3 +583,5 @@ Content-Type: application/json
 - 2026-12-05 — `PATCH /api/bookings/:code`: chỉ khi booking `Chờ cọc 30%`/`Đã đặt lịch` và việc chụp ảnh chưa `Đang làm`/`Hoàn thành` (khác → `409`); đang có lần thanh toán còn hạn → `409` nói đến mấy giờ; booking `Chờ cọc 30%` đã có cọc `Đã thanh toán` đổi giờ hợp lệ → `Đã đặt lịch` bằng khoản cọc đã nhận, tạo việc và nhắc lịch (được gửi lại đúng giờ cũ nếu đã trống). Không request nào đặt thẳng `Đã đặt lịch`. Lý do: PO PA#4 C7, C3, C1; rubric R1, R6, R7.
 - 2026-12-05 — `POST /api/bookings/:code/cancel`: đang có lần thanh toán còn hạn → `409` kèm giờ hủy được. Ví dụ 409 khi đang thanh toán (hủy và đổi giờ) đặt ở `07-payments.md`. Lý do: PO PA#4 C2.
 - 2026-12-05 — Dữ liệu ban đầu thêm GS-1020 (Bảo, Gói Chân dung CV, `Đã đặt lịch`, đã trả đủ, hội thoại `c-bao-cv`); ví dụ danh sách của Admin thành 5 booking. Lý do: dữ liệu mẫu của nhóm để các ví dụ sau bước trả 70% chạy được trên seed mới (`10-photos.md`), vì kết quả VNPay thành công không tạo được bằng request.
+- 2026-12-05 — file bắt đầu bằng các request tạo đề xuất `p-1` và Linh đồng ý (`c-linh` Đã chốt lịch) qua API, vì mỗi file chạy trên seed mới. File không còn dựa vào `p-1` của `05-proposals.md`.
+- 2026-12-05 — Hai request chuẩn bị: `createdAt`, `answeredAt`, `sentAt`, `updatedAt` đổi thành `…` (thời điểm do máy chủ tạo). Các mã khác đã đúng khi file chạy một mình (`p-1`, `m-linh-3`, `m-linh-4`, `GS-1024`). Lý do: rubric PA#4 — mỗi file chạy trên seed mới.

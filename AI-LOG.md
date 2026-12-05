@@ -918,5 +918,41 @@ nằm trong `<fieldset>`; avatar chữ cái đầu; tên khách dài xuống dò
     nguồn địa chỉ STUDIO_ADDRESS — ghi vào BACKEND.md mục 8 (Payments and reminders).
   - Còn lại cho bước client: client/src/statuses.js và client/dist vẫn dùng "Lỗi gửi". AI-LOG và docs/pa4/po-decisions.md giữ
     nguyên chữ cũ (nhật ký, nguyên văn PO).
-- Đã kiểm tra: git diff --stat chỉ docs/api/README.md và 08-reminders.md (+ brief.md do tôi tự sửa); tìm "Lỗi gửi" trong docs/api
+- Đã kiểm tra: git diff --stat chỉ docs/api/README.md và 08-reminders.md; tìm "Lỗi gửi" trong docs/api
   chỉ còn ở dòng ## Changes ghi việc đổi tên; không có giá trị bí mật, chỉ tên biến; [chạy node tools/contract-check.mjs và ghi kết quả].
+
+## 2026-12-05 — Hợp đồng: mỗi file chạy trên seed mới (Prompt 7, 7b)
+
+- Công cụ: Claude CLI.
+- Yêu cầu: Prompt 7 và 7b trong brief.md — docs/api/*.md tự đủ khi máy chấm seed lại và khởi động lại server trước mỗi file;
+  thêm ví dụ đề xuất bị thay và hội thoại đã có booking vào 05; 06 tự tạo đề xuất (PO A2, B3, C5; rubric R8, cách chấm).
+- Giữ lại (Kept):
+  - Rà từng file 03–11 trên seed mới. Cần request chuẩn bị ở đầu file: 06 (đề xuất p-1 + Linh đồng ý), 07 và 08 (đề xuất +
+    đồng ý + Admin tạo GS-1024). Không cần: 03, 04, 05, 09, 10, 11. Mỗi request chuẩn bị có khối answer; dòng ## Changes
+    "file bắt đầu bằng các request tạo … qua API, vì mỗi file chạy trên seed mới".
+  - Ví dụ cũ đổi bắt buộc (cọc thành công cần chữ ký VNPay thật, không tạo được bằng request): 08 — nhắc lịch của Linh thành
+    `{"reminders": []}` (GS-1024 còn Chờ cọc 30%); 09 — bỏ việc j-1024-* khỏi danh sách của Mai và Tuấn.
+  - 05 thêm 4 ví dụ ở cuối: đề xuất vào c-bao (đã có GS-1023) → 409; Admin gửi p-2 sau khi Linh đồng ý p-1 → p-1 Đã thay thế,
+    c-linh về Đang tư vấn; trả lời p-1 → 409; tạo booking theo p-1 → 409.
+  - README mục 5: seed lại trước mỗi file; mã do server tạo trên seed mới (p-1, GS-1024, PAY-1, j-<số>-…, m-<x>-<số tiếp theo>,
+    br-1, ảnh p-41…, u-<email>); giá trị trong khối answer là của file chạy một mình; giá trị không đoán chắc được ghi "…".
+  - Prompt 7b, các giá trị đã đổi: 03 — thời gian của 8 ví dụ gửi tin/yêu cầu → "…", id yêu cầu của Bảo → br-2; 05 — m-linh-6/7/8
+    → m-linh-3/4/5, thời gian → "…"; 06, 07, 08 — thời gian trong request chuẩn bị → "…"; 07 — message của 3 ví dụ 409 khi đang
+    thanh toán (chứa giờ hết hạn) → "…", dạng câu ghi bằng chữ trên ví dụ; 10 — id lần thanh toán 70% → PAY-1; 11 — createdAt
+    của Admin mới → "…".
+- Đã sửa (Changed):
+  - Prompt 7: trợ lý chép request chuẩn bị từ 05 nhưng giữ id tin nhắn m-linh-6/-7 trong các ví dụ cũ của 05 (đánh số theo lần
+    chạy nối tiếp 03 → 05) và ghi thời gian cố định, nói là "contract-check không so giá trị". Tôi phát hiện khi đọc điểm tự
+    quyết số 4 trong danh sách trợ lý in ra. Prompt 7b: yêu cầu mọi giá trị trong khối answer khớp đúng khi file chạy MỘT MÌNH
+    trên seed mới; giá trị không đoán chắc được (thời gian thật, vnp_TxnRef, redirectUrl, expiresAt) ghi "…"; kiểm lại 03–11.
+- Loại bỏ (Rejected): cách để id tin nhắn theo lần chạy nối tiếp nhiều file (m-linh-6/-7 trong 05) — máy chấm seed lại trước
+  mỗi file nên server sẽ trả m-linh-3/-4.
+- Tự làm (By hand): chốt quy tắc giá trị ở Prompt 7b; [thêm việc bạn tự sửa trong file sau khi đọc diff, hoặc giữ nguyên].
+- Ghi chú:
+  - Trợ lý lấy quy ước id từ mock/data (không có đề xuất, lần thanh toán, yêu cầu đặt chụp; tin nhắn đánh số theo hội thoại).
+    Seed của server (Prompt 8) phải theo đúng quy ước này: không tạo đề xuất/lần thanh toán mẫu, giữ id tin nhắn như mock.
+  - Thời điểm do server tạo ghi "…" vì APP_NOW chưa chốt và chưa rõ server đóng dấu thời gian theo APP_NOW hay đồng hồ thật.
+  - Id hội thoại mới (ví dụ của Bảo) vẫn "…": hợp đồng chưa quy định cách đặt.
+- Đã kiểm tra: node tools/contract-check.mjs không có server — 117 ví dụ đọc được, mỗi request có khối answer, 33/33 endpoint
+  có ví dụ (mọi ví dụ "fetch failed" vì chưa có server); git diff --stat chỉ docs/api;
+  [chạy lại contract-check với server sau Prompt 8 và ghi kết quả].
