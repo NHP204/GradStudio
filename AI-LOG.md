@@ -730,6 +730,16 @@ nằm trong `<fieldset>`; avatar chữ cái đầu; tên khách dài xuống dò
 
 # PA#4
 
+## 2026-12-05 — File quy ước cho server (CLAUDE.md) 
+
+- Công cụ: không dùng — tự viết CLAUDE.md phần server.
+
+## 2026-12-05 — Quyết định PO PA#4 (docs/pa4/po-decisions.md)
+
+- Công cụ: Claude (cuộc trò chuyện hướng dẫn).
+- Yêu cầu: chép nguyên văn các giải đáp của product owner thành file, thêm mã A1–A5, B1–B3, C1–C13.
+- Tự làm (By hand): điền link bài đăng và ngày; đối chiếu với bài đăng gốc.
+
 ## 2026-12-05 — Hợp đồng: tài khoản demo (Prompt 1)
 
 - Công cụ: Claude CLI.

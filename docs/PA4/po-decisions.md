@@ -1,8 +1,8 @@
 # Quyết định của product owner — PA#4
 
 Nguồn: bài đăng "GradStudio — questions for the product owners" của nhóm product owner trên nhóm Facebook #WAD2431.
-Link: <dán link bài đăng>
-Ngày: <dd/mm/2026>
+Link: <[GradStudio - Giải đáp thắc mắc về dự án](https://www.facebook.com/share/p/1CMw4DGxHP/)>
+Ngày: <5/11/2026>
 
 Tất cả câu trả lời dưới đây nằm trong cùng bài đăng trên (các bình luận trả lời câu hỏi của các nhóm).
 Chép nguyên văn; mã A1–A5, B1–B3, C1–C13 do nhóm thêm để tham chiếu trong hợp đồng (`## Changes`), AI-LOG và BACKEND.md.
