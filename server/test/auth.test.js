@@ -248,3 +248,27 @@ test('S2 the server stops without JWT_SECRET', async () => {
   assert.equal(good.status, null, `server đã thoát (mã ${good.status}): ${good.output}`);
   assert.equal(good.error?.code, 'ETIMEDOUT', good.output);
 });
+
+test('S2 the server stops without VNPay secrets', async () => {
+  const port = String(await freePort());
+
+  // Env copy từ process.env, bỏ biến `without`; tiến trình chưa thoát sau 2 giây thì spawnSync kill.
+  function startWithout(without) {
+    const env = { ...process.env, PORT: port };
+    if (without) delete env[without];
+    const res = spawnSync(process.execPath, ['src/index.js'], { cwd: SERVER_DIR, env, encoding: 'utf8', timeout: 2000 });
+    return { ...res, output: `${res.stdout ?? ''}${res.stderr ?? ''}` };
+  }
+
+  for (const name of ['VNP_HASH_SECRET', 'VNP_TMN_CODE']) {
+    const res = startWithout(name);
+    assert.equal(typeof res.status, 'number', `không tự thoát khi thiếu ${name}: ${res.output}`);
+    assert.notEqual(res.status, 0, `thiếu ${name} mà thoát mã 0`);
+    assert.match(res.output, new RegExp(name));
+  }
+
+  // Đủ biến VNPay → server chạy, vẫn sống sau 2 giây.
+  const good = startWithout(null);
+  assert.equal(good.status, null, `server đã thoát (mã ${good.status}): ${good.output}`);
+  assert.equal(good.error?.code, 'ETIMEDOUT', good.output);
+});

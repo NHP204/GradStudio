@@ -17,7 +17,7 @@ import { toStudioIso } from '../time.js';
 import { lockScheduleDay } from '../db/schedule.js';
 import { holdBooking } from './hold.js';
 import { checkSlot } from './schedule.js';
-import { checkSignature, fromVnpDate, paymentUrl, vnpayConfigured } from './vnpay.js';
+import { checkSignature, fromVnpDate, paymentUrl } from './vnpay.js';
 
 const db = { query };
 
@@ -103,7 +103,6 @@ async function refuseIfNotPayable(tx, booking, kind) {
  * @param {string} ipAddr địa chỉ IP của request (vnp_IpAddr)
  */
 export async function createPayment(customer, code, body, ipAddr) {
-  if (!vnpayConfigured()) throw new Error('Thiếu cấu hình VNPay (VNP_TMN_CODE, VNP_HASH_SECRET, VNP_URL, VNP_RETURN_URL).');
   return transaction(async (tx) => {
     const booking = await lockBooking(tx, code, customer.id);
     if (!booking) {

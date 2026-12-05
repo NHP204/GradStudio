@@ -647,3 +647,33 @@ Chạy npm test (TOÀN BỘ) — xanh. Seed + start + node tools/contract-check.
 In git diff --stat và git diff -- server/test docs/api (phải TRỐNG). Liệt kê điểm bạn tự quyết. Không commit.
 
 ````
+
+## Prompt 22b — Hợp đồng vnp_PayDate; Test: S2 server dừng khi thiếu bí mật VNPay (red)
+````text
+Đọc docs/api/07-payments.md, docs/api/README.md (mục Changes), server/test/auth.test.js, server/src/config.js, server/.env.example.
+1. docs/api/07-payments.md: thêm vào bảng lỗi của POST /api/payments/vnpay-return dòng 400 VALIDATION khi vnp_PayDate thiếu hoặc
+   sai dạng yyyyMMddHHmmss (dù chữ ký đúng), fields.vnp_PayDate; thêm một dòng vào ## Changes (ngày hôm nay, lý do: khớp server).
+   Không đổi ví dụ nào khác.
+2. server/test/auth.test.js: CHỈ THÊM vào cuối file một test mới, không sửa test cũ:
+   "S2 the server stops without VNPay secrets": spawn node src/index.js (cwd server/, cổng trống như test S2 cũ) với env copy từ
+   process.env nhưng XOÁ VNP_HASH_SECRET → mã thoát khác 0, output có chữ VNP_HASH_SECRET; tương tự xoá VNP_TMN_CODE → thoát khác 0,
+   output có VNP_TMN_CODE. Kill tiến trình nếu chưa thoát sau 2 giây.
+KHÔNG sửa server/src/, .env.example, seed, schema.
+TỰ KIỂM: git diff -- server/test chỉ có dòng thêm; trong server/ chạy
+node --env-file=.env --env-file=.env.test --test --test-concurrency=1 test/auth.test.js → test mới ĐỎ (tiến trình không thoát),
+7 test cũ xanh; node tools/contract-check.mjs không cần chạy. KHÔNG in nội dung .env hay .env.test. Không commit.
+Báo ngắn: file sửa, kết quả lệnh, lý do đỏ.
+````
+
+## Prompt 22c — S2: server dừng khi thiếu VNP_TMN_CODE, VNP_HASH_SECRET
+````text
+Làm test "S2 the server stops without VNPay secrets" trong server/test/auth.test.js xanh: config.js bắt buộc VNP_TMN_CODE,
+VNP_HASH_SECRET (thiếu → in tên biến và process.exit(1), giống JWT_SECRET); VNP_URL, VNP_RETURN_URL có giá trị mặc định sandbox nếu
+hợp đồng/README ghi, không thì cũng bắt buộc. server/.env.example: các biến VNP_* có chữ giữ chỗ rõ ràng, có chú thích "lấy từ
+marking.env". Bỏ nhánh 500 khi thiếu cấu hình VNPay lúc tạo thanh toán (không còn xảy ra).
+KHÔNG sửa server/test/, docs/api/, seed, schema. KHÔNG in nội dung .env hay .env.test.
+TỰ KIỂM: git diff -- server/test docs/api TRỐNG; trong server/ chạy
+node --env-file=.env --env-file=.env.test --test --test-concurrency=1 test/*.test.js → 0 fail; contract-check: kiểm cổng trống,
+npm run seed, npm start ở nền ghi PID, chờ /api/health 200, node tools/contract-check.mjs --only 07-payments.md → 0 FAIL, dừng đúng
+PID đó. Không commit. Báo ngắn: file sửa, kết quả từng lệnh.
+````

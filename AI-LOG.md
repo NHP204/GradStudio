@@ -1459,3 +1459,17 @@ nằm trong `<fieldset>`; avatar chữ cái đầu; tên khách dài xuống dò
   kiểm cổng 3001 trống, chỉ dừng PID của mình, seed lại CSDL app sau khi thử.
 - Đã kiểm tra: trợ lý chạy toàn bộ test trên CSDL test (.env.test) — 0 fail; contract-check --only 07-payments.md trên seed mới
   — 0 FAIL; tôi đọc kết quả và tự kiểm git diff -- server/test docs/api trống.
+
+  ## 2026-12-05 — S2: bí mật VNPay bắt buộc khi khởi động; hợp đồng vnp_PayDate (Prompt 22b, 22c)
+
+- Công cụ: Claude CLI.
+- Yêu cầu: 22b — thêm dòng 400 vnp_PayDate vào 07-payments.md (## Changes) và test S2 cho bí mật VNPay (đỏ); 22c — config.js bắt
+  buộc VNP_TMN_CODE, VNP_HASH_SECRET.
+- Giữ lại (Kept): dòng lỗi vnp_PayDate trong hợp đồng; test "S2 the server stops without VNPay secrets"; config.js dừng khi thiếu
+  hai biến; .env.example có chữ giữ chỗ cho VNP_*; bỏ nhánh 500 lúc tạo thanh toán.
+- Đã sửa (Changed): không.
+- Loại bỏ (Rejected): không có.
+- Tự làm (By hand): quyết định theo luật S2 (thiếu bí mật thì dừng); kiểm git diff -- server/test chỉ thêm dòng ở 22b, trống ở 22c.
+- Đã kiểm tra:
+  - 22b: trợ lý chạy auth.test.js — test mới đỏ (tiến trình không thoát), 7 test cũ xanh;
+  - 22c: trợ lý chạy toàn bộ test 0 fail, contract-check --only 07-payments.md 0 FAIL; tôi đọc kết quả.

@@ -92,10 +92,11 @@ const config = Object.freeze({
   paymentTtlMinutes: positiveInt('PAYMENT_TTL_MINUTES', 15),
   studioAddress: optional('STUDIO_ADDRESS', ''),
   vnpay: Object.freeze({
-    tmnCode: optionalSecret('VNP_TMN_CODE'),
-    hashSecret: optionalSecret('VNP_HASH_SECRET'),
-    url: optionalSecret('VNP_URL'),
-    returnUrl: optionalSecret('VNP_RETURN_URL'),
+    // Bắt buộc (R8): thiếu → server dừng với tên biến, như JWT_SECRET. Hợp đồng không ghi giá trị mặc định nào.
+    tmnCode: required('VNP_TMN_CODE'),
+    hashSecret: required('VNP_HASH_SECRET'),
+    url: required('VNP_URL'),
+    returnUrl: required('VNP_RETURN_URL'),
   }),
   smtp: Object.freeze({
     host: optional('SMTP_HOST', 'localhost'),

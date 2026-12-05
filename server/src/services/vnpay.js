@@ -7,12 +7,6 @@ import config from '../config.js';
 
 const VN_OFFSET_MS = 7 * 60 * 60 * 1000;
 
-/** Có đủ cấu hình VNPay không (thiếu thì không tạo được lần thanh toán). */
-export function vnpayConfigured() {
-  const { tmnCode, hashSecret, url, returnUrl } = config.vnpay;
-  return Boolean(tmnCode && hashSecret && url && returnUrl);
-}
-
 const encode = (value) => encodeURIComponent(String(value)).replace(/%20/g, '+');
 
 /** Chuỗi được ký: các cặp tên=giá trị đã mã hoá, sắp xếp theo tên, nối bằng "&". */

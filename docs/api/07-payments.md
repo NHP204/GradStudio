@@ -424,6 +424,7 @@ Front end gửi kết quả VNPay mang về trên `VNP_RETURN_URL`. Máy chủ k
 | 400 | `VALIDATION` | thiếu `vnp_SecureHash`, hoặc chữ ký sai | `vnp_SecureHash` |
 | 400 | `VALIDATION` | `vnp_TmnCode` sai | `vnp_TmnCode` |
 | 400 | `VALIDATION` | `vnp_Amount` khác số tiền của lần thanh toán | `vnp_Amount` |
+| 400 | `VALIDATION` | `vnp_PayDate` thiếu hoặc sai dạng `yyyyMMddHHmmss` (dù chữ ký đúng) | `vnp_PayDate` |
 | 404 | `NOT_FOUND` | `vnp_TxnRef` không ứng với lần thanh toán nào | `{}` |
 | 409 | `CONFLICT` | `vnp_PayDate` sau `expiresAt` và booking chưa hủy — "Lần thanh toán đã hết hạn, hãy tạo lần thanh toán mới." | `{}` |
 
@@ -489,3 +490,4 @@ Content-Type: application/json
 - 2026-12-05 — "Kết quả sau hạn" xét theo `vnp_PayDate` (có chữ ký, GMT+7, `yyyyMMddHHmmss`) so với `expiresAt`, không theo lúc máy chủ nhận: `vnp_PayDate` ≤ `expiresAt` → xử lý bình thường dù nhận muộn; `vnp_PayDate` > `expiresAt` → booking chưa hủy `409`, đã hủy thì ghi nhận và giữ `Đã hủy`. Lý do: PO PA#4 C2 — tránh tiền đã trừ trong hạn mà kết quả về chậm bị từ chối; quyết định của nhóm khi áp dụng PO C2.
 - 2026-12-05 — file bắt đầu bằng các request tạo GS-1024 (`Chờ cọc 30%`: đề xuất `p-1`, Linh đồng ý, Admin tạo booking) qua API, vì mỗi file chạy trên seed mới. Kết quả VNPay thành công cần chữ ký thật nên vẫn chỉ thể hiện bằng các lần bị từ chối (đã ghi ở *Luồng thanh toán*).
 - 2026-12-05 — Hai request chuẩn bị: thời điểm tạo đổi thành `…`. Ba ví dụ 409 khi đang thanh toán (tạo lần mới, Admin hủy, Admin đổi giờ): `message` chứa giờ hết hạn theo đồng hồ thật nên đổi thành `…`, dạng câu ghi bằng chữ ngay trên ví dụ. Lý do: rubric PA#4 — mỗi file chạy trên seed mới; giá trị không đoán chắc được ghi `…`.
+- 2026-12-05 — `POST /api/payments/vnpay-return`: thêm lỗi `400 VALIDATION`, `fields.vnp_PayDate` khi `vnp_PayDate` thiếu hoặc sai dạng `yyyyMMddHHmmss` dù chữ ký đúng (không xét được trong hạn hay sau hạn). Lý do: khớp server (quyết định của nhóm khi cài đặt R8, C2).
