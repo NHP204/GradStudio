@@ -1329,3 +1329,42 @@ nằm trong `<fieldset>`; avatar chữ cái đầu; tên khách dài xuống dò
   phạm vi.
 - Đã kiểm tra: trợ lý chạy toàn bộ test trên CSDL test (.env.test) — 0 fail; contract-check --only 05-proposals.md trên seed mới
   — 0 FAIL; kiểm cổng 3001 trống và chỉ dừng PID của mình. Tôi đọc kết quả và tự kiểm git diff -- server/test docs/api trống.
+
+  ## 2026-12-05 — Test: R3 tiền do server tính; R7 đổi giờ và hủy; S4 booking (Prompt 19)
+
+- Công cụ: Claude CLI.
+- Yêu cầu: Prompt 19 trong brief.md — chỉ viết server/test/r3-r7-bookings.test.js; trợ lý tự chạy test và báo cáo theo mẫu.
+- Giữ lại (Kept): 5 test.
+  - R3 money comes from the package:
+    - gửi kèm price, deposit, remainder, paid → mỗi lần 400 trên đúng trường đó (hợp đồng ghi 400, không bỏ qua);
+    - GS-1024 vẫn 1800000 / 540000 / 1260000;
+    - thêm ngoài yêu cầu: PATCH kèm price → 400, booking không đổi.
+  - R7 reschedule is checked at the new time:
+    - GS-1024 sang 10:00 → 409 đúng ví dụ (lý do, 3 giờ gợi ý), booking giữ nguyên;
+    - GS-1022 sang 15:00 → 200 đúng ví dụ, vẫn Chờ cọc 30%;
+    - 19:00 Chủ nhật → 409, câu giờ mở cửa đứng đầu;
+    - GS-1023 → 409 "Buổi chụp GS-1023 đã bắt đầu, không đổi giờ được.".
+  - R7 cancel frees people and room:
+    - hủy GS-1022 → Đã hủy, các trường khác giữ nguyên;
+    - hủy GS-1021 (Hoàn thành) → 409 đúng câu ví dụ; hủy GS-1022 lần hai → 409;
+    - trợ lý thêm ca hủy GS-1023 (đã cọc 3675000): paid giữ nguyên; trước khi hủy Mai 09:00 bị trùng, sau khi hủy thì trống;
+      lịch 24/10 không còn khung bận của Mai.
+  - R3 lists and details:
+    - linh lúc đầu không có booking; sau khi tạo GS-1024 chỉ thấy GS-1024;
+    - thao thấy đủ 5 booking kèm thanh toán đúng ví dụ;
+    - GS-9999 → 404 đúng câu ví dụ.
+  - S4 bookings belong to their customer:
+    - customer2 xem GS-1024 → 403 đúng câu ví dụ; danh sách của customer2 chỉ có GS-1020, GS-1023;
+    - linh đổi giờ, hủy, tạo booking → 403 đúng câu ví dụ, booking không đổi;
+    - <bổ sung phần còn lại từ báo cáo, vd. staff3 xem GS-1023 → 403/404>.
+- Đã sửa (Changed): ý "vẫn thấy khoản đã thu" trong Prompt 19 không kiểm được trên GS-1022 (paid = 0, Chờ cọc vốn không chặn
+  lịch); trợ lý tự thêm ca hủy GS-1023 để kiểm đúng ý — đồng ý, đã đối chiếu quy tắc hủy trong 06-bookings.md.
+- Loại bỏ (Rejected): không có.
+- Tự làm (By hand):
+  - đọc báo cáo, liếc tên test;
+  - đối chiếu quy tắc hủy trong 06-bookings.md: GS-1023 (Đã đặt lịch, việc chụp đã xong) được phép hủy;
+  - đồng ý sửa làm tròn cọc ở Prompt 20.
+- Ghi chú: trợ lý phát hiện splitPrice (Prompt 18) làm tròn tới đồng, trong khi 06-bookings.md ghi cọc làm tròn xuống tới
+  1.000đ. Không test nào bắt được vì các gói hiện có đều ra cọc chẵn nghìn. Sẽ sửa ở Prompt 20.
+- Đã kiểm tra: trợ lý chạy r3-r7-bookings.test.js trên CSDL test (.env.test) — đỏ 5/5; test 1 dừng ở bước xem booking (404),
+  các test khác dừng ở endpoint chưa có (404); tôi đọc kết quả.

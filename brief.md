@@ -552,3 +552,28 @@ Chạy npm test (TOÀN BỘ) — xanh. Seed + start + node tools/contract-check.
 In git diff --stat và git diff -- server/test docs/api (phải TRỐNG). Liệt kê điểm bạn tự quyết. Không commit.
 
 ````
+
+## Prompt 19 — Test: R3 tiền do server tính; R7 đổi giờ và hủy; S4 booking (red)
+````text
+Đọc CLAUDE.md, docs/api/README.md (mục 3, 4, 5), docs/api/06-bookings.md, docs/pa3/po-decisions.md (số 3, 5, 6),
+docs/pa4/po-decisions.md (C1, C7), docs/pa4/rubric.pdf (R3, R7, S4), server/test/helpers.js.
+CHỈ tạo server/test/r3-r7-bookings.test.js. KHÔNG sửa server/src/, server/scripts/, server/db/, docs/api/, helpers.js
+(cần helper mới thì DỪNG và báo). Supertest, tên test bắt đầu bằng mã, mỗi test có request phải thành công, tự seed lại,
+không .skip/.only/todo, giá trị từ hợp đồng. Tạo GS-1024 qua API (đề xuất → linh đồng ý → thao tạo booking) khi cần.
+
+Viết test:
+1. "R3 money comes from the package": GS-1024 có price 1800000, deposit 540000, remainder 1260000; tạo booking gửi kèm price 1000 →
+   400 hoặc bị bỏ qua đúng như hợp đồng ghi, và booking (nếu tạo) vẫn giá 1800000.
+2. "R7 reschedule is checked at the new time": thao đổi GS-1024 sang 10:00 → 409 kèm reasons và suggestions; đổi GS-1022 sang một giờ
+   trống → 200, trạng thái giữ Chờ cọc 30%; ngoài giờ mở cửa → 409; booking có việc chụp Đang làm (GS-1023 — chuyển việc qua API nếu
+   cần) → 409 (C7).
+3. "R7 cancel frees people and room": thao hủy GS-1022 → Đã hủy, vẫn thấy khoản đã thu (paid); kiểm tra trùng đúng khung cũ của GS-1022
+   → không còn bị chặn bởi GS-1022; hủy GS-1021 (Hoàn thành) → 409.
+4. "R3 lists and details": linh GET /api/bookings chỉ thấy booking của mình; thao thấy tất cả kèm payments; GET /api/bookings/GS-9999
+   → 404.
+5. "S4 bookings belong to their customer": customer2 GET /api/bookings/GS-1024 → 403/404; linh PATCH, POST cancel GS-1024 → 403,
+   booking không đổi; linh POST /api/bookings → 403; staff3 GET /api/bookings/GS-1023 → 403/404 (không được giao).
+
+Chạy file test trên CSDL trong DATABASE_URL: phải ĐỎ vì chưa có endpoint. In tên test và lý do đỏ. Không commit.
+
+````
