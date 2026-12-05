@@ -31,3 +31,26 @@
 - Không link tới # hay tới chỗ không tồn tại.
 - Không width cố định cho khối bố cục, không overflow-x: hidden, không !important.
 - Không ô nhập giá trong form booking (giá do máy chủ tính).
+
+## Server (PA#4)
+- server/: Express; PostgreSQL qua gói pg, chỉ tìm CSDL qua DATABASE_URL; zod để kiểm dữ liệu vào;
+  jsonwebtoken (HS256, exp ≤ 24h, verify với algorithms ['HS256']); bcryptjs; multer (memoryStorage) + kiểm byte đầu;
+  nodemailer (SMTP_*); test bằng node:test + supertest. Chạy bằng node --env-file=.env (không dotenv).
+- Cấu trúc: server/src/config.js (module DUY NHẤT đọc process.env), app.js (tạo app, không listen), index.js (listen),
+  db/ (pool, truy vấn), routes/ (mỗi tài nguyên một file), middleware/ (auth, role, validate, error), services/ (luật nghiệp vụ).
+  Schema: server/db/schema.sql. Seed: server/scripts/seed.js. Nhắc lịch: server/scripts/reminders.js.
+- Hôm nay đọc từ APP_NOW (config), không gọi new Date() trực tiếp trong nghiệp vụ.
+- Hợp đồng docs/api/ là nguồn sự thật. Server cần khác hợp đồng → DỪNG, báo tôi; tôi sửa hợp đồng trước.
+- Quy trình: test trước (đỏ, tôi commit) → code → test xanh. Không bao giờ sửa test, hợp đồng hay seed để cho qua — dừng và báo.
+
+## Never (server)
+- Never commit .env, marking.env hay giá trị bí mật; không fallback kiểu process.env.JWT_SECRET || 'secret';
+  thiếu JWT_SECRET → server dừng với thông báo.
+- Never cors() không tuỳ chọn; mặc định KHÔNG dùng CORS (Vite proxy).
+- Never ghép chuỗi hay template string vào SQL; luôn $1, $2…; tên cột sort/filter kiểm theo danh sách cho phép.
+- Never sửa, xoá, .skip, .only hay todo một test.
+- Never thêm gói có install script (bcrypt, sharp, prisma, better-sqlite3, argon2…).
+- Never trả stack trace; một error handler, một dạng lỗi của docs/api/README.md.
+- Never lấy vai trò hay id người dùng từ body/query; chỉ từ token.
+- Never tin status=success hay số tiền trên URL; chỉ tin chữ ký VNPay đã kiểm.
+- Never lưu file upload bằng tên client gửi; luôn tên do server tạo, trong UPLOAD_DIR, ngoài server/src/.
