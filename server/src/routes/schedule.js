@@ -19,7 +19,8 @@ router.post(
   requireAuth,
   requireRoleWithMessage(['admin'], 'Chỉ Admin được kiểm tra lịch.'),
   async (req, res) => {
-    res.json(await checkSlot(await parseSlot(req.body)));
+    const { clash, reasons, suggestions } = await checkSlot(await parseSlot(req.body));
+    res.json({ clash, reasons, suggestions });
   },
 );
 

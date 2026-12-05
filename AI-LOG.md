@@ -1368,3 +1368,28 @@ nằm trong `<fieldset>`; avatar chữ cái đầu; tên khách dài xuống dò
   1.000đ. Không test nào bắt được vì các gói hiện có đều ra cọc chẵn nghìn. Sẽ sửa ở Prompt 20.
 - Đã kiểm tra: trợ lý chạy r3-r7-bookings.test.js trên CSDL test (.env.test) — đỏ 5/5; test 1 dừng ở bước xem booking (404),
   các test khác dừng ở endpoint chưa có (404); tôi đọc kết quả.
+
+  ## 2026-12-05 — R3, R7: danh sách, chi tiết, đổi giờ, hủy booking (Prompt 20, 20b)
+
+- Công cụ: Claude CLI.
+- Yêu cầu: Prompt 20 trong brief.md — làm server/test/r3-r7-bookings.test.js xanh, đúng 06-bookings.md; thêm yêu cầu sửa làm tròn
+  cọc. Prompt 20b — kiểm nhắc lịch khi đổi giờ.
+- Giữ lại (Kept): GET /api/bookings, GET /api/bookings/:code, PATCH /api/bookings/:code, POST /api/bookings/:code/cancel; hàm
+  holdBooking dùng chung (sẵn cho cọc thành công ở Cặp 7). Đồng ý các điểm trợ lý tự quyết:
+  - splitPrice sửa theo 06-bookings.md: cọc = 30% giá làm tròn xuống tới 1.000đ (lượt trước làm tròn tới đồng);
+  - câu hợp đồng không ghi: "Giờ mới nằm ngoài giờ mở cửa." (có người/phòng bận thì giữ câu "Giờ mới bị trùng lịch." của ví dụ);
+    checkSlot có thêm trường busy, route kiểm tra lịch vẫn trả 3 trường như cũ; 403 "Chỉ Admin được đổi giờ booking.";
+  - ghi chú của việc mới tạo theo mẫu mock (hợp đồng không có ví dụ);
+  - nhân viên xem booking khi là người makeup, thợ chụp, hoặc có một việc của booking (đọc sát câu hợp đồng); người chỉnh ảnh của
+    booking Chờ cọc chưa có việc thì chưa xem được;
+  - đổi giờ: nhắc chưa gửi sửa tại chỗ về Đã lên lịch; mọi nhắc đã gửi thì tạo nhắc mới r-<mã>-<n> (C12) — <kết quả kiểm ở
+    Prompt 20b>.
+- Đã sửa (Changed): <không / vd. đổi giờ booking Chờ cọc tạo nhắc dù chưa giữ chỗ — sửa ở Prompt 20b>.
+- Loại bỏ (Rejected): không có.
+- Tự làm (By hand):
+  - đọc báo cáo; kiểm git diff -- server/test docs/api trống;
+  - đối chiếu C12, C13 và 08-reminders.md về nhắc khi đổi giờ;
+  - yêu cầu kiểm booking Chờ cọc không có nhắc (Prompt 20b), vì phần này chưa có test đến Cặp 10.
+- Ghi chú: trợ lý kiểm cổng 3001 trống, chỉ dừng PID của mình, seed lại CSDL app sau khi thử tay.
+- Đã kiểm tra: trợ lý chạy toàn bộ test trên CSDL test (.env.test) — 0 fail; contract-check --only 06-bookings.md trên seed mới
+  — 0 FAIL; tôi đọc kết quả.

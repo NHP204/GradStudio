@@ -577,3 +577,17 @@ Viết test:
 Chạy file test trên CSDL trong DATABASE_URL: phải ĐỎ vì chưa có endpoint. In tên test và lý do đỏ. Không commit.
 
 ````
+
+## Prompt 20 — R3, R7: danh sách, chi tiết, đổi giờ, hủy booking
+````text
+Đọc CLAUDE.md, docs/api/README.md, docs/api/06-bookings.md, docs/pa4/po-decisions.md (C1, C2, C3, C7), server/test/r3-r7-bookings.test.js.
+Làm cho mọi test trong server/test/r3-r7-bookings.test.js xanh, đúng hợp đồng 06-bookings.md (mọi endpoint, kể cả 400 theo từng
+trường, 401, 403, 404, 409).
+KHÔNG sửa server/test/, docs/api/, server/scripts/seed.js, server/db/schema.sql. Thấy sai: DỪNG và báo.
+Dùng lại hàm kiểm tra trùng (không tính chính booking đang đổi). Đổi giờ và hủy: đang có khoản Chờ thanh toán còn hạn → 409 kèm giờ
+(C2, C3; khoản thanh toán làm ở cặp sau — viết sẵn phần kiểm này đọc bảng payments). Kiểm quyền sở hữu trong câu truy vấn. Mọi thay
+đổi nhiều bảng trong một transaction. Truy vấn chỉ $1…; zod; vai trò từ token.
+Chạy npm test (TOÀN BỘ) — xanh. Seed + start + node tools/contract-check.mjs --only 06-bookings.md — 0 FAIL.
+In git diff --stat và git diff -- server/test docs/api (phải TRỐNG). Liệt kê điểm bạn tự quyết. Không commit.
+
+````

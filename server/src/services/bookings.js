@@ -1,4 +1,4 @@
-// Booking (docs/api/06-bookings.md). Phần này: POST /api/bookings — tạo booking từ đề xuất khách đã đồng ý (R2).
+// Booking (docs/api/06-bookings.md): tạo từ đề xuất khách đã đồng ý (R2), xem, liệt kê, đổi giờ (R7, C1, C3, C7), hủy (PO #3, C2).
 // - Giá = giá gói; cọc 30% và còn lại 70% do máy chủ tính (R3, PO #6). Body có trường giá → 400.
 // - Người makeup, thợ chụp, phòng, gói, dịch vụ thêm phải trùng đề xuất khách đã đồng ý; giờ lấy từ đề xuất.
 // - Không kiểm trùng người/phòng (Chờ cọc 30% chưa giữ chỗ); chỉ kiểm giờ mở cửa hiện tại (C4).
@@ -6,13 +6,18 @@
 import { z } from 'zod';
 import { query, transaction, nextCounter } from '../db/pool.js';
 import { findConversation } from '../db/conversations.js';
-import { bookingCodeOfConversation, findPackageForBooking, getBooking, insertBooking } from '../db/bookings.js';
+import {
+  bookingCodeOfConversation, bookingExists, findPackageForBooking, findVisibleBooking, getBooking, insertBooking,
+  listVisibleBookings, lockBooking, pendingPaymentUntil, shootJobStatus, updateBookingSlot,
+} from '../db/bookings.js';
 import { findProposalForUpdate, proposalUsedByBooking } from '../db/proposals.js';
 import { listRooms, listStaff } from '../db/schedule.js';
 import { realNow } from '../config.js';
-import { conflict, notFound, validationError } from '../errors.js';
+import { AppError, conflict, forbidden, notFound, validationError } from '../errors.js';
 import { zodFields } from '../middleware/error.js';
-import { checkSlot } from './schedule.js';
+import { checkSlot, parseSlot, windowsAt } from './schedule.js';
+import { afterReschedule, cancelBookingEffects, holdBooking } from './hold.js';
+import { toStudioIso } from '../time.js';
 
 const db = { query };
 
@@ -20,9 +25,9 @@ const DEPOSIT_PERCENT = 30;
 const PRICE_FIELDS = ['price', 'deposit', 'remainder', 'paid'];
 const EXTRAS_MESSAGE = 'Dịch vụ thêm chỉ gồm makeup và costume, không lặp.';
 
-/** Cọc 30% làm tròn tới đồng; còn lại = giá − cọc, nên cọc + còn lại luôn bằng giá. */
+/** Cọc = 30% giá làm tròn xuống tới 1.000đ (06-bookings.md); còn lại = giá − cọc, nên tổng luôn bằng giá. */
 export function splitPrice(price) {
-  const deposit = Math.round((price * DEPOSIT_PERCENT) / 100);
+  const deposit = Math.floor((price * DEPOSIT_PERCENT) / 100 / 1000) * 1000;
   return { price, deposit, remainder: price - deposit };
 }
 
@@ -158,6 +163,126 @@ export async function createBooking(admin, body) {
       extras: input.extras,
       now: realNow(),
     });
+    return { booking: await getBooking(tx, code) };
+  });
+}
+
+// ------------------------------------------------------------------ xem
+
+/** Người xem cho truy vấn có lọc quyền: Admin không lọc; khách và nhân viên lọc trong WHERE. */
+const viewerOf = (user) => (user.role === 'admin' ? null : { id: user.id, role: user.role });
+
+/** GET /api/bookings — khách: booking của mình; Admin: tất cả; mã tăng dần. */
+export async function listBookings(user) {
+  return listVisibleBookings(db, viewerOf(user));
+}
+
+/** GET /api/bookings/:code — 404 nếu không có; 403 nếu có mà người gọi không phải chủ / không được giao. */
+export async function getBookingFor(user, code) {
+  const booking = await findVisibleBooking(db, code, viewerOf(user));
+  if (booking) return booking;
+  if (await bookingExists(db, code)) throw forbidden('Bạn không có quyền xem booking này.');
+  throw notFound(`Không tìm thấy booking ${code}.`);
+}
+
+// ------------------------------------------------------------------ đổi giờ, hủy
+
+const OPEN_STATUSES = ['Chờ cọc 30%', 'Đã đặt lịch'];
+const hhmmOf = (date) => toStudioIso(date).slice(11, 16);
+/** "đã Hoàn thành" (như ví dụ của hợp đồng) hoặc "đã bị hủy". */
+const closedPhrase = (status) => (status === 'Đã hủy' ? 'đã bị hủy' : `đã ${status}`);
+
+async function lockOrNotFound(tx, code) {
+  const booking = await lockBooking(tx, code);
+  if (!booking) throw notFound(`Không tìm thấy booking ${code}.`);
+  return booking;
+}
+
+/** C2, C3: đang có lần thanh toán Chờ thanh toán còn hạn → 409 nói đến mấy giờ thì làm được. */
+async function refuseWhilePaying(tx, code, action) {
+  const until = await pendingPaymentUntil(tx, code, realNow());
+  if (until) throw conflict(`Khách đang thanh toán ${code}, đến ${hhmmOf(until)} mới ${action} được.`);
+}
+
+/** Body đổi giờ: trường giá → 400; slot (mặc định người và phòng hiện tại) như body slot của 04-schedule.md. */
+async function parseReschedule(tx, booking, body) {
+  const raw = body && typeof body === 'object' && !Array.isArray(body) ? body : {};
+  const fields = {};
+  for (const key of PRICE_FIELDS) {
+    if (Object.hasOwn(raw, key)) fields[key] = 'Giá do hệ thống tính theo gói.';
+  }
+  const currentStaff = [booking.makeupStaffId, booking.shootStaffId].filter(Boolean);
+  let slot = null;
+  try {
+    // Gói và dịch vụ thêm không đổi ở đây (C7): lấy từ booking, không từ body.
+    slot = await parseSlot({
+      date: raw.date,
+      shootStart: raw.shootStart,
+      packageId: booking.packageId,
+      extras: booking.extras,
+      staffIds: raw.staffIds === undefined ? currentStaff : raw.staffIds,
+      roomId: raw.roomId === undefined ? booking.roomId : raw.roomId,
+    }, tx);
+  } catch (err) {
+    if (!(err instanceof AppError) || err.code !== 'VALIDATION') throw err;
+    Object.assign(fields, err.fields);
+  }
+  if (Object.keys(fields).length > 0) throw validationError(fields);
+  return slot;
+}
+
+/**
+ * PATCH /api/bookings/:code — chỉ Admin. Thứ tự: 404 → 400 → 409.
+ * Hợp lệ: đổi ngày/giờ/người/phòng, trạng thái giữ nguyên (PO #5); Đã đặt lịch → việc và nhắc theo giờ mới;
+ * Chờ cọc 30% đã có cọc Đã thanh toán → Đã đặt lịch bằng khoản cọc đã nhận (C1).
+ */
+export async function rescheduleBooking(code, body) {
+  return transaction(async (tx) => {
+    const booking = await lockOrNotFound(tx, code);
+    const slot = await parseReschedule(tx, booking, body);
+
+    if (!OPEN_STATUSES.includes(booking.status)) {
+      throw conflict(`Booking ${code} ${closedPhrase(booking.status)}, không đổi giờ được.`);
+    }
+    const shoot = await shootJobStatus(tx, code);
+    if (shoot === 'Đang làm' || shoot === 'Hoàn thành') {
+      throw conflict(`Buổi chụp ${code} đã bắt đầu, không đổi giờ được.`);
+    }
+    await refuseWhilePaying(tx, code, 'đổi giờ');
+
+    // Kiểm như POST /api/schedule/check, không tính chính booking này; giờ mở cửa hiện tại (C4).
+    const check = await checkSlot(slot, { db: tx, ignoreBookingCode: code });
+    if (check.clash) {
+      const message = check.busy ? 'Giờ mới bị trùng lịch.' : 'Giờ mới nằm ngoài giờ mở cửa.';
+      throw conflict(message, { reasons: check.reasons, suggestions: check.suggestions });
+    }
+
+    const windows = windowsAt(slot, slot.shootStart);
+    await updateBookingSlot(tx, code, {
+      date: slot.date,
+      makeup: windows.makeup && { start: windows.makeup.start, end: windows.makeup.end, staffId: windows.makeup.staff.id },
+      shoot: { start: windows.shoot.start, end: windows.shoot.end, staffId: windows.shoot.staff.id },
+      roomId: slot.room.id,
+    });
+
+    if (booking.status === 'Chờ cọc 30%' && booking.depositStatus === 'Đã thanh toán') {
+      await holdBooking(tx, code, booking.editStaffId); // C1: khoản cọc được bảo lưu
+    } else {
+      await afterReschedule(tx, code);
+    }
+    return { booking: await getBooking(tx, code) };
+  });
+}
+
+/** POST /api/bookings/:code/cancel — chỉ Admin. Thứ tự: 404 → 409. paid và payments giữ nguyên (PO #3). */
+export async function cancelBooking(code) {
+  return transaction(async (tx) => {
+    const booking = await lockOrNotFound(tx, code);
+    if (!OPEN_STATUSES.includes(booking.status)) {
+      throw conflict(`Booking ${code} ${closedPhrase(booking.status)}, không hủy được.`);
+    }
+    await refuseWhilePaying(tx, code, 'hủy');
+    await cancelBookingEffects(tx, code);
     return { booking: await getBooking(tx, code) };
   });
 }

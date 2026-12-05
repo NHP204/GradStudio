@@ -3,10 +3,97 @@
 
 const PAID = 'Đã thanh toán';
 
-/** Đối tượng booking (06-bookings.md) theo mã; null nếu không có. */
+/** Đối tượng booking (06-bookings.md) theo mã, không lọc quyền; null nếu không có. */
 export async function getBooking(db, code) {
-  const { rows } = await db.query(GET_BOOKING, [code]);
+  const { rows } = await db.query(SELECT_BOOKINGS, [code, null, null]);
   return rows[0] ? toBooking(rows[0]) : null;
+}
+
+/**
+ * Booking theo mã mà người xem được thấy — quyền nằm trong WHERE:
+ * khách → b.customer_id = id; nhân viên → được giao makeup/chụp hoặc có một việc của booking (C11);
+ * viewer = null → không lọc (Admin). null nếu không có hoặc không được xem.
+ * @param {{id: string, role: 'customer'|'staff'} | null} viewer
+ */
+export async function findVisibleBooking(db, code, viewer) {
+  const { rows } = await db.query(SELECT_BOOKINGS, [code, viewer?.id ?? null, viewer?.role ?? null]);
+  return rows[0] ? toBooking(rows[0]) : null;
+}
+
+/** Danh sách booking mã tăng dần; viewer như findVisibleBooking. */
+export async function listVisibleBookings(db, viewer) {
+  const { rows } = await db.query(SELECT_BOOKINGS, [null, viewer?.id ?? null, viewer?.role ?? null]);
+  return rows.map(toBooking);
+}
+
+export async function bookingExists(db, code) {
+  const { rows } = await db.query('SELECT 1 FROM bookings WHERE code = $1', [code]);
+  return rows.length > 0;
+}
+
+/**
+ * Khoá dòng booking tới hết giao dịch (đổi giờ, hủy, cọc); trả các cột cần cho luật nghiệp vụ.
+ * @returns {Promise<object | null>}
+ */
+export async function lockBooking(db, code) {
+  const { rows } = await db.query(
+    `SELECT b.code, b.number, b.status, b.customer_id AS "customerId", b.package_id AS "packageId",
+            b.shoot_type AS "shootType", b.date, b.makeup_staff_id AS "makeupStaffId",
+            b.shoot_staff_id AS "shootStaffId", b.edit_staff_id AS "editStaffId", b.room_id AS "roomId",
+            b.deposit_status AS "depositStatus", b.remainder_status AS "remainderStatus",
+            ARRAY(SELECT be.extra_id
+                    FROM booking_extras be
+                    JOIN extras e ON e.id = be.extra_id
+                   WHERE be.booking_code = b.code
+                   ORDER BY e.position) AS extras
+       FROM bookings b
+      WHERE b.code = $1
+        FOR UPDATE OF b`,
+    [code],
+  );
+  return rows[0] ?? null;
+}
+
+/** Đổi ngày, giờ, người, phòng của booking (không đổi trạng thái, gói, giá — PO #5, C7). */
+export async function updateBookingSlot(db, code, s) {
+  await db.query(
+    `UPDATE bookings
+        SET date = $2, makeup_start = $3, makeup_end = $4, makeup_staff_id = $5,
+            shoot_start = $6, shoot_end = $7, shoot_staff_id = $8, room_id = $9
+      WHERE code = $1`,
+    [code, s.date, s.makeup?.start ?? null, s.makeup?.end ?? null, s.makeup?.staffId ?? null,
+      s.shoot.start, s.shoot.end, s.shoot.staffId, s.roomId],
+  );
+}
+
+/** Đặt trạng thái booking (chỉ gọi từ luật: hủy, giữ chỗ, nhận ảnh). */
+export async function setBookingStatus(db, code, status) {
+  await db.query('UPDATE bookings SET status = $2 WHERE code = $1', [code, status]);
+}
+
+/**
+ * Lần thanh toán Chờ thanh toán còn hạn của booking (C2, C3); null nếu không có.
+ * @param {Date} now đồng hồ thật
+ */
+export async function pendingPaymentUntil(db, code, now) {
+  const { rows } = await db.query(
+    `SELECT expires_at
+       FROM payments
+      WHERE booking_code = $1 AND status = 'Chờ thanh toán' AND expires_at > $2
+      ORDER BY expires_at DESC
+      LIMIT 1`,
+    [code, now],
+  );
+  return rows[0]?.expires_at ?? null;
+}
+
+/** Trạng thái việc chụp ảnh của booking; null nếu chưa có việc (booking Chờ cọc 30%). */
+export async function shootJobStatus(db, code) {
+  const { rows } = await db.query(
+    "SELECT status FROM jobs WHERE booking_code = $1 AND kind = 'Chụp ảnh'",
+    [code],
+  );
+  return rows[0]?.status ?? null;
 }
 
 /** Booking của hội thoại (mỗi hội thoại tối đa một, kể cả Đã hủy — A2); null nếu chưa có. */
@@ -70,8 +157,9 @@ function toBooking(r) {
   };
 }
 
-// Dịch vụ thêm theo thứ tự hiển thị của catalogue (extras.position).
-const GET_BOOKING = `
+// Một câu cho danh sách, chi tiết và kiểm quyền: $1 mã (null = mọi booking), $2 id người xem (null = không lọc),
+// $3 vai trò người xem. Dịch vụ thêm theo thứ tự hiển thị của catalogue (extras.position).
+const SELECT_BOOKINGS = `
   SELECT b.code, b.status, b.customer_id, cu.full_name AS customer_name, b.conversation_id,
          b.package_id, pk.name AS package_name, pk.duration_minutes, pk.edited_photos,
          b.shoot_type, b.date,
@@ -90,7 +178,12 @@ const GET_BOOKING = `
     LEFT JOIN users mu ON mu.id = b.makeup_staff_id
     JOIN users su ON su.id = b.shoot_staff_id
     JOIN rooms rm ON rm.id = b.room_id
-   WHERE b.code = $1`;
+   WHERE ($1::text IS NULL OR b.code = $1)
+     AND ($2::text IS NULL
+          OR ($3::text = 'customer' AND b.customer_id = $2)
+          OR ($3::text = 'staff' AND (b.makeup_staff_id = $2 OR b.shoot_staff_id = $2
+                                      OR EXISTS (SELECT 1 FROM jobs j WHERE j.booking_code = b.code AND j.staff_id = $2))))
+   ORDER BY b.number`;
 
 /** Gói kèm giá, thời lượng và các loại chụp của dịch vụ chứa nó; null nếu không có. */
 export async function findPackageForBooking(db, packageId) {
