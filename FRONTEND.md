@@ -45,10 +45,11 @@ npx vite preview       # xem bản build ở http://localhost:4173
 | Name in examples | Role | E-mail | Password |
 |---|---|---|---|
 | linh | customer | linh@gradstudio.test | linh-demo |
-| bao | customer | bao@gradstudio.test | bao-demo |
+| customer2 | customer | bao@gradstudio.test | bao-demo |
 | thao | admin | thao@gradstudio.test | thao-demo |
 | mai | staff | mai@gradstudio.test | mai-demo |
 | tuan | staff | tuan@gradstudio.test | tuan-demo |
+| staff3 | staff | ha@gradstudio.test | ha-demo |
 | superadmin | superadmin | superadmin@gradstudio.test | superadmin-demo |
 
 ## 4. Routes
@@ -118,3 +119,7 @@ Công cụ phát triển (devDependencies của template Vite, không vào bản
 (bổ sung cuối cùng — bước hoặc phần bước chưa chạy được)
 
 - G7, PO #8 (cọc thành công nhưng giờ đã bị người khác chiếm): lý do cụ thể (`reason`) chỉ có trong câu trả lời `POST /api/payments/:id/result`; `GET /api/payments/:id` không trả `reason` hay `slotHeld`. Ngay sau khi thanh toán, `/bookings/:code?payment=<id>` hiện đúng lý do của API (chuyển từ trang cổng thử qua `location.state`, còn sau reload trong cùng tab). Mở đường dẫn này ở tab mới thì chỉ hiện câu chung "Đã nhận khoản cọc nhưng lịch chưa được giữ, booking vẫn Chờ cọc 30%. Studio sẽ liên hệ bạn.", suy ra từ lần thanh toán Thành công + booking vẫn Chờ cọc 30%, không nêu lý do cụ thể. Mock không tạo được trường hợp này (07-payments.md), nên phần này chưa chạy thử.
+
+## Changes
+
+- 2026-12-05 — Mục 3 *Demo accounts*: tên trong ví dụ `bao` → `customer2` (vẫn Hồ Gia Bảo, cùng email và mật khẩu); thêm `staff3` = thợ chụp Hà, không được giao GS-1024. Lý do: rubric PA#4 mục *Demo accounts* (tên `customer2`, `staff3` dùng trong ví dụ của docs/api và trong kiểm tra S4); không có mã PO nào quy định.

@@ -276,7 +276,7 @@ Content-Type: application/json
 
 ```http
 POST /api/bookings/GS-1024/payments
-Authorization: Bearer {{token:bao}}
+Authorization: Bearer {{token:customer2}}
 Content-Type: application/json
 
 {"kind": "deposit"}
@@ -307,3 +307,5 @@ Content-Type: application/json
 ```
 
 ## Changes
+
+- 2026-12-05 — Ví dụ: tên tài khoản trong `Authorization: Bearer` đổi từ `bao` thành `customer2` (1 chỗ); vẫn là tài khoản Hồ Gia Bảo (`u-bao`), chỉ đổi tên trong ví dụ. Lý do: rubric PA#4 mục *Demo accounts* đặt tên `customer2` cho khách thứ hai; không có mã PO nào quy định.

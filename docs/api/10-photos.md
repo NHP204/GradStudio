@@ -131,7 +131,7 @@ Bộ ảnh xem trước của booking (G8, G9).
 
 ```http
 GET /api/bookings/GS-1023/photos
-Authorization: Bearer {{token:bao}}
+Authorization: Bearer {{token:customer2}}
 ```
 
 ```http
@@ -174,7 +174,7 @@ Khách lưu danh sách ảnh chọn để chỉnh (G9). Danh sách mới thay h�
 
 ```http
 PUT /api/bookings/GS-1023/selection
-Authorization: Bearer {{token:bao}}
+Authorization: Bearer {{token:customer2}}
 Content-Type: application/json
 
 {"photoIds": ["p-01", "p-02", "p-03", "p-04", "p-05", "p-06", "p-07", "p-08", "p-09", "p-10", "p-11", "p-12", "p-13", "p-14", "p-15", "p-16", "p-17", "p-18", "p-19", "p-20", "p-21", "p-22", "p-23", "p-24", "p-25", "p-26", "p-27", "p-28", "p-29", "p-30", "p-31"]}
@@ -191,7 +191,7 @@ Content-Type: application/json
 
 ```http
 PUT /api/bookings/GS-1023/selection
-Authorization: Bearer {{token:bao}}
+Authorization: Bearer {{token:customer2}}
 Content-Type: application/json
 
 {"photoIds": ["p-01", "p-02", "p-03", "p-04", "p-05", "p-06", "p-07", "p-08", "p-09", "p-10", "p-11", "p-12", "p-13", "p-14", "p-15", "p-16", "p-17", "p-18", "p-19", "p-20", "p-21", "p-22", "p-23", "p-24", "p-25", "p-26", "p-27", "p-28", "p-29", "p-30"]}
@@ -236,7 +236,7 @@ Khách bấm Nhận ảnh (G9).
 
 ```http
 POST /api/bookings/GS-1023/receive
-Authorization: Bearer {{token:bao}}
+Authorization: Bearer {{token:customer2}}
 ```
 
 ```http
@@ -252,7 +252,7 @@ Content-Type: application/json
 
 ```http
 POST /api/bookings/GS-1023/payments
-Authorization: Bearer {{token:bao}}
+Authorization: Bearer {{token:customer2}}
 Content-Type: application/json
 
 {"kind": "remainder"}
@@ -270,7 +270,7 @@ Content-Type: application/json
 
 ```http
 POST /api/payments/PAY-3/result
-Authorization: Bearer {{token:bao}}
+Authorization: Bearer {{token:customer2}}
 Content-Type: application/json
 
 {"outcome": "success"}
@@ -291,7 +291,7 @@ Content-Type: application/json
 
 ```http
 PUT /api/bookings/GS-1023/selection
-Authorization: Bearer {{token:bao}}
+Authorization: Bearer {{token:customer2}}
 Content-Type: application/json
 
 {"photoIds": ["p-02", "p-03", "p-04", "p-05", "p-06", "p-07", "p-08", "p-09", "p-10", "p-11", "p-12", "p-13", "p-14", "p-15", "p-16", "p-17", "p-18", "p-19", "p-20", "p-21", "p-22", "p-23", "p-24", "p-25", "p-26", "p-27", "p-28", "p-29", "p-30", "p-31"]}
@@ -394,7 +394,7 @@ Content-Type: application/json
 
 ```http
 POST /api/bookings/GS-1023/receive
-Authorization: Bearer {{token:bao}}
+Authorization: Bearer {{token:customer2}}
 ```
 
 ```http
@@ -419,7 +419,7 @@ Content-Type: application/json
 
 ```http
 POST /api/bookings/GS-1023/receive
-Authorization: Bearer {{token:bao}}
+Authorization: Bearer {{token:customer2}}
 ```
 
 ```http
@@ -430,3 +430,5 @@ Content-Type: application/json
 ```
 
 ## Changes
+
+- 2026-12-05 — Ví dụ: tên tài khoản trong `Authorization: Bearer` đổi từ `bao` thành `customer2` (9 chỗ); vẫn là tài khoản Hồ Gia Bảo (`u-bao`), chỉ đổi tên trong ví dụ. Lý do: rubric PA#4 mục *Demo accounts* đặt tên `customer2` cho khách thứ hai; không có mã PO nào quy định.

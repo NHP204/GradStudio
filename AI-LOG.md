@@ -59,7 +59,7 @@ nằm trong `<fieldset>`; avatar chữ cái đầu; tên khách dài xuống dò
 
 
 
-## PA#3
+# PA#3
 
 ## 2026-11-24 — File quy ước cho PA#3 (CLAUDE.md)
 
@@ -343,7 +343,7 @@ nằm trong `<fieldset>`; avatar chữ cái đầu; tên khách dài xuống dò
 ## 2026-11-25 — Client: font tự chứa có chữ tiếng Việt (Prompt 11)
 
 - Công cụ: Claude CLI.
-- Yêu cầu: Prompt 11 trong brief.md — sửa "quyê ̀n" (dấu tách khỏi chữ) ở <h1> màn không có quyền: font .woff2 tự chứa
+- Yêu cầu: Prompt 11 trong brief.md — sửa "quyê ̀n" (dấu tách khỏi chữ) ở màn không có quyền: font .woff2 tự chứa
   (latin + vietnamese) trong `client/src/assets/fonts/`, `@font-face` với `font-display: swap`, font dự phòng có tiếng Việt,
   áp dụng cho mọi tiêu đề và nút; không nạp qua mạng, không thêm package, không tự tạo file nhị phân.
 - Giữ lại (Kept): `client/src/styles/fonts.css` — 10 `@font-face` (Playfair Display 500 thường/nghiêng cho tiêu đề và logo;
@@ -361,8 +361,8 @@ nằm trong `<fieldset>`; avatar chữ cái đầu; tên khách dài xuống dò
   (mock mới báo EADDRINUSE, kiểm tra chạy với mock cũ); bước dọn cuối của trợ lý dừng luôn mock đó.
 - Đã kiểm tra: `npm run build` — 10 file .woff2 vào `dist/assets/`; `npx vite preview` + Chrome headless với
   `--host-resolver-rules="MAP * ~NOTFOUND, EXCLUDE localhost"` (fetch tới cdn.jsdelivr.net từ trang → bị chặn); đăng nhập Linh,
-  mở `/admin/conversations`; chèn tạm (chỉ trong trình duyệt) <h1> và nút `.btn` với "quyền", "Đã chốt lịch", "Hoàn thành",
-  "Chờ cọc 30%", "Nhận ảnh"; CDP `CSS.getPlatformFontsForNode`: mọi <h1> chỉ dùng "Playfair Display Medium (web)", mọi nút
+  mở `/admin/conversations`; chèn tạm (chỉ trong trình duyệt) và nút `.btn` với "quyền", "Đã chốt lịch", "Hoàn thành",
+  "Chờ cọc 30%", "Nhận ảnh"; CDP `CSS.getPlatformFontsForNode`: mọi chỉ dùng "Playfair Display Medium (web)", mọi nút
   "Be Vietnam Pro SemiBold (web)", không ký tự nào rơi xuống font hệ thống (14/14 PASS); `document.fonts` nạp đủ 5 kiểu;
   văn bản hiển thị không có ký tự U+0300–U+036F; ảnh chụp 360px đọc đúng dấu.
 
@@ -725,3 +725,20 @@ nằm trong `<fieldset>`; avatar chữ cái đầu; tên khách dài xuống dò
   contract-check PASS. client/dist chưa build lại sau thay đổi của AdminConversation.jsx (prompt chỉ cho sửa 5 file) — cần
   `npm run build` trước khi nộp.
 - Đã kiểm tra: 
+
+
+
+# PA#4
+
+## 2026-12-05 — Hợp đồng: tài khoản demo (Prompt 1)
+
+- Công cụ: Claude CLI.
+- Yêu cầu: Prompt 1 trong brief.md.
+- Giữ lại (Kept): {{token:bao}} → {{token:customer2}} trong mọi ví dụ docs/api/; FRONTEND.md mục 3 đổi bao → customer2,
+  thêm staff3 (Hà, ha@gradstudio.test); dòng ## Changes ở mỗi file sửa.
+- Đã sửa (Changed): không.
+- Loại bỏ (Rejected): không có.
+- Ghi chú: trợ lý báo staff3 chưa đăng nhập được trên mock (mock/data/users.json, u-ha không có email/mật khẩu) — để nguyên,
+  mock không được chấm ở PA#4; seed của server sẽ tạo tài khoản này (Prompt 8). FRONTEND.md mục 4 còn ghi "bao" là tên
+  người dùng, sửa ở bước front end.
+- Đã kiểm tra: git diff --stat chỉ docs/api/*.md và FRONTEND.md; Select-String không còn "token:bao".
