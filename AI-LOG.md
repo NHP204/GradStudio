@@ -956,3 +956,6 @@ nằm trong `<fieldset>`; avatar chữ cái đầu; tên khách dài xuống dò
 - Đã kiểm tra: node tools/contract-check.mjs không có server — 117 ví dụ đọc được, mỗi request có khối answer, 33/33 endpoint
   có ví dụ (mọi ví dụ "fetch failed" vì chưa có server); git diff --stat chỉ docs/api;
   [chạy lại contract-check với server sau Prompt 8 và ghi kết quả].
+
+## 2026-12-05 — tạo dự án server, kiểm npm ci --ignore-scripts 
+- Công cụ: không dùng.  
