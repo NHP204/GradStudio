@@ -1,80 +1,35 @@
-# SELF_ASSESSMENT_REPORT.md — PA#2 Responsive prototype
+# SELF_ASSESSMENT_REPORT.md — PA#3 Front end in React
 
 Submitted by: 22120269 — Nguyễn Hoài Phú
 
+Tên file nộp: `22120269_96.zip`
+
+
 ## Bảng tự chấm
 
-Tổng điểm: 97 / 100
+Tổng điểm: 96 / 100
 
 | # | Tiêu chí | Điểm tối đa | Tự chấm | Bằng chứng |
 |---|---|---|---|---|
-| 1 | Ba trang liên kết, bám theo PA#1 | 20 | 19 | `index.html`, `hoi-thoai.html`, `lich-chup.html`; luồng: Gửi (form `action="hoi-thoai.html"`) → Tạo booking (form `action="lich-chup.html"`); `PROTOTYPE.md` mục 3 Screens và mục 4 Changed since PA#1; so sánh với `docs/pa1/prototype/`; commit `Add index page…`, `Add admin conversation page…`, `Add customer appointment page…` |
-| 2 | Responsive ở 360, 768, 1280 px | 25 | 25 | 9 ảnh trong `screenshots/` (chụp khi tắt JS); `AI-LOG.md` mục "Kiểm tra responsive" (4 lệnh Console × 9 lượt); bảng lịch Màn 2 cuộn trong `.table-scroll`; tên khách dài ở `hoi-thoai.html` xuống dòng (`screenshots/hoi-thoai-360.png`); commit `Responsive pass…` |
-| 3 | HTML semantic, hợp lệ | 20 | 20 | `checks/validator-index.png`, `checks/validator-hoi-thoai.png`, `checks/validator-lich-chup.png` (0 errors); mỗi trang có `header`, `nav`, `main`, `footer`, một `h1`; form có `label`; ảnh có `alt` |
-| 4 | Thiết kế có hệ thống | 10 | 10 | `css/style.css` khối `:root` (biến màu, thang `--s-1 … --s-8`); không có `!important` (tìm trong file: 0 kết quả); không framework; chữ nội dung ≥ 16px; contrast đo trong `AI-LOG.md`; `PROTOTYPE.md` mục 6 CSS |
-| 5 | Brief và file quy ước | 10 | 8 | `brief.md` (khối Quy tắc + các prompt theo thứ tự đã gửi); `CLAUDE.md` (stack, breakpoint, thang khoảng cách, danh sách cấm); commit đầu tiên `Add project rules file…` |
-| 6 | AI-LOG.md | 10 | 10 | `AI-LOG.md` — mỗi trang/việc một mục có công cụ và yêu cầu; mục "Màn 1: hero chưa khớp PA#1" ghi lỗi của trợ lý, cách phát hiện (so với ảnh PA#1 ở 1280px) và câu yêu cầu sửa (Prompt 2) |
-| 7 | Lịch sử commit | 5 | 5 | `git log --oneline`: file quy ước → docs/pa1 → mỗi trang một commit → responsive pass → checks → screenshots → tài liệu; commit dưới tên Nguyễn Hoài Phú, email 22120269@student.hcmus.edu.vn |
+| 1 | Toàn bộ luồng chính, bằng React | 25 | 24 | Đi liền G1→G11 chỉ bằng link và nút của app, trên bản build (`npx vite preview`) với mock vừa khởi động, theo câu chuyện của brief (Linh, Thảo, Mai, Tuấn, Phòng B, GS-1024, 1.800.000đ / 540.000đ / 1.260.000đ): G1 `/`; G2 `/login` → trang chủ từng vai trò; G3 `/chat`, `/booking-request`; G4 `/admin/conversations/c-linh`; G5 kiểm tra 09:00 → "Mai bận 08:00–12:00", đề xuất 14:00; G6 Linh "Đồng ý giờ này", Thảo "Tạo booking" → "Đã tạo booking GS-1024 · Chờ cọc 30%"; G7 `/bookings/GS-1024` → `/test-payment/PAY-1` thất bại → Thử lại → thành công → Đã đặt lịch, `/reminders`; G8 `/staff/jobs`, `/staff/bookings/GS-1024/photos`; G9 `/bookings/GS-1024/gallery` chọn ảnh, trả 70%, Nhận ảnh → Hoàn thành; G10 `/admin/bookings/GS-1024` đổi giờ, thêm link file; G11 `/superadmin/admins`, `/superadmin/settings`. Commit theo bước: `ee0db5c` (G2), `a32f7ce` (G1), `f019e58` (G3–G4), `549c440` (G5–G6), `bfbc026` (G7), `d23cd3b` (G8), `9120c57` (G9), `3c81c27` (G10), `9293dc1` (G11). Fix these: ảnh minh hoạ tự vẽ trong `client/public/illustrations/` (không người thật); không demo control (đổi vai trò = đăng xuất/đăng nhập); không khung chat nổi; quy trình ở `/` chỉ nói "giữ lịch" ở bước đặt cọc; tên trạng thái đúng `docs/api/README.md` (`client/src/statuses.js`); lịch tài nguyên đủ chữ (`ResourceCalendar.jsx`); form booking cuộn cùng trang. Trừ 1: trường hợp PO #8 chưa chạy thử được (xem Phần chưa làm được). |
+| 2 | Routing, đăng nhập, state dùng chung | 10 | 10 | `BrowserRouter` (`client/src/main.jsx`), 17 route + màn 404 (`client/src/App.jsx`). Tự kiểm ngày <dd/mm> trên bản build: mở thẳng và F5 mọi route trong FRONTEND.md mục 4; `/abc` → 404; chưa đăng nhập → `/login?next=…` rồi quay lại đúng route; sai vai trò → "Bạn không có quyền xem trang này" (`RequireRole.jsx`); nút Back quay lại đúng. User + token trong `auth/AuthContext.jsx`, đọc qua `useAuth()`; đăng xuất xoá cả hai; `api.js` gắn `Authorization: Bearer` cho mọi request. Sau khi gửi tin, trả lời đề xuất, tạo booking, thanh toán… màn cập nhật từ câu trả lời API, không reload (`useApiData.js`, `conversation.js`). |
+| 3 | Dữ liệu từ API: đang tải, lỗi, rỗng | 10 | 10 | `components/DataState.jsx` + `useApiData.js`: một request mỗi lần tải, "Thử lại" không reload. Tự kiểm ngày <dd/mm>: MOCK_MODE slow hiện "Đang tải…" trên mọi màn dữ liệu; error hiện lỗi + Thử lại, mock về normal thì Thử lại tải được không reload; empty hiện câu rỗng riêng cho từng danh sách (vd. "Bạn chưa có lịch chụp nào.", "Studio chưa đưa ảnh xem trước lên.", "Chưa có tài khoản Admin nào."). Log mock trên bản build: mỗi thứ một request, không lặp khi chờ. Không dữ liệu luồng chính viết trong component (tìm tên, giá, mã booking, ngày trong `client/src`: chỉ còn trong chú thích; ngày mặc định của lịch tài nguyên là ngày hôm nay, đã bỏ giá trị cố định ở commit `27f26a6`). |
+| 4 | Form | 10 | 9 | Đăng nhập `Login.jsx`; tin nhắn `MessageForm.jsx`; yêu cầu đặt chụp `BookingRequest.jsx`; kiểm tra trùng `admin/ScheduleCheck.jsx`; booking `admin/BookingForm.jsx` (không có ô giá — PO #6); upload `StaffPhotos.jsx` (chặn PDF và file 6 MB trước khi gửi, log mock không có request); chọn ảnh `Gallery.jsx` (31 ảnh → lỗi, không gửi); đổi lịch + link file `AdminBookingDetail.jsx`; tạo Admin `SuperAdmins.jsx` (409 → ô Email); cài đặt `SuperSettings.jsx`. Mọi ô có `<label>` hiển thị, lỗi cạnh ô với `aria-describedby`, lỗi 400 của API về đúng ô, giữ dữ liệu sau lỗi, khoá nút khi đang gửi (bấm hai lần → một request trong log mock). Trừ 1: form đổi lịch không tự kiểm giờ mở cửa trước khi gửi — Admin không có quyền đọc `/api/settings`; dựa vào lỗi 400 của API, đã thử 22:00 → lỗi hiện cạnh ô giờ. |
+| 5 | Hợp đồng và mock | 15 | 15 | `docs/api/README.md`: base path `/api`, header `Authorization: Bearer`, một dạng lỗi chung, tên trạng thái, bảng 31 endpoint kèm vai trò; `docs/api/01…11`: trường, kiểu, giới hạn, mọi lỗi áp dụng, ví dụ. `node tools/contract-check.mjs` trên mock vừa khởi động: 84/84 ví dụ trả đúng, 31/31 endpoint có ví dụ. Thứ tự commit: file quy ước `c35b115` → hợp đồng `5a00631`…`3579dea` (24/11) → mock `6a4d9db`, `7806f75` → client đầu tiên `ee0db5c` (25/11); `git log ee0db5c..HEAD -- docs/api mock` không có commit nào, nên không có thay đổi hợp đồng/mock nào sau khi có code front end. Mọi request trong log mock của lượt đi G1→G11 đều có trong bảng endpoint. `mock/server.mjs` chỉ dùng `node:http`, `node:fs`, `node:path`, `node:url`; có 4 mode; token `token-<userId>` dùng được sau khi khởi động lại. |
+| 6 | Responsive, semantic, hợp lệ | 5 | 5 | Tự kiểm ngày <dd/mm> mọi route ở 360 / 768 / 1280: `scrollWidth > clientWidth` = false, nút / link đứng riêng ≥ 44px ở 360px, không chữ bị cắt; bảng rộng nằm trong `.table-scroll`; không `!important`, không `overflow-x: hidden`. Tab Accessibility: header / nav / main / footer, một `<h1>` mỗi màn, không nhảy cấp heading, mọi ô có tên; hành động là `<button>`, chuyển màn là `<Link>`. W3C checker trên HTML đã render (outerHTML từ DevTools) của `/`, `/chat`, `/admin/conversations/c-linh`, `/bookings/GS-1024`, `/bookings/GS-1024/gallery`, `/staff/jobs`, `/admin/bookings/GS-1024`, `/superadmin/admins`: 0 lỗi (ngày <dd/mm>). Font tiêu đề tự chứa, hiển thị đúng tiếng Việt khi không có mạng. |
+| 7 | Brief và file quy ước | 10 | 9 | `brief.md`: khối Quy tắc (chỉ gọi endpoint trong hợp đồng, thiếu thì dừng và báo; không sửa `docs/api/`, `mock/`; chỉ `/api/...` tương đối; không dữ liệu viết cứng; đủ đang tải / lỗi / rỗng; React Router, CSS thuần, không thư viện mới khi chưa hỏi; quy tắc semantic / responsive của PA#2) + Prompt 1–20 theo đúng thứ tự đã gửi, mỗi prompt có "Hoàn thành khi" (bước G, 4 mode mock, mở thẳng, 3 chiều rộng). `CLAUDE.md`: stack React + Vite + React Router, API, dữ liệu và trạng thái, giao diện, chữ tiếng Việt NFC, danh sách Never. Trừ 1: một số prompt nhắc tới prompt khác theo số cũ, lệch 2 (đã có ghi chú đối chiếu ở đầu file, nội dung prompt giữ nguyên như đã gửi). |
+| 8 | AI-LOG.md | 10 | 10 | `AI-LOG.md` mục `## PA#3` (mục PA#2 giữ ở trên): một mục cho mỗi việc giao trợ lý (Prompt 1–20, 4b, các prompt sửa lỗi), mỗi mục có công cụ, yêu cầu, Kept / Changed / Rejected và kiểm tra. Lỗi của trợ lý kèm check phát hiện và điều đã yêu cầu, ví dụ: Prompt 4b — bảng endpoint thiếu 4 dòng booking, phát hiện khi đối chiếu bảng với ví dụ (contract-check sẽ báo "not in the endpoint table"); Prompt 11 — dấu tiếng Việt tách khỏi chữ ở `<h1>` vì font tiêu đề không có chữ dựng sẵn, phát hiện trên trình duyệt + DevTools Rendered Fonts; Prompt 13 — `/chat` trắng trang, log mock thiếu `GET /api/conversations/c-linh`; Prompt 14 — script kiểm tra của trợ lý có ô luôn đạt, nên tôi tự test tay G8; Prompt 19 — vùng `aria-live` bị `display: none`. Mục "Rà soát cuối PA#3" có kết quả tự kiểm. |
+| 9 | Lịch sử commit | 5 | 4 | `git log --oneline`: file quy ước → hợp đồng (Prompt 1–7, 4b) → mock (Prompt 8–9, tag `mock-ready`) → client, mỗi prompt một commit, message nêu bước G và thay đổi; tất cả dưới tên Nguyễn Hoài Phú, 22120269@student.hcmus.edu.vn. Trừ 1: commit khung Vite lẫn một phần Prompt 10 (tôi `git add` khi trợ lý đang chạy), sau đó được gộp với phần còn lại của Prompt 10 bằng `reset --soft` trong lúc làm — ghi trong AI-LOG mục Prompt 10. |
 
-## Phần chưa làm được 
+## Phần chưa làm được
 
-Không có.
+- PO #8 (cọc thành công nhưng giờ đã bị người khác chiếm): mock không tạo được trường hợp này nên chưa chạy thử trên trình duyệt; mở thẳng trang kết quả ở tab mới chỉ hiện câu chung suy ra từ API, không có lý do cụ thể (FRONTEND.md mục 7).
+- Form đổi lịch không tự kiểm giờ mở cửa trước khi gửi (Admin không đọc được `/api/settings`), dựa vào lỗi 400 của API.
+- Lỗi 400 của API cho ô link file không kích hoạt được qua giao diện vì client chặn trước; API có ví dụ 400 trong `docs/api/10-photos.md` và contract-check PASS.
+- Commit khung Vite và Prompt 10 không tách riêng được (xem tiêu chí 9).
 
-## Tự kiểm tra trước khi điền điểm
+## Điều tôi sẽ làm khác
 
-Đánh dấu [x] những gì đã đạt. Thiếu ô nào thì hạ điểm tiêu chí đó xuống khung thấp hơn trong rubric.
-
-### 1. Ba trang liên kết (17–20 nếu đạt hết)
-
-- [x] Ba trang, mỗi trang ứng với một màn PA#1, đúng thứ tự, bắt đầu từ `index.html`
-- [x] Mở thẳng từ thư mục (không server), bấm Gửi → Màn 2, Tạo booking → Màn 3
-- [x] Không link nào trên luồng chính trỏ tới `#` hay file không tồn tại; logo trỏ tới file có thật
-- [x] Link tương đối (`hoi-thoai.html`), không `/hoi-thoai.html`, không thư mục
-- [x] Mọi khác biệt với PA#1 đều có trong mục Changed since PA#1, kèm lý do, và trang khớp với mô tả
-
-### 2. Responsive (22–25 nếu đạt hết)
-
-- [x] 9/9 lượt: `scrollWidth > clientWidth` = `false`
-- [x] 9/9 lượt: `clientWidth` đúng 360 / 768 / 1280 (có viewport meta)
-- [x] 9/9 lượt: lệnh phần tử tràn mép = `[]` (trừ trong `.table-scroll`)
-- [x] Không dùng `overflow-x: hidden` trên `html`, `body` hay wrapper
-- [x] Ở 360px mọi nút / link đứng riêng cao ≥ 44px
-- [x] Bố cục đổi theo chiều rộng (1 cột → 2 → 3), không phải cột điện thoại kéo giãn
-- [x] Tên dài xuống dòng, không đẩy trang rộng ra
-- [x] 9 ảnh chụp khớp với trang hiện tại (chụp lại sau lần sửa cuối)
-
-### 3. Semantic, hợp lệ (17–20 nếu đạt hết)
-
-- [x] W3C (File upload) 0 errors cả 3 trang, kết quả lưu trong `checks/`
-- [x] `header`, `nav`, `main`, `footer` đúng chỗ; một `h1`; không nhảy cấp heading (tab Accessibility)
-- [x] Hành động là `button`, sang trang là `a href` hoặc nút submit của form; không `div` làm nút
-- [x] Mọi input / select có label hiển thị — bấm vào chữ thì con trỏ vào ô
-- [x] Mọi ảnh có `alt`
-
-### 4. Thiết kế (9–10 nếu đạt hết)
-
-- [x] Một thang khoảng cách, rất ít giá trị ngoài thang
-- [x] Chữ nội dung ≥ 16px
-- [x] Chữ nội dung và nút đạt contrast 4.5:1 (đã đo bằng color picker)
-- [x] Không `!important`, không framework thứ hai
-- [x] Mỗi trang có một thứ nổi bật nhất (Màn 1: hero; Màn 2: form booking; Màn 3: thẻ chờ cọc)
-
-### 5. Brief và file quy ước (9–10 nếu đạt hết)
-
-- [x] `brief.md` là nguyên văn prompt đã gửi, đúng thứ tự (kể cả câu sửa lỗi)
-- [x] Brief nêu: stack, thang khoảng cách, mobile first và breakpoint, không width cố định, không dependency / JS framework, quy tắc semantic, link tương đối
-- [x] Brief nêu cách kiểm tra "xong": 3 chiều rộng, W3C, tab Accessibility
-- [x] `CLAUDE.md` có stack và danh sách cấm, nằm ở gốc repo, có trong commit đầu tiên
-
-### 6. AI-LOG (9–10 nếu đạt hết)
-
-- [x] Mỗi trang / việc một mục, có công cụ và yêu cầu
-- [x] Ít nhất một mục ghi lỗi của trợ lý, check nào phát hiện, đã yêu cầu sửa thế nào
-- [x] Mỗi mục khớp với một commit, không mâu thuẫn với code
-
-### 7. Commit (5 nếu đạt hết)
-
-- [x] Commit đầu tiên chứa file quy ước
-- [x] Ít nhất một commit cho mỗi trang và một commit cho đợt responsive
-- [x] Message nói rõ đã đổi gì (không chỉ "update")
-- [x] Zip có thư mục `.git`
+- Commit xong, `git status` sạch rồi mới gửi prompt, và chờ trợ lý báo xong mới `git add` — tránh commit lẫn như ở Prompt 10.
+- Tự test tay mỗi bước trên bản build ngay khi trợ lý trả bài, thay vì dựa vào script kiểm tra của trợ lý (Prompt 14 cho thấy script có thể luôn đạt).
+- Chạy W3C trên HTML đã render và kiểm font tiếng Việt khi không có mạng ngay từ prompt khung app, không để tới cuối.v
