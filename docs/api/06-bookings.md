@@ -66,7 +66,7 @@ Admin tạo booking từ một hội thoại mà khách đã đồng ý giờ đ
 | 404 | `NOT_FOUND` | không có hội thoại `conversationId`, hoặc không có đề xuất `proposalId` | `{}` |
 | 409 | `CONFLICT` | đề xuất không thuộc hội thoại này | `{}` |
 | 409 | `CONFLICT` | đề xuất chưa `Đã đồng ý` — "Khách chưa đồng ý giờ đề xuất." (ví dụ ở `05-proposals.md`) | `{}` |
-| 409 | `CONFLICT` | hội thoại đã có booking chưa `Đã hủy`, hoặc đề xuất đã được dùng cho một booking | `{}` |
+| 409 | `CONFLICT` | hội thoại đã có booking, **kể cả booking `Đã hủy`** (một hội thoại gắn tối đa một booking; khách muốn đặt lại thì gửi yêu cầu mới, yêu cầu đó vào hội thoại khác — `03-conversations.md`), hoặc đề xuất đã được dùng cho một booking | `{}` |
 | 409 | `CONFLICT` | `packageId` hoặc `extras` khác với đề xuất khách đã đồng ý | `{}` |
 | 500 | `SERVER` | `MOCK_MODE=error` | `{}` |
 
@@ -477,3 +477,4 @@ Content-Type: application/json
 ## Changes
 
 - 2026-12-05 — Ví dụ: tên tài khoản trong `Authorization: Bearer` đổi từ `bao` thành `customer2` (1 chỗ); vẫn là tài khoản Hồ Gia Bảo (`u-bao`), chỉ đổi tên trong ví dụ. Lý do: rubric PA#4 mục *Demo accounts* đặt tên `customer2` cho khách thứ hai; không có mã PO nào quy định.
+- 2026-12-05 — `POST /api/bookings`, lỗi 409: bỏ quy tắc cũ "hội thoại có booking `Đã hủy` thì được tạo booking mới"; hội thoại đã có booking, kể cả `Đã hủy`, không tạo được booking thứ hai. Lý do: PO PA#4 A2 (một hội thoại chỉ gắn một booking; hủy thì hội thoại giữ `Đã chốt lịch`, khách gửi yêu cầu mới).

@@ -76,9 +76,20 @@ Giá trị trạng thái được gửi đúng nguyên văn chuỗi tiếng Vi�
 | Giá trị | Khi nào |
 |---|---|
 | `Chưa trả lời` | khách vừa gửi tin, Admin chưa trả lời |
-| `Đang tư vấn` | Admin trả lời lần đầu |
-| `Đã chốt lịch` | khách đồng ý giờ đề xuất; giữ nguyên tới khi booking gắn với hội thoại thành Hoàn thành |
+| `Đang tư vấn` | Admin trả lời lần đầu; hoặc quay về từ `Đã chốt lịch` khi hội thoại chưa có booking và Admin gửi đề xuất mới (C5) |
+| `Đã chốt lịch` | khách đồng ý giờ đề xuất mới nhất; giữ nguyên tới khi booking gắn với hội thoại thành Hoàn thành, kể cả khi booking đó `Đã hủy` (A2). Ngoại lệ duy nhất: chưa có booking và Admin gửi đề xuất mới → `Đang tư vấn` (C5) |
 | `Hoàn thành` | booking gắn với hội thoại thành `Hoàn thành` (sau Nhận ảnh) |
+
+Một hội thoại gắn tối đa một booking (A2); một khách có thể có nhiều hội thoại (C6). Tin của khách được nối vào hội thoại nào: `03-conversations.md`, *Quy tắc chung*.
+
+**Đề xuất giờ** (`proposal.status`, `05-proposals.md`) — đề xuất mới thay đề xuất cũ; chỉ đề xuất mới nhất trả lời được (B3):
+
+| Giá trị | Khi nào |
+|---|---|
+| `Chờ khách trả lời` | Admin vừa tạo |
+| `Đã đồng ý` | khách trả lời `accept` |
+| `Đã từ chối` | khách trả lời `decline`; hội thoại giữ `Đang tư vấn` (A3) |
+| `Đã thay thế` | Admin tạo đề xuất mới trong cùng hội thoại khi đề xuất này còn `Chờ khách trả lời` hoặc đã `Đã đồng ý` mà chưa có booking (B3, C5); trả lời nó → `409` |
 
 **Booking** (`booking.status`):
 
@@ -126,7 +137,7 @@ Giá trị trạng thái được gửi đúng nguyên văn chuỗi tiếng Vi�
 
 ## 6. Bảng endpoint
 
-31 endpoint. "chủ" = chỉ khách là chủ hội thoại / booking của tài nguyên đó.
+32 endpoint. "chủ" = chỉ khách là chủ hội thoại / booking của tài nguyên đó.
 
 | Method | Path | Vai trò | Bước | File |
 |---|---|---|---|---|
@@ -136,6 +147,7 @@ Giá trị trạng thái được gửi đúng nguyên văn chuỗi tiếng Vi�
 | `GET` | `/api/conversations` | customer (của mình), admin | G3, G4 | [03-conversations.md](03-conversations.md) |
 | `GET` | `/api/conversations/:id` | customer (chủ), admin | G3, G4 | [03-conversations.md](03-conversations.md) |
 | `POST` | `/api/conversations/:id/messages` | customer (chủ), admin | G3, G4 | [03-conversations.md](03-conversations.md) |
+| `POST` | `/api/messages` | customer | G3 | [03-conversations.md](03-conversations.md) |
 | `POST` | `/api/booking-requests` | customer | G3 | [03-conversations.md](03-conversations.md) |
 | `GET` | `/api/schedule` | admin | G5 | [04-schedule.md](04-schedule.md) |
 | `POST` | `/api/schedule/check` | admin | G5 | [04-schedule.md](04-schedule.md) |
@@ -165,3 +177,6 @@ Giá trị trạng thái được gửi đúng nguyên văn chuỗi tiếng Vi�
 ## Changes
 
 - 2026-11-24 — Bảng endpoint: thêm 10 dòng cho các endpoint đã mô tả trong 02–05 và `POST /api/bookings`. Lý do: contract-check FAIL mọi ví dụ có endpoint không nằm trong bảng. Chưa có front end gọi các endpoint này.
+- 2026-12-05 — Mục 4, Hội thoại: `Đã chốt lịch` giữ nguyên kể cả khi booking `Đã hủy`, ngoại lệ C5 (chưa có booking + Admin gửi đề xuất mới → `Đang tư vấn`); thêm câu "một hội thoại gắn tối đa một booking, một khách có thể có nhiều hội thoại". Lý do: PO PA#4 A2, C5, C6.
+- 2026-12-05 — Mục 4: thêm mục **Đề xuất giờ** (`proposal.status`) với 4 giá trị, có giá trị mới `Đã thay thế`; bảng này trước chỉ có trong `05-proposals.md`. Lý do: PO PA#4 A3, B3, C5.
+- 2026-12-05 — Mục 6: thêm `POST /api/messages` (customer, G3) — khách gửi tin chat từ trang dịch vụ, không chọn hội thoại; 31 → 32 endpoint. Lý do: PO PA#4 A5, B2, C6. Quyết định của nhóm khi áp dụng A5/C6 (không phải nguyên văn PO): tách endpoint riêng cho tin không chọn hội thoại; `POST /api/booking-requests` giữ nguyên, không có `conversationId`.

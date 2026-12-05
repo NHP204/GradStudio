@@ -4,12 +4,22 @@ Dạng lỗi, mã lỗi, token và tên trạng thái: xem `README.md` mục 2, 
 
 ## Quy tắc chung
 
-- Mỗi khách có **đúng một hội thoại** với studio.
+- Một khách có thể có **nhiều hội thoại** (C6). Mỗi hội thoại gắn **tối đa một booking** (A2, A5). Booking đã `Đã hủy` vẫn là booking của hội thoại đó: hội thoại không có booking thứ hai (`06-bookings.md`), khách muốn đặt lại thì gửi yêu cầu mới (A2).
+- **Tin của khách được nối vào đâu** (A5, B2, C6):
+
+  | Khách gửi | Endpoint | Nối vào |
+  |---|---|---|
+  | tin chat từ trang dịch vụ, không chọn hội thoại | `POST /api/messages` | hội thoại **chưa có booking và chưa `Hoàn thành`** của khách (mỗi khách tối đa một; dữ liệu có nhiều thì lấy cái có `updatedAt` mới nhất). Không có: hội thoại chưa `Hoàn thành` có `updatedAt` mới nhất. Không có nữa: mở hội thoại mới |
+  | yêu cầu đặt chụp | `POST /api/booking-requests` | hội thoại chưa có booking và chưa `Hoàn thành` (như trên). Không có: mở hội thoại mới — kể cả khi khách đang đứng trong một hội thoại đã có booking |
+  | tin chat trong một hội thoại đã mở | `POST /api/conversations/:id/messages` | chính hội thoại `:id`. Nếu hội thoại đó `Hoàn thành` → `409`; front end gửi lại qua `POST /api/messages` để mở hội thoại mới |
+
+  Hội thoại mới có trạng thái `Chưa trả lời`, `bookingId` = `null`. Hội thoại `Hoàn thành` không bao giờ nhận thêm tin của khách (A5). Admin vẫn nhắn được vào mọi hội thoại, kể cả `Hoàn thành`.
 - **Trạng thái hội thoại tự chuyển** (PO #4). Không có endpoint nào đặt trạng thái hội thoại.
   - `Chưa trả lời` → `Đang tư vấn`: khi một Admin gửi tin đầu tiên vào hội thoại đang `Chưa trả lời`.
-  - → `Đã chốt lịch`: khi khách đồng ý giờ đề xuất (endpoint của bước đó, file khác).
-  - → `Hoàn thành`: khi booking gắn với hội thoại thành `Hoàn thành` (sau Nhận ảnh).
-  - Tin của khách và yêu cầu đặt chụp không đổi trạng thái.
+  - → `Đã chốt lịch`: khi khách đồng ý giờ đề xuất mới nhất (`05-proposals.md`).
+  - `Đã chốt lịch` → `Đang tư vấn`: chỉ khi hội thoại **chưa có booking** và Admin gửi đề xuất mới (C5, `05-proposals.md`).
+  - → `Hoàn thành`: khi booking gắn với hội thoại thành `Hoàn thành` (sau Nhận ảnh). Booking `Đã hủy` không đổi trạng thái hội thoại: hội thoại giữ `Đã chốt lịch` (A2).
+  - Tin của khách và yêu cầu đặt chụp không đổi trạng thái của hội thoại đã có.
 - **Thứ tự kiểm tra** của mọi endpoint trong file: `401` → `403` (vai trò) → `404` → `403` (không phải chủ hội thoại) → `400`.
 
 ### Đối tượng dùng chung
@@ -57,7 +67,7 @@ Không có trường giá nào trong yêu cầu: giá do máy chủ tính từ g
 | `id` | string | ví dụ `c-linh` |
 | `customer` | object | `customer` |
 | `status` | string | trạng thái hội thoại (README mục 4) |
-| `bookingId` | string hoặc null | booking gắn với hội thoại, ví dụ `GS-1022` |
+| `bookingId` | string hoặc null | booking duy nhất gắn với hội thoại (kể cả booking `Đã hủy`), ví dụ `GS-1022`; `null` nếu chưa có |
 | `lastMessage` | object | `{id, type, from, text, sentAt}` của tin mới nhất |
 | `updatedAt` | string | thời điểm tin mới nhất |
 
@@ -65,7 +75,7 @@ Không có trường giá nào trong yêu cầu: giá do máy chủ tính từ g
 
 Danh sách hội thoại, mới nhất trước (theo `updatedAt`).
 
-**Ai được gọi:** `customer` — chỉ hội thoại của mình (0 hoặc 1 phần tử); `admin` — tất cả.
+**Ai được gọi:** `customer` — chỉ các hội thoại của mình (0, 1 hoặc nhiều phần tử); `admin` — tất cả.
 
 **Tham số:** không có.
 
@@ -177,7 +187,7 @@ Content-Type: application/json
 
 ## POST /api/conversations/:id/messages
 
-Gửi một tin nhắn thường vào hội thoại.
+Gửi một tin nhắn thường vào hội thoại `:id` đang mở. Tin chat gửi từ trang dịch vụ (không chọn hội thoại) dùng `POST /api/messages`.
 
 **Ai được gọi:** `customer` là chủ hội thoại; `admin`.
 
@@ -205,9 +215,12 @@ Gửi một tin nhắn thường vào hội thoại.
 | 401 | `UNAUTHENTICATED` | thiếu hoặc sai token | `{}` |
 | 403 | `FORBIDDEN` | vai trò `staff`/`superadmin`, hoặc khách không phải chủ hội thoại | `{}` |
 | 404 | `NOT_FOUND` | không có hội thoại với `id` đó | `{}` |
+| 409 | `CONFLICT` | người gửi là `customer` và hội thoại đã `Hoàn thành` — "Hội thoại đã hoàn thành — gửi tin mới sẽ mở hội thoại mới." | `{}` |
 | 500 | `SERVER` | `MOCK_MODE=error` | `{}` |
 
-Không có 409: tin nhắn gửi được ở mọi trạng thái hội thoại.
+Thứ tự kiểm tra: `401` → `403` (vai trò) → `404` → `403` (chủ) → `400` → `409`.
+
+Khách không nhắn được vào hội thoại `Hoàn thành` (A5): máy chủ trả `409`, không lưu tin; front end gửi lại cùng `text` qua `POST /api/messages`, tin đó mở hội thoại mới. Admin nhắn được vào hội thoại ở mọi trạng thái, kể cả `Hoàn thành`.
 
 ### Ví dụ: Admin trả lời lần đầu — c-khoa sang Đang tư vấn
 
@@ -263,6 +276,26 @@ Content-Type: application/json
  "conversation": {"id": "c-linh", "status": "Đang tư vấn", "updatedAt": "2026-10-22T17:32:00+07:00"}}
 ```
 
+### Ví dụ: Admin vẫn nhắn được vào hội thoại Hoàn thành
+
+```http
+POST /api/conversations/c-hoanganh/messages
+Authorization: Bearer {{token:thao}}
+Content-Type: application/json
+
+{"text": "Cảm ơn bạn đã chọn studio, hẹn gặp lại nhé."}
+```
+
+```http
+HTTP/1.1 201 Created
+Content-Type: application/json
+
+{"message": {"id": "m-hoanganh-7", "type": "text", "from": {"id": "u-thao", "name": "Thảo", "role": "admin"}, "text": "Cảm ơn bạn đã chọn studio, hẹn gặp lại nhé.", "sentAt": "2026-10-22T17:32:30+07:00", "request": null, "proposal": null},
+ "conversation": {"id": "c-hoanganh", "status": "Hoàn thành", "updatedAt": "2026-10-22T17:32:30+07:00"}}
+```
+
+Ví dụ `409` khi khách nhắn vào hội thoại `Hoàn thành` không có ở đây: dữ liệu mẫu chỉ có `c-hoanganh` ở `Hoàn thành`, và khách đó không có tài khoản demo. Trạng thái này có sau bước Nhận ảnh (`10-photos.md`).
+
 ### Ví dụ: tin rỗng
 
 ```http
@@ -282,7 +315,7 @@ Content-Type: application/json
 
 ## POST /api/booking-requests
 
-Khách gửi yêu cầu đặt chụp (G3). Yêu cầu được gắn vào hội thoại của khách và hiện trong đó như một tin `type` = `request`. Nếu khách chưa có hội thoại, máy chủ tạo hội thoại mới với trạng thái `Chưa trả lời`. Yêu cầu **không** giữ chỗ và **không** tạo booking.
+Khách gửi yêu cầu đặt chụp (G3). Body không có `conversationId`: yêu cầu được gắn vào hội thoại **chưa có booking và chưa `Hoàn thành`** của khách (nhiều cái thì lấy cái có `updatedAt` mới nhất) và hiện trong đó như một tin `type` = `request`. Không có hội thoại như vậy — kể cả khi khách gửi lúc đang xem một hội thoại đã có booking hoặc đã `Hoàn thành` — máy chủ mở hội thoại mới với trạng thái `Chưa trả lời` (A5, C6; xem *Quy tắc chung*). Yêu cầu **không** giữ chỗ và **không** tạo booking.
 
 **Ai được gọi:** `customer`.
 
@@ -306,7 +339,7 @@ Không có trường giá: gửi kèm `price`, `deposit`, `remainder` hoặc `pa
 | Trường | Kiểu | Ý nghĩa |
 |---|---|---|
 | `message` | object | `message` vừa tạo, `type` = `request`, `request` = `bookingRequest` |
-| `conversation` | object | `{id, status, updatedAt}` của hội thoại đã gắn |
+| `conversation` | object | `{id, status, updatedAt}` của hội thoại đã nhận yêu cầu (có thể là hội thoại vừa mở) |
 
 **Lỗi:**
 
@@ -362,6 +395,121 @@ Content-Type: application/json
 {"error": {"code": "VALIDATION", "message": "Dữ liệu chưa hợp lệ.", "fields": {"date": "Vui lòng chọn ngày chụp."}}}
 ```
 
+### Ví dụ: Bảo gửi yêu cầu mới — hội thoại duy nhất `c-bao` đã có booking GS-1023, nên mở hội thoại mới
+
+Id của hội thoại và tin mới do máy chủ tạo.
+
+```http
+POST /api/booking-requests
+Authorization: Bearer {{token:customer2}}
+Content-Type: application/json
+
+{"shootType": "Tốt nghiệp cá nhân", "packageId": "pkg-tn-premium", "date": "2026-11-14", "shootStart": "09:00", "extras": [], "note": "Em muốn chụp thêm ảnh tốt nghiệp cá nhân."}
+```
+
+```http
+HTTP/1.1 201 Created
+Content-Type: application/json
+
+{"message": {"id": "…", "type": "request", "from": {"id": "u-bao", "name": "Hồ Gia Bảo", "role": "customer"}, "text": "Em muốn chụp thêm ảnh tốt nghiệp cá nhân.", "sentAt": "2026-10-22T17:34:00+07:00",
+   "request": {"id": "…", "shootType": "Tốt nghiệp cá nhân", "packageId": "pkg-tn-premium", "packageName": "Gói Tốt nghiệp Premium", "date": "2026-11-14", "shootStart": "09:00", "makeupStart": null, "extras": [], "note": "Em muốn chụp thêm ảnh tốt nghiệp cá nhân."}, "proposal": null},
+ "conversation": {"id": "…", "status": "Chưa trả lời", "updatedAt": "2026-10-22T17:34:00+07:00"}}
+```
+
+## POST /api/messages
+
+Khách gửi tin chat từ trang dịch vụ, **không chọn hội thoại** (G3). Máy chủ chọn hội thoại nhận tin theo *Quy tắc chung* (A5, B2, C6):
+
+1. hội thoại của khách **chưa có booking và chưa `Hoàn thành`** (nhiều cái thì lấy cái có `updatedAt` mới nhất);
+2. không có: hội thoại chưa `Hoàn thành` có `updatedAt` mới nhất (ví dụ hội thoại `Đã chốt lịch` có booking, để hỏi về booking đó);
+3. không có nữa (khách chưa có hội thoại, hoặc mọi hội thoại đều `Hoàn thành`): mở hội thoại mới, `Chưa trả lời`.
+
+Tin trong một hội thoại đã mở dùng `POST /api/conversations/:id/messages`.
+
+**Ai được gọi:** `customer`. Admin nhắn vào hội thoại cụ thể bằng `POST /api/conversations/:id/messages`.
+
+**Tham số:** không có.
+
+**Body** (`application/json`):
+
+| Trường | Kiểu | Bắt buộc | Giới hạn |
+|---|---|---|---|
+| `text` | string | có | 1–1000 ký tự sau khi bỏ khoảng trắng hai đầu |
+
+Body không có `conversationId`: gửi kèm thì bị bỏ qua, không dùng để chọn hội thoại.
+
+**Thành công — `201 Created`:**
+
+| Trường | Kiểu | Ý nghĩa |
+|---|---|---|
+| `message` | object | `message` vừa tạo (`type` = `text`, `request` = `null`, `proposal` = `null`) |
+| `conversation` | object | `{id, status, updatedAt}` của hội thoại **đã nhận tin** (có thể là hội thoại vừa mở); front end mở hội thoại này |
+
+**Lỗi:**
+
+| HTTP | `code` | Khi nào | `fields` |
+|---|---|---|---|
+| 400 | `VALIDATION` | body không phải JSON | `{}` |
+| 400 | `VALIDATION` | thiếu `text`, không phải string, rỗng (sau khi bỏ khoảng trắng) hoặc quá 1000 ký tự | `text` |
+| 401 | `UNAUTHENTICATED` | thiếu hoặc sai token | `{}` |
+| 403 | `FORBIDDEN` | vai trò không phải `customer` | `{}` |
+| 500 | `SERVER` | lỗi máy chủ | `{}` |
+
+Thứ tự kiểm tra: `401` → `403` → `400`. Không có 404 (không có tham số path) và 409 (luôn có hội thoại nhận được tin).
+
+### Ví dụ: Linh nhắn từ trang dịch vụ — nối vào `c-linh` (chưa có booking)
+
+```http
+POST /api/messages
+Authorization: Bearer {{token:linh}}
+Content-Type: application/json
+
+{"text": "Studio cho em gửi xe ở đâu ạ?"}
+```
+
+```http
+HTTP/1.1 201 Created
+Content-Type: application/json
+
+{"message": {"id": "m-linh-6", "type": "text", "from": {"id": "u-linh", "name": "Nguyễn Thùy Linh", "role": "customer"}, "text": "Studio cho em gửi xe ở đâu ạ?", "sentAt": "2026-10-22T17:35:00+07:00", "request": null, "proposal": null},
+ "conversation": {"id": "c-linh", "status": "Đang tư vấn", "updatedAt": "2026-10-22T17:35:00+07:00"}}
+```
+
+### Ví dụ: Bảo nhắn từ trang dịch vụ — nối vào hội thoại chưa có booking vừa mở ở ví dụ yêu cầu trên, không vào `c-bao`
+
+```http
+POST /api/messages
+Authorization: Bearer {{token:customer2}}
+Content-Type: application/json
+
+{"text": "Em đi một mình, có cần đặt thêm makeup không ạ?"}
+```
+
+```http
+HTTP/1.1 201 Created
+Content-Type: application/json
+
+{"message": {"id": "…", "type": "text", "from": {"id": "u-bao", "name": "Hồ Gia Bảo", "role": "customer"}, "text": "Em đi một mình, có cần đặt thêm makeup không ạ?", "sentAt": "2026-10-22T17:36:00+07:00", "request": null, "proposal": null},
+ "conversation": {"id": "…", "status": "Chưa trả lời", "updatedAt": "2026-10-22T17:36:00+07:00"}}
+```
+
+### Ví dụ: Admin không dùng được endpoint này
+
+```http
+POST /api/messages
+Authorization: Bearer {{token:thao}}
+Content-Type: application/json
+
+{"text": "Xin chào"}
+```
+
+```http
+HTTP/1.1 403 Forbidden
+Content-Type: application/json
+
+{"error": {"code": "FORBIDDEN", "message": "Chỉ khách gửi tin từ trang dịch vụ. Admin nhắn trong từng hội thoại.", "fields": {}}}
+```
+
 ## Ví dụ lỗi quyền và không tìm thấy
 
 ### Linh mở hội thoại của người khác
@@ -408,3 +556,7 @@ Content-Type: application/json
 ## Changes
 
 - 2026-11-24 — Thêm trường `proposal` (object hoặc null) vào đối tượng `message` và loại tin `proposal`; thêm `"proposal": null` vào mọi tin trong các ví dụ. Lý do: `05-proposals.md` đưa đề xuất giờ vào chat như tin `type: "proposal"`, mọi tin cần cùng tên trường. Chưa có front end gọi endpoint này.
+- 2026-12-05 — Bỏ "mỗi khách có đúng một hội thoại"; khách có thể có nhiều hội thoại, mỗi hội thoại gắn tối đa một booking, booking `Đã hủy` vẫn tính (`bookingId` giữ nguyên, hội thoại giữ `Đã chốt lịch`). `GET /api/conversations` của khách trả 0..n phần tử. Thêm chuyển `Đã chốt lịch` → `Đang tư vấn` khi chưa có booking mà Admin gửi đề xuất mới. Lý do: PO PA#4 A2, C5, C6.
+- 2026-12-05 — Thêm bảng "Tin của khách được nối vào đâu" và endpoint mới `POST /api/messages` (khách gửi tin chat từ trang dịch vụ, không chọn hội thoại; trả về hội thoại đã nhận tin), kèm ví dụ Linh (nối vào `c-linh`), Bảo (nối vào hội thoại chưa có booking) và 403 cho Admin. Lý do: PO PA#4 A5, B2, C6. Quyết định của nhóm khi áp dụng A5/C6 (không phải nguyên văn PO): tin chat không có hội thoại chưa có booking thì nối vào hội thoại chưa `Hoàn thành` có `updatedAt` mới nhất, không có nữa thì mở hội thoại mới.
+- 2026-12-05 — `POST /api/conversations/:id/messages`: bỏ dòng "Không có 409: tin nhắn gửi được ở mọi trạng thái hội thoại"; khách nhắn vào hội thoại `Hoàn thành` → `409` "Hội thoại đã hoàn thành — gửi tin mới sẽ mở hội thoại mới." (front end gửi lại qua `POST /api/messages`); Admin vẫn nhắn được. Thêm ví dụ Admin nhắn vào `c-hoanganh` (`Hoàn thành`) → 201. Không có ví dụ 409 của khách: seed không có khách demo nào có hội thoại `Hoàn thành`. Lý do: PO PA#4 A5 (tin mới vào hội thoại Hoàn thành mở hội thoại mới), C6. Quyết định của nhóm khi áp dụng A5/C6 (không phải nguyên văn PO): trả 409 thay vì tự mở hội thoại mới từ endpoint có `:id`; A5 chỉ nói về tin của khách nên Admin không bị chặn.
+- 2026-12-05 — `POST /api/booking-requests`: giữ body cũ (không có `conversationId`); yêu cầu vào hội thoại chưa có booking và chưa `Hoàn thành`, không có thì mở hội thoại mới. Thêm ví dụ Bảo gửi yêu cầu → hội thoại mới (vì `c-bao` đã có GS-1023). Lý do: PO PA#4 A5, B2, C6. Quyết định của nhóm khi áp dụng A5/C6 (không phải nguyên văn PO): không nhận `conversationId`, nên "gửi yêu cầu trong hội thoại đã có booking" được xử lý như gửi từ trang dịch vụ, giữ quy tắc mỗi khách tối đa một hội thoại chưa có booking (B2, C6).

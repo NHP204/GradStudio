@@ -742,3 +742,18 @@ nằm trong `<fieldset>`; avatar chữ cái đầu; tên khách dài xuống dò
   mock không được chấm ở PA#4; seed của server sẽ tạo tài khoản này (Prompt 8). FRONTEND.md mục 4 còn ghi "bao" là tên
   người dùng, sửa ở bước front end.
 - Đã kiểm tra: git diff --stat chỉ docs/api/*.md và FRONTEND.md; Select-String không còn "token:bao".
+
+## 2026-12-05 — Hợp đồng: hội thoại và đề xuất (Prompt 2, 2b)
+
+- Công cụ: Claude CLI.
+- Yêu cầu: Prompt 2 và 2b trong brief.md (A2, A3, A5, B2, B3, C5, C6).
+- Giữ lại (Kept): bỏ "mỗi khách đúng một hội thoại"; bảng nơi tin của khách được nối vào; POST /api/messages
+  (chỉ customer, bỏ qua conversationId); khách nhắn vào hội thoại Hoàn thành qua :id → 409, admin vẫn nhắn được;
+  đề xuất mới thay đề xuất cũ (Đã thay thế), trả lời đề xuất cũ → 409; C5 về Đang tư vấn; hội thoại đã có booking
+  (kể cả Đã hủy) → 409 khi tạo booking hoặc đề xuất; trạng thái đề xuất đưa vào README mục 4. README 32 endpoint.
+- Đã sửa (Changed): trợ lý dừng trước khi sửa, báo 3 chỗ mâu thuẫn giữa A5, B2, C6 — tôi chốt ở Prompt 2b
+  (409 cho hội thoại Hoàn thành; booking-requests không có conversationId; trạng thái đề xuất trong README).
+- Loại bỏ (Rejected): không có.
+- Để lại cho Prompt 7: ví dụ "Đã thay thế" và 409 "đã có booking" trong 05; 06 phải tự tạo p-1 vì máy chấm seed lại
+  trước mỗi file.
+- Đã kiểm tra: git diff --stat chỉ README, 03, 05, 06; contract-check không có lỗi cấu trúc.
