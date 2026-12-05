@@ -1304,3 +1304,28 @@ nằm trong `<fieldset>`; avatar chữ cái đầu; tên khách dài xuống dò
     - test 6: đề xuất vào c-bao (đã có GS-1023) → 409 như ví dụ hợp đồng; c-linh giữ Đã chốt lịch và GS-1024, p-1 giữ Đã đồng
       ý, không tạo đề xuất mới;
   - giờ của các ca 15:00 và 16:00 (p-2, p-3, booking theo p-2) tính theo quy tắc khung giờ trong
+
+  ## 2026-12-05 — R2: đề xuất giờ, khách trả lời, tạo booking sau khi đồng ý (Prompt 18)
+
+- Công cụ: Claude CLI.
+- Yêu cầu: Prompt 18 trong brief.md — làm server/test/r2-agree.test.js xanh, đúng 05-proposals.md và POST /api/bookings của
+  06-bookings.md; trợ lý tự kiểm và báo cáo theo mẫu.
+- Giữ lại (Kept): POST /api/conversations/:id/proposals, trả lời đề xuất, POST /api/bookings. Đồng ý các điểm trợ lý tự quyết:
+  - cọc = giá × 30% làm tròn tới đồng, còn lại = giá − cọc (tổng luôn bằng giá);
+  - câu 409 hợp đồng không ghi do trợ lý đặt: đề xuất trùng hoặc ngoài giờ; booking khác đề xuất; đề xuất đã dùng;
+  - câu 403 ("Chỉ Admin được đề xuất giờ.", "Chỉ Admin được tạo booking.") và câu lỗi từng trường của POST /api/bookings do trợ
+    lý đặt;
+  - thứ tự 409 khi tạo booking: đề xuất khác hội thoại → hội thoại đã có booking → đề xuất đã dùng → chưa đồng ý → khác đề xuất
+    → ngoài giờ mở cửa; nhờ vậy lần tạo thứ hai ra đúng câu ví dụ;
+  - khoá dòng hội thoại và đề xuất (FOR UPDATE) để hai request đồng thời không tạo trùng booking hay đề xuất;
+  - checkSlot thêm tuỳ chọn checkPeopleAndRooms: false cho bước tạo booking (chỉ kiểm giờ mở cửa);
+  - dùng chung appendMessage (export, nhận proposalId và trạng thái hội thoại) và toProposal cho tin trong chat lẫn câu trả lời
+    của endpoint.
+- Đã sửa (Changed): không.
+- Loại bỏ (Rejected): không có.
+- Tự làm (By hand): đọc báo cáo; kiểm git diff -- server/test docs/api trống; xem lại điều trợ lý báo về commit 542d693 và lên kế
+  hoạch sửa ở Prompt 18b, 18c.
+- Ghi chú: trợ lý báo commit 542d693 (Prompt 16b) không thật sự bỏ lỗi 400 ở booking-requests; không sửa trong lượt này vì ngoài
+  phạm vi.
+- Đã kiểm tra: trợ lý chạy toàn bộ test trên CSDL test (.env.test) — 0 fail; contract-check --only 05-proposals.md trên seed mới
+  — 0 FAIL; kiểm cổng 3001 trống và chỉ dừng PID của mình. Tôi đọc kết quả và tự kiểm git diff -- server/test docs/api trống.

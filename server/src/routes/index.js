@@ -5,6 +5,8 @@ import auth from './auth.js';
 import catalogue from './catalogue.js';
 import conversations from './conversations.js';
 import schedule from './schedule.js';
+import proposals from './proposals.js';
+import bookings from './bookings.js';
 
 const api = Router();
 
@@ -13,5 +15,7 @@ api.use(auth);
 api.use(catalogue);
 api.use(conversations);
 api.use(schedule);
+api.use(proposals);
+api.use(bookings);
 
 export default api;

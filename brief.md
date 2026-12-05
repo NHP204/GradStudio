@@ -538,3 +538,17 @@ Viết test:
 Chạy file test trên CSDL trong DATABASE_URL: phải ĐỎ vì chưa có endpoint. In tên test và lý do đỏ. Không commit.
 
 ````
+
+## Prompt 18 — R2: đề xuất giờ, khách trả lời, tạo booking sau khi đồng ý
+````text
+Đọc CLAUDE.md, docs/api/README.md, docs/api/05-proposals.md, docs/api/06-bookings.md (POST /api/bookings),
+docs/pa4/po-decisions.md (A2, A3, B3, C5, C11), server/test/r2-agree.test.js.
+Làm cho mọi test trong server/test/r2-agree.test.js xanh, đúng 05-proposals.md và phần POST /api/bookings của 06-bookings.md.
+KHÔNG sửa server/test/, docs/api/, server/scripts/seed.js, server/db/schema.sql. Thấy sai: DỪNG và báo.
+Dùng lại hàm kiểm tra trùng của R1 khi đề xuất (trùng hoặc ngoài giờ → 409 kèm reasons, suggestions). Giá, cọc, còn lại do server
+tính từ gói (R3). Tạo booking không kiểm trùng (Chờ cọc chưa giữ chỗ) nhưng kiểm giờ mở cửa hiện tại (C4). Mọi thay đổi nhiều bảng
+trong một transaction. Mã p-n, GS-n theo README mục 5. Truy vấn chỉ $1…; zod; vai trò từ token.
+Chạy npm test (TOÀN BỘ) — xanh. Seed + start + node tools/contract-check.mjs --only 05-proposals.md — 0 FAIL.
+In git diff --stat và git diff -- server/test docs/api (phải TRỐNG). Liệt kê điểm bạn tự quyết. Không commit.
+
+````

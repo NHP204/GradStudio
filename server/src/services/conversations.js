@@ -127,13 +127,17 @@ function statusAfterMessage(conversation, sender) {
   return conversation.status;
 }
 
-/** Thêm tin vào hội thoại đã khoá trong tx; trả {message, conversation}. */
-async function appendMessage(tx, conversation, sender, { type, text, requestId = null, now }) {
+/**
+ * Thêm tin vào hội thoại đã khoá trong tx (cùng giao dịch với thay đổi đi kèm); trả {message, conversation}.
+ * status: trạng thái hội thoại sau tin, khi luật của endpoint quyết định (đề xuất, trả lời đề xuất);
+ * mặc định theo PO #4 (Admin trả lời lần đầu → Đang tư vấn).
+ */
+export async function appendMessage(tx, conversation, sender, { type, text, requestId = null, proposalId = null, now, status }) {
   const seq = conversation.messageSeq + 1;
   const messageId = `m-${conversation.id.slice('c-'.length)}-${seq}`;
   const ref = await insertMessage(tx, {
-    conversationId: conversation.id, seq, messageId, type, senderId: sender.id, text, now, requestId,
-    status: statusAfterMessage(conversation, sender),
+    conversationId: conversation.id, seq, messageId, type, senderId: sender.id, text, now, requestId, proposalId,
+    status: status ?? statusAfterMessage(conversation, sender),
   });
   return { message: await getMessage(tx, messageId), conversation: ref };
 }

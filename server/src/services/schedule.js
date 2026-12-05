@@ -189,9 +189,12 @@ function busyReasons(spans, busy) {
  *          withSuggestions?: boolean}} [options]
  *   ignoreBookingCode: booking đang đổi giờ / kiểm lại không tự chặn mình.
  *   checkOpeningHours: false cho lần kiểm lại khi cọc (R4, C4: chỉ xét người và phòng).
+ *   checkPeopleAndRooms: false khi tạo booking Chờ cọc 30% (chưa giữ chỗ, chỉ xét giờ mở cửa hiện tại — C4).
  * @returns {Promise<{clash: boolean, reasons: string[], suggestions: object[]}>}
  */
-export async function checkSlot(slot, { db: dbOrTx = db, ignoreBookingCode = null, checkOpeningHours = true, withSuggestions = true } = {}) {
+export async function checkSlot(slot, {
+  db: dbOrTx = db, ignoreBookingCode = null, checkOpeningHours = true, checkPeopleAndRooms = true, withSuggestions = true,
+} = {}) {
   const [busy, opening] = await Promise.all([
     listBusy(dbOrTx, slot.date, ignoreBookingCode),
     getOpeningHours(dbOrTx),
@@ -201,7 +204,7 @@ export async function checkSlot(slot, { db: dbOrTx = db, ignoreBookingCode = nul
   const reasonsAt = (start) => {
     const spans = spansAt(slot, start);
     const opened = checkOpeningHours ? openingHoursReason(spans, hours, slot.date) : null;
-    return [...(opened ? [opened] : []), ...busyReasons(spans, busy)];
+    return [...(opened ? [opened] : []), ...(checkPeopleAndRooms ? busyReasons(spans, busy) : [])];
   };
 
   const reasons = reasonsAt(minutes(slot.shootStart));

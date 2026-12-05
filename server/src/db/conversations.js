@@ -196,26 +196,31 @@ function toMessage(r) {
       extras: r.r_extras,
       note: r.r_note,
     },
-    proposal: r.p_id === null ? null : {
-      id: r.p_id,
-      conversationId: r.p_conversation_id,
-      status: r.p_status,
-      date: r.p_date,
-      shootStart: r.p_shoot_start,
-      packageId: r.p_package_id,
-      packageName: r.p_package_name,
-      extras: r.p_extras,
-      makeup: r.p_makeup_start === null ? null : {
-        start: r.p_makeup_start, end: r.p_makeup_end, staff: { id: r.p_makeup_staff_id, name: r.p_makeup_staff_name },
-      },
-      shoot: {
-        start: r.p_shoot_start, end: r.p_shoot_end,
-        staff: { id: r.p_shoot_staff_id, name: r.p_shoot_staff_name },
-        room: { id: r.p_room_id, name: r.p_room_name },
-      },
-      createdAt: toStudioIso(r.p_created_at),
-      answeredAt: toStudioIso(r.p_answered_at),
+    proposal: r.p_id === null ? null : toProposal(r),
+  };
+}
+
+/** Đối tượng proposal (05-proposals.md) từ một dòng có các cột p_… như LIST_MESSAGES. */
+export function toProposal(r) {
+  return {
+    id: r.p_id,
+    conversationId: r.p_conversation_id,
+    status: r.p_status,
+    date: r.p_date,
+    shootStart: r.p_shoot_start,
+    packageId: r.p_package_id,
+    packageName: r.p_package_name,
+    extras: r.p_extras,
+    makeup: r.p_makeup_start === null ? null : {
+      start: r.p_makeup_start, end: r.p_makeup_end, staff: { id: r.p_makeup_staff_id, name: r.p_makeup_staff_name },
     },
+    shoot: {
+      start: r.p_shoot_start, end: r.p_shoot_end,
+      staff: { id: r.p_shoot_staff_id, name: r.p_shoot_staff_name },
+      room: { id: r.p_room_id, name: r.p_room_name },
+    },
+    createdAt: toStudioIso(r.p_created_at),
+    answeredAt: toStudioIso(r.p_answered_at),
   };
 }
 
