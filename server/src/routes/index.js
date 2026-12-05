@@ -10,6 +10,7 @@ import bookings from './bookings.js';
 import payments from './payments.js';
 import reminders from './reminders.js';
 import jobs from './jobs.js';
+import photos from './photos.js';
 
 const api = Router();
 
@@ -23,5 +24,6 @@ api.use(bookings);
 api.use(payments);
 api.use(reminders);
 api.use(jobs);
+api.use(photos);
 
 export default api;

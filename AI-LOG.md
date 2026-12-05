@@ -1563,3 +1563,42 @@
   kiểm git diff -- server/src trống trước khi commit.
 - Đã kiểm tra: trợ lý chạy r5-r6-s5-photos.test.js trên CSDL test (.env.test) — đỏ 7/7, lý do 404 (chưa có endpoint ảnh);
   contract-check --only 03-conversations.md sau khi sửa câu dòng 228 — 0 FAIL; tôi đọc kết quả.
+
+## 2026-12-05 — R5, R6, S5: ảnh, chọn ảnh, link, Nhận ảnh (Prompt 26)
+
+- Công cụ: Claude CLI.
+- Yêu cầu: Prompt 26 trong brief.md — làm server/test/r5-r6-s5-photos.test.js xanh, đúng 10-photos.md; trợ lý tự kiểm và báo cáo
+  theo mẫu.
+- Giữ lại (Kept): tải ảnh, mở file ảnh, chọn ảnh, thêm link, Nhận ảnh.
+  - Upload:
+    - multer memoryStorage giới hạn UPLOAD_MAX_BYTES, quá cỡ → 413 TOO_LARGE;
+    - kiểm byte đầu JPEG/PNG trước khi ghi;
+    - tên file crypto.randomUUID() + đuôi theo loại thật; kiểm đường dẫn vẫn nằm trong UPLOAD_DIR;
+    - ghi với cờ wx (không ghi đè); ghi CSDL lỗi thì xoá file vừa ghi;
+    - kiểm quyền trước khi đọc file (nhân viên không được giao nhận 403, không phải 413).
+  - Mở file: kiểm quyền trong câu truy vấn (chủ booking, nhân viên được giao, Admin); Content-Type theo loại đã lưu; nosniff.
+  - Chọn ảnh: 1 đến giới hạn của gói, không lặp, chỉ ảnh của chính booking; danh sách đã khoá → 409. Khoá khi trả 70% đã có từ cặp
+    thanh toán (selection_locked), không sửa service thanh toán.
+  - Thêm link: chỉ khi đã trả đủ và việc Chỉnh ảnh Hoàn thành; câu 409 nêu đủ điều còn thiếu.
+  - Nhận ảnh: booking và hội thoại cùng thành Hoàn thành trong một transaction; updatedAt của hội thoại giữ nguyên (không có tin
+    mới), đúng ví dụ.
+  - Khoản 70% (A1): điều kiện việc chụp Hoàn thành và đã lưu ảnh chọn có từ cặp thanh toán; test R6 xác nhận.
+  Đồng ý các điểm trợ lý tự quyết:
+  - mã ảnh mới p- + số tiếp theo, ít nhất hai chữ số (p-41), theo README mục 5; không trùng trong cùng booking;
+  - câu thông báo hợp đồng không ghi (400 thiếu file, alt quá dài, ảnh chọn lặp, link không hợp lệ; 409 booking không Đã đặt lịch
+    hoặc đã hủy; các câu 403 theo vai trò);
+  - multer giới hạn số phần của form (1 file, 5 trường);
+  - đuôi .jpg/.png theo byte đầu, khớp ràng buộc tên file trong schema.
+- Đã sửa (Changed): không.
+- Loại bỏ (Rejected): không có.
+- Tự làm (By hand): đọc báo cáo; đối chiếu dạng mã ảnh với README mục 5; kiểm git diff -- server/test docs/api trống.
+- Ghi chú:
+  - trợ lý gửi tay thêm các ca ngoài test, đều đúng mã:
+    - JSON thay multipart → 400 fields.file;
+    - alt 201 ký tự → 400 fields.alt, không ghi file;
+    - hai file một lần → 400 fields.file;
+    - superadmin mở ảnh → 403;
+    - tải ảnh vào GS-9999 → 404.
+  - trợ lý kiểm cổng 3001 trống, chỉ dừng đúng PID 1758, seed lại CSDL app, xoá file thử tạm.
+- Đã kiểm tra: trợ lý chạy toàn bộ test trên CSDL test (.env.test) — 0 fail; contract-check --only 10-photos.md trên seed mới — 0
+  FAIL; tôi đọc kết quả và tự kiểm git diff -- server/test docs/api trống.

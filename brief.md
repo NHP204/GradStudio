@@ -755,3 +755,22 @@ TỰ KIỂM lại theo khối TỰ KIỂM của Prompt 25 (test phải ĐỎ đ�
 (kiểm cổng trống, npm run seed, npm start ở nền ghi PID, chờ /api/health 200, dừng đúng PID) → 0 FAIL, để chắc câu sửa không làm
 hỏng ví dụ. KHÔNG in nội dung .env hay .env.test. Không commit. Báo ngắn.
 ````
+
+## Prompt 26 — R5, R6, S5: tải ảnh theo byte đầu, file ảnh có kiểm quyền, chọn ảnh, link, Nhận ảnh
+````text
+Đọc CLAUDE.md, docs/api/README.md, docs/api/10-photos.md, docs/api/07-payments.md (70%), docs/pa4/po-decisions.md (A1, C8–C11),
+server/test/r5-r6-s5-photos.test.js.
+Làm cho mọi test trong server/test/r5-r6-s5-photos.test.js xanh, đúng hợp đồng 10-photos.md.
+KHÔNG sửa server/test/, docs/api/, server/scripts/seed.js, server/db/schema.sql. Thấy sai: DỪNG và báo.
+- Upload: multer memoryStorage với limits.fileSize = UPLOAD_MAX_BYTES (lỗi LIMIT_FILE_SIZE → 413 TOO_LARGE dạng lỗi chung); kiểm byte
+  đầu (JPEG FF D8 FF, PNG 89 50 4E 47 0D 0A 1A 0A) TRƯỚC khi ghi; tên file do server tạo (crypto.randomUUID + đuôi theo loại thật);
+  ghi vào UPLOAD_DIR (path.resolve, kiểm đường dẫn cuối vẫn nằm trong UPLOAD_DIR); không ghi gì khi bị từ chối.
+- File ảnh: kiểm quyền rồi res.type theo loại đã lưu, header X-Content-Type-Options: nosniff, gửi bằng đường dẫn trong UPLOAD_DIR.
+- Chọn ảnh, khoá danh sách khi trả 70% thành công (sửa service thanh toán của cặp R8 nếu cần, không sửa test), link chỉ khi trả đủ và
+  chỉnh ảnh Hoàn thành, Nhận ảnh → booking và hội thoại Hoàn thành trong một transaction.
+- Khoản remainder (07): chỉ khi việc chụp Hoàn thành và đã lưu ảnh (A1).
+Truy vấn chỉ $1…; zod; vai trò từ token; kiểm quyền sở hữu trong câu truy vấn.
+Chạy npm test (TOÀN BỘ) — xanh. Seed + start + node tools/contract-check.mjs --only 10-photos.md — 0 FAIL.
+In git diff --stat và git diff -- server/test docs/api (phải TRỐNG). Liệt kê điểm bạn tự quyết. Không commit.
+
+````
