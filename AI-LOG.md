@@ -885,3 +885,38 @@ nằm trong `<fieldset>`; avatar chữ cái đầu; tên khách dài xuống dò
     BACKEND.md mục 6 (Uploads).
 - Đã kiểm tra: git diff --stat chỉ README, 09, 10 (3 file, +264 −28); git status có thêm docs/api/fixtures/ chưa theo dõi
   (nhớ git add); [chạy node tools/contract-check.mjs và ghi kết quả].
+
+## 2026-12-05 — Hợp đồng: nhắc lịch và email (Prompt 6, 6b)
+
+- Công cụ: Claude CLI.
+- Yêu cầu: Prompt 6 và 6b trong brief.md — README, 08-reminders (PO C12, C13, PO #3, #5; rubric R9).
+- Giữ lại (Kept):
+  - Trạng thái email đổi `Lỗi gửi` → `Gửi lỗi` trong README mục 4 và 08; README ghi rõ `Đã lên lịch` gồm cả nhắc đã đến hạn
+    mà chưa tới lần chạy `npm run reminders`, `Đã gửi` chỉ một lần, `Gửi lỗi` không tự gửi lại.
+  - Nhắc tạo khi booking sang Đã đặt lịch (cọc thành công hoặc đổi giờ theo C1), hiện trong tài khoản ngay khi tạo;
+    `sendAt` = mốc sớm nhất − `reminderHoursBefore` tại lúc tạo (C13).
+  - Đến hạn khi `sendAt` ≤ APP_NOW; email gửi ở lần chạy `npm run reminders` kế tiếp; không bỏ qua vì "quá muộn"; mỗi nhắc
+    gửi đúng một lần (C12, R9). Gửi lỗi → `Gửi lỗi`, vẫn hiện trong tài khoản, là trạng thái cuối (C13).
+  - Một booking có thể có nhiều nhắc: `r-<mã>`, `r-<mã>-2`, … Đổi giờ: nhắc `Đã lên lịch` / `Gửi lỗi` sửa tại chỗ theo giờ mới
+    (nhắc giờ cũ không còn gửi); nhắc `Đã gửi` giữ nguyên và tạo nhắc mới (C12). Hủy: mọi nhắc bị xoá, không gửi (PO #3).
+  - Mục mới "Nội dung email nhắc lịch": mã booking, giờ của mốc sớm nhất, địa điểm "GradStudio, <tên phòng chụp> —
+    <STUDIO_ADDRESS>"; email mẫu cho GS-1024 trong khối `text` (contract-check không gửi). Ghi tên biến SMTP_HOST, SMTP_PORT,
+    SMTP_USER, SMTP_PASS, MAIL_FROM — không có giá trị.
+  - Ví dụ GET /api/reminders giữ nguyên (id, trạng thái vẫn đúng).
+- Đã sửa (Changed):
+  - Prompt 6: trợ lý dừng trước khi sửa, báo thiếu thông tin — R9 đòi email nêu địa điểm nhưng hợp đồng, CLAUDE.md, brief.md
+    không có địa chỉ studio, chỉ có tên phòng. Đưa 3 cách: biến môi trường STUDIO_ADDRESS; thêm vào cài đặt (phải sửa 11);
+    chỉ ghi tên phòng.
+  - Prompt 6b: tôi chọn biến môi trường STUDIO_ADDRESS (server/.env.example ở bước dựng server), giá trị mẫu là địa chỉ giả
+    ghi rõ "(địa chỉ mẫu)", không dùng địa chỉ thật của tổ chức nào; đồng ý 7 điểm trợ lý đề xuất tự quyết.
+- Loại bỏ (Rejected): không có.
+- Tự làm (By hand): chốt địa điểm ở Prompt 6b.
+- Ghi chú:
+  - Trợ lý tự quyết thêm: tên phòng trong địa điểm là phòng chụp (`shoot.room.name`) kể cả khi mốc sớm nhất là makeup
+    (việc makeup chỉ ghi "Phòng makeup"); email mẫu ghi thêm giờ chụp.
+  - Quyết định của nhóm (không phải nguyên văn PO): cách đặt id nhắc, sửa tại chỗ khi đổi giờ, `Gửi lỗi` là trạng thái cuối,
+    nguồn địa chỉ STUDIO_ADDRESS — ghi vào BACKEND.md mục 8 (Payments and reminders).
+  - Còn lại cho bước client: client/src/statuses.js và client/dist vẫn dùng "Lỗi gửi". AI-LOG và docs/pa4/po-decisions.md giữ
+    nguyên chữ cũ (nhật ký, nguyên văn PO).
+- Đã kiểm tra: git diff --stat chỉ docs/api/README.md và 08-reminders.md (+ brief.md do tôi tự sửa); tìm "Lỗi gửi" trong docs/api
+  chỉ còn ở dòng ## Changes ghi việc đổi tên; không có giá trị bí mật, chỉ tên biến; [chạy node tools/contract-check.mjs và ghi kết quả].

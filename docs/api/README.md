@@ -130,9 +130,9 @@ Chỉ các bước trên đổi trạng thái booking: `Chờ cọc 30%` → `Đ
 
 | Giá trị | Khi nào |
 |---|---|
-| `Đã lên lịch` | nhắc lịch đã tạo, chưa tới `sendAt` |
-| `Đã gửi` | email đã gửi đi |
-| `Lỗi gửi` | gửi email không thành công |
+| `Đã lên lịch` | nhắc lịch đã tạo, hiện trong tài khoản, email chưa gửi — kể cả khi `sendAt` đã qua mà chưa tới lần chạy `npm run reminders` kế tiếp (C12) |
+| `Đã gửi` | email đã gửi đi; mỗi nhắc gửi đúng một lần (R9) |
+| `Gửi lỗi` | gửi email không thành công; nhắc vẫn hiện trong tài khoản, không tự gửi lại (C13) |
 
 ## 5. Thứ tự file
 
@@ -190,3 +190,4 @@ Chỉ các bước trên đổi trạng thái booking: `Chờ cọc 30%` → `Đ
 - 2026-12-05 — Mục 3: thêm mã lỗi `TOO_LARGE` → `413 Payload Too Large` (upload ảnh quá 5 MB, `fields.file`). Lý do: rubric PA#4 S5 (413 hoặc 400); quyết định của nhóm (đã chốt) dùng mã riêng.
 - 2026-12-05 — Mục 4, Booking: ghi rõ các bước đổi trạng thái hợp lệ (cọc / đổi giờ C1, Nhận ảnh khi đã trả đủ và có link), điều kiện trả 70% và thêm link; mọi bước nhảy khác → `409`. Lý do: rubric PA#4 R6; PO PA#4 A1, C1, C11.
 - 2026-12-05 — Mục 6: thêm `GET /api/bookings/:code/photos/:photoId/file` (customer chủ, staff được giao, admin); 32 → 33 endpoint. Lý do: rubric PA#4 S4, S5 (file ảnh chỉ người được phép mở, luôn trả kiểu ảnh).
+- 2026-12-05 — Mục 4, *Email nhắc lịch*: đổi `Lỗi gửi` → `Gửi lỗi`; `Đã lên lịch` gồm cả nhắc đã đến hạn mà chưa tới lần chạy `npm run reminders` kế tiếp; `Đã gửi` chỉ một lần; `Gửi lỗi` không tự gửi lại. Lý do: PO PA#4 C12, C13; rubric R9.

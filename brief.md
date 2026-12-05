@@ -217,3 +217,29 @@ blob, việc chỉnh ảnh chuyển ngược trừ khi đã có link, ví dụ 4
 ../../index.js → 201, lưu dưới tên server tạo; dùng {{file:anh.png:2KB}} kèm filename=../../index.js trong -F.
 Mỗi file sửa có dòng ## Changes. In git diff --stat. Không commit.
 ````
+
+## Prompt 6 — Hợp đồng: nhắc lịch, tính lại khi đổi giờ, trạng thái "Gửi lỗi"
+````text
+Đọc CLAUDE.md, docs/api/ (tất cả), docs/pa3/po-decisions.md, docs/pa4/po-decisions.md, docs/pa4/rubric.pdf.
+Chỉ sửa các file nêu dưới đây. KHÔNG sửa mock/, client/, server/. Không ghi giá trị bí mật nào, chỉ tên biến.
+Mỗi file sửa: thêm dòng vào "## Changes" — ngày, thay đổi gì, vì sao (trích mã quyết định, vd. "PO PA#4 C2").
+Nếu hai quyết định mâu thuẫn hoặc thiếu thông tin: DỪNG và liệt kê cho tôi, không tự chọn.
+Cuối cùng in git diff --stat và danh sách điểm bạn tự quyết. Không commit.
+Sửa docs/api/README.md, 08-reminders.md.
+1. Trạng thái email: "Đã lên lịch", "Đã gửi", "Gửi lỗi" (đổi "Lỗi gửi" → "Gửi lỗi" ở mọi nơi) (C13).
+2. Nhắc tạo khi booking sang Đã đặt lịch, thời điểm = mốc sớm nhất − reminderHoursBefore lúc tạo (C13).
+   Đến hạn khi thời điểm nhắc đã tới hoặc đã qua (so với APP_NOW); email gửi ở lần chạy npm run reminders kế tiếp; mỗi nhắc
+   gửi một lần; không bỏ qua vì "quá muộn" (C12). Nhắc hiện trong tài khoản ngay khi tạo.
+3. Đổi giờ: nhắc cũ chưa gửi bị thay (không gửi nữa); nhắc cũ đã gửi → tạo nhắc mới theo giờ mới (C12).
+4. Booking hủy: không gửi nhắc (PO #3). Gửi lỗi: hiện "Gửi lỗi" trong tài khoản; không bắt buộc gửi lại; không gửi trùng
+   nhắc đã gửi (C13).
+5. Email nêu mã booking, giờ, địa điểm (R9).
+````
+## Prompt 6b — Chốt các điểm của Prompt 6
+````text
+Chọn (a): địa điểm = "GradStudio, <tên phòng> — <STUDIO_ADDRESS>". Ghi trong 08-reminders.md rằng địa chỉ lấy từ biến môi trường
+STUDIO_ADDRESS (server/.env.example sẽ có biến này ở bước dựng server; giá trị mẫu là địa chỉ giả, ghi rõ "địa chỉ mẫu",
+vd. "12 Đường Số 1, Quận 5, TP. Hồ Chí Minh (địa chỉ mẫu)" — không dùng địa chỉ thật của tổ chức nào).
+Mẫu email nêu mã booking, giờ của mốc sớm nhất, địa điểm.
+Đồng ý các điểm 1–7. Mỗi file sửa có dòng ## Changes. In git diff --stat. Không commit.
+````
