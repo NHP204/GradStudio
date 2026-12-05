@@ -1473,3 +1473,32 @@ nằm trong `<fieldset>`; avatar chữ cái đầu; tên khách dài xuống dò
 - Đã kiểm tra:
   - 22b: trợ lý chạy auth.test.js — test mới đỏ (tiến trình không thoát), 7 test cũ xanh;
   - 22c: trợ lý chạy toàn bộ test 0 fail, contract-check --only 07-payments.md 0 FAIL; tôi đọc kết quả.
+
+## 2026-12-05 — Test: JOB việc của mình, đổi trạng thái, khoá; S4 việc (Prompt 23)
+
+- Công cụ: Claude CLI.
+- Yêu cầu: Prompt 23 trong brief.md — chỉ viết server/test/jobs.test.js; trợ lý tự chạy test và báo cáo theo mẫu.
+- Giữ lại (Kept): 5 test:
+  - JOB staff see their own jobs;
+  - JOB status changes in any order;
+  - JOB locks;
+  - JOB cancelled booking;
+  - S4 jobs belong to their staff.
+  Giá trị chép từ ví dụ 09-jobs.md:
+  - danh sách việc của Mai và Tuấn (ngày, giờ, nơi, khách, ghi chú, trạng thái);
+  - câu lỗi: trạng thái lạ (400), việc chụp GS-1020 đã khoá (409), chưa chỉnh ảnh được (409), việc của người khác (403), khách
+    xem việc (403).
+  Thêm ngoài yêu cầu:
+  - test 1: Hà (staff3) chỉ thấy việc của mình <bổ sung từ báo cáo>;
+  - test 3: việc chỉnh ảnh GS-1020 (đã lưu ảnh chọn, đã trả 70%, chưa có link) đổi được → 200;
+  - test 5:
+    - Tuấn sửa việc makeup của Mai → 403; việc không có → 404;
+    - Admin xem GET /api/jobs → 403; khách sửa việc → 403;
+    - không token → 401 cho cả GET và PATCH;
+    - việc của Tuấn không đổi sau các lần bị từ chối.
+- Đã sửa (Changed): ba chỗ trong Prompt 23 không làm đúng nguyên văn được vì hợp đồng và seed:
+  - GS-1020 không có makeup (không có dịch vụ thêm) — test 3 chỉ kiểm khoá việc chụp GS-1020, đúng ví dụ 409;
+  - chưa có endpoint thêm link — bỏ ý "chỉnh ảnh GS-1020 bị khoá sau khi có link", có chú thích trong test; tôi chuyển ca này vào
+    Prompt 25;
+  - GS-1022 chưa có việc — test 4 vẫn hủy GS-1022 và kiểm không có việc nào; hủy thêm GS-1023 (3 việc) để kiểm việc vẫn hiện, ghi
+    chú bắt đầu "Booking đã hủy — ", trạng thái giữ nguyên, cập nhật → 409 "Booking GS-1023 đã

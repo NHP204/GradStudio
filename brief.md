@@ -677,3 +677,25 @@ node --env-file=.env --env-file=.env.test --test --test-concurrency=1 test/*.tes
 npm run seed, npm start ở nền ghi PID, chờ /api/health 200, node tools/contract-check.mjs --only 07-payments.md → 0 FAIL, dừng đúng
 PID đó. Không commit. Báo ngắn: file sửa, kết quả từng lệnh.
 ````
+
+## Prompt 23 — Test: JOB việc của mình, đổi trạng thái, khoá; S4 việc (red)
+````text
+Đọc CLAUDE.md, docs/api/README.md (mục 3, 4, 5), docs/api/09-jobs.md, docs/pa3/po-decisions.md (số 2), docs/pa4/po-decisions.md (C8, C11),
+docs/pa4/rubric.pdf (S4), server/test/helpers.js.
+CHỈ tạo server/test/jobs.test.js. KHÔNG sửa server/src/, server/scripts/, server/db/, docs/api/, helpers.js
+(cần helper mới thì DỪNG và báo). Supertest, tên test bắt đầu bằng mã, mỗi test có request phải thành công, tự seed lại,
+không .skip/.only/todo, giá trị từ hợp đồng.
+
+Viết test:
+1. "JOB staff see their own jobs": mai GET /api/jobs có j-1023-makeup; tuan có j-1023-shoot, j-1023-edit; mỗi việc có ngày, giờ, nơi, khách.
+2. "JOB status changes in any order": tuan chuyển j-1023-shoot Hoàn thành → Chưa bắt đầu → Hoàn thành (C8); booking GS-1023 vẫn
+   Đã đặt lịch (PO #2); trạng thái lạ → 400.
+3. "JOB locks": việc chụp và makeup của GS-1020 (đã trả 70%) → 409; việc chỉnh ảnh GS-1023 sang Đang làm khi chưa trả 70% → 409 (C11);
+   (sau khi thao thêm link cho GS-1020 — nếu endpoint chưa có thì bỏ ý này và ghi chú cho cặp ảnh) việc chỉnh ảnh GS-1020 → 409.
+4. "JOB cancelled booking": thao hủy GS-1022 → việc của GS-1022 (nếu có) hiện "Booking đã hủy", cập nhật → 409.
+5. "S4 jobs belong to their staff": staff3 GET /api/jobs không có việc GS-1023; staff3 PATCH j-1023-shoot → 403/404, không đổi;
+   linh GET /api/jobs → 403; không token → 401.
+
+Chạy file test trên CSDL trong DATABASE_URL: phải ĐỎ vì chưa có endpoint. In tên test và lý do đỏ. Không commit.
+
+````
