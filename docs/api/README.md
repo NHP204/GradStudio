@@ -154,10 +154,11 @@ Dữ liệu ban đầu dùng trong các ví dụ: GS-1020…GS-1023, các hội 
 
 ## 6. Bảng endpoint
 
-33 endpoint. "chủ" = chỉ khách là chủ hội thoại / booking của tài nguyên đó.
+34 endpoint. "chủ" = chỉ khách là chủ hội thoại / booking của tài nguyên đó.
 
 | Method | Path | Vai trò | Bước | File |
 |---|---|---|---|---|
+| `GET` | `/api/health` | Khách vãng lai (không cần token; dùng để kiểm server đã chạy) | — | [README.md](README.md) mục 7 |
 | `POST` | `/api/auth/login` | Khách vãng lai | G2 | [01-auth.md](01-auth.md) |
 | `GET` | `/api/auth/me` | customer, admin, staff, superadmin | G2 | [01-auth.md](01-auth.md) |
 | `GET` | `/api/catalogue` | Khách vãng lai | G1 | [02-catalogue.md](02-catalogue.md) |
@@ -192,6 +193,37 @@ Dữ liệu ban đầu dùng trong các ví dụ: GS-1020…GS-1023, các hội 
 | `GET` | `/api/settings` | superadmin | G11 | [11-admin.md](11-admin.md) |
 | `PUT` | `/api/settings` | superadmin | G11 | [11-admin.md](11-admin.md) |
 
+## 7. Kiểm tra server
+
+### GET /api/health
+
+Cho biết server đã chạy và kết nối được CSDL. Script chấm chạy từng file trên seed mới gọi endpoint này để chờ server sẵn sàng sau khi khởi động lại.
+
+**Ai được gọi:** mọi người, không cần `Authorization`.
+
+**Tham số:** không có. **Body:** không có.
+
+**Thành công — `200 OK`:** `{"status": "ok"}`.
+
+**Lỗi:**
+
+| HTTP | `code` | Khi nào | `fields` |
+|---|---|---|---|
+| 500 | `SERVER` | server chạy nhưng không kết nối được CSDL | `{}` |
+
+### Ví dụ: server đã chạy
+
+```http
+GET /api/health
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+{"status": "ok"}
+```
+
 ## Changes
 
 - 2026-11-24 — Bảng endpoint: thêm 10 dòng cho các endpoint đã mô tả trong 02–05 và `POST /api/bookings`. Lý do: contract-check FAIL mọi ví dụ có endpoint không nằm trong bảng. Chưa có front end gọi các endpoint này.
@@ -207,3 +239,4 @@ Dữ liệu ban đầu dùng trong các ví dụ: GS-1020…GS-1023, các hội 
 - 2026-12-05 — Mục 4, *Email nhắc lịch*: đổi `Lỗi gửi` → `Gửi lỗi`; `Đã lên lịch` gồm cả nhắc đã đến hạn mà chưa tới lần chạy `npm run reminders` kế tiếp; `Đã gửi` chỉ một lần; `Gửi lỗi` không tự gửi lại. Lý do: PO PA#4 C12, C13; rubric R9.
 - 2026-12-05 — Mục 5: ghi rõ máy chấm seed lại và khởi động lại server trước mỗi file, mỗi file tự tạo trạng thái thiếu qua API ở đầu file; mã do máy chủ tạo trên seed mới (đề xuất bắt đầu `p-1`, booking mới `GS-1024`, lần thanh toán `PAY-1`, `id` việc `j-<số>-…`); seed không có đề xuất và lần thanh toán nào. Lý do: rubric PA#4 (chấm mỗi file trên seed mới; bước chỉ cổng tạo được thể hiện bằng lần bị từ chối).
 - 2026-12-05 — Mục 5: thêm quy ước `id` tin nhắn (`m-<x>-<số tiếp theo>`), yêu cầu đặt chụp (`br-1`…), ảnh tải lên, Admin mới; ghi rõ giá trị trong khối answer là của file chạy một mình trên seed mới, giá trị không đoán chắc được ghi `…`. Lý do: rubric PA#4 (seed lại trước mỗi file; ví dụ phải đúng câu trả lời của server).
+- 2026-12-05 — Mục 6: thêm `GET /api/health` (Khách vãng lai, không cần token) — endpoint kiểm tra server đã chạy, để script chạy từng file trên seed mới chờ server sẵn sàng sau khi khởi động lại; 33 → 34 endpoint. Thêm mục 7 *Kiểm tra server* với ví dụ `GET /api/health` → `200` `{"status": "ok"}` (đúng body server trả). Lý do: rubric PA#4 — máy chấm seed lại và khởi động lại server trước mỗi file.
