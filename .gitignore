@@ -4,5 +4,6 @@ mock-log.txt
 test-results/
 
 server/.env
+server/.env.test
 server/uploads/
 marking.env
