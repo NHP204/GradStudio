@@ -876,3 +876,23 @@ Viết test:
 Chạy file test trên CSDL trong DATABASE_URL: phải ĐỎ vì chưa có endpoint. In tên test và lý do đỏ. Không commit.
 
 ````
+
+## Prompt 30 — ADMIN: tài khoản admin, cài đặt hệ thống
+````text
+Đọc CLAUDE.md, docs/api/README.md, docs/api/11-admin.md, docs/pa4/po-decisions.md (C4, C13), server/test/admin.test.js.
+Làm cho mọi test trong server/test/admin.test.js xanh, đúng hợp đồng 11-admin.md.
+KHÔNG sửa server/test/, docs/api/, server/scripts/seed.js, server/db/schema.sql. Thấy sai: DỪNG và báo.
+Mật khẩu băm bằng bcryptjs; vai trò của tài khoản mới luôn là admin, bỏ qua role trong body; zod với khoá lỗi có dấu chấm theo hợp đồng.
+Truy vấn chỉ $1…; vai trò từ token.
+Chạy npm test (TOÀN BỘ) — xanh. Seed + start + node tools/contract-check.mjs --only 11-admin.md — 0 FAIL.
+In git diff --stat và git diff -- server/test docs/api (phải TRỐNG). Liệt kê điểm bạn tự quyết. Không commit.
+
+````
+
+## Prompt 30b 
+````text
+Đăng nhập phải khớp cách lưu email: POST /api/auth/login chuyển email sang chữ thường trước khi tra (giống services/admin.js).
+Gửi tay: superadmin tạo admin với email "Quan@GradStudio.test" → đăng nhập bằng "Quan@GradStudio.test" và bằng
+"quan@gradstudio.test" đều 200. KHÔNG sửa server/test/, docs/api/, seed, schema. Chạy toàn bộ test với --env-file=.env.test → 0 fail.
+Seed lại CSDL app nếu đã thử trên đó. KHÔNG in nội dung .env hay .env.test. Không commit. Báo ngắn.
+````

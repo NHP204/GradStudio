@@ -1730,3 +1730,39 @@
   - xác nhận lệnh test chỉ dùng --env-file=.env.test.
 - Đã kiểm tra: trợ lý chạy admin.test.js với --env-file=.env.test (CSDL gradstudio_test) — đỏ 4/4, lý do 404 (chưa có
   /api/admins, /api/settings); tôi đọc kết quả.
+
+## 2026-12-06 — ADMIN: tài khoản admin, cài đặt hệ thống (Prompt 30, 30b)
+
+- Công cụ: Claude CLI.
+- Yêu cầu: Prompt 30 trong brief.md — làm server/test/admin.test.js xanh, đúng 11-admin.md; trợ lý tự kiểm và báo cáo theo mẫu.
+  Prompt 30b — kiểm đăng nhập có khớp cách lưu email chữ thường không.
+- Giữ lại (Kept): GET /api/admins, POST /api/admins, GET /api/settings, PUT /api/settings. Đồng ý các điểm trợ lý tự quyết:
+  - trùng id khác email (quan@gradstudio.test và quan@khac.test cùng ra u-quan) → 409 "Đã có tài khoản mã u-quan, hãy dùng email
+    khác." (hợp đồng không ghi);
+  - hai lần tạo cùng lúc do ràng buộc UNIQUE/khoá chính quyết định, lỗi 23505 đổi thành 409;
+  - câu 403 của /api/settings "Chỉ Superadmin xem và đổi cài đặt hệ thống." (hợp đồng chỉ có câu 403 cho /api/admins);
+  - câu lỗi tự viết cho openingHours (thiếu, thiếu một khung, sai dạng HH:MM); email và mật khẩu sai kiểu dùng lại câu đăng nhập;
+  - một câu cho mọi lỗi của name và reminderHoursBefore, đúng câu hợp đồng; mật khẩu thiếu dùng câu "Mật khẩu tối thiểu 8 ký tự.";
+  - reminderHoursBefore phải là số JSON, "24" dạng chuỗi → 400;
+  - email chuyển chữ thường trước khi kiểm trùng và lưu;
+  - admin mới: full_name = name, note NULL;
+  - bcrypt 10 vòng như seed, hằng số khai báo riêng trong services/admin.js.
+- Đã sửa (Changed): không. 30b xác nhận routes/auth.js đã bỏ khoảng trắng hai đầu và chuyển email sang chữ thường trước khi tra
+  (có từ Prompt 10), nên admin tạo bằng email có chữ hoa vẫn đăng nhập được.
+- Loại bỏ (Rejected): không có.
+- Tự làm (By hand):
+  - đọc báo cáo; nghĩ ra ca email có chữ hoa (lưu chữ thường nhưng có thể so nguyên văn khi đăng nhập) và yêu cầu kiểm (30b);
+  - chép server/.env thành server/.env.test bản đủ biến (chỉ đổi DATABASE_URL), tự chạy toàn bộ test với --env-file=.env.test
+    → <65/65>;
+  - kiểm git diff -- server/test docs/api trống.
+- Ghi chú:
+  - trước bước này, server/.env.test chỉ có DATABASE_URL. Ở 30, 30b trợ lý đọc DATABASE_URL từ .env.test vào môi trường tiến
+    trình rồi chạy với --env-file=.env, và đã kiểm CSDL test khác CSDL app.
+  - Kết quả chạy ở Prompt 29 có thể không phải đỏ vì 404 như mục 29 ghi, mà vì server dừng do thiếu JWT_SECRET. Commit đỏ của
+    Prompt 29 vẫn hợp lệ vì khi đó endpoint admin chưa có.
+- Đã kiểm tra:
+  - trợ lý chạy toàn bộ test trên CSDL test — 65/65 pass;
+  - contract-check --only 11-admin.md trên seed mới — 0 FAIL;
+  - 30b gửi tay trên CSDL app (đã seed lại): tạo admin "Quan@GradStudio.test" → 201, lưu quan@gradstudio.test; đăng nhập bằng
+    "Quan@GradStudio.test", "quan@gradstudio.test", " QUAN@gradstudio.TEST " đều 200;
+  - tôi tự chạy toàn bộ test với --env-file=.env.test sau khi sửa .env.test.

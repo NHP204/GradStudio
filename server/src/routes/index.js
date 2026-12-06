@@ -11,6 +11,8 @@ import payments from './payments.js';
 import reminders from './reminders.js';
 import jobs from './jobs.js';
 import photos from './photos.js';
+import admins from './admins.js';
+import settings from './settings.js';
 
 const api = Router();
 
@@ -25,5 +27,7 @@ api.use(payments);
 api.use(reminders);
 api.use(jobs);
 api.use(photos);
+api.use(admins);
+api.use(settings);
 
 export default api;
