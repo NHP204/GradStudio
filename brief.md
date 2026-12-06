@@ -936,3 +936,37 @@ FAIL chỉ vì trạng thái từ file trước, kiểm lại bằng --only từ
 In git diff --stat và git diff -- server/test docs/api (phải TRỐNG). Liệt kê điểm bạn tự quyết. Không commit.
 
 ````
+
+## Prompt 33 — Khảo sát front end so với server thật
+
+````text
+Đọc CLAUDE.md, FRONTEND.md, docs/api/README.md và mục ## Changes của mọi file docs/api/*.md (các thay đổi từ PA#3 sang PA#4),
+docs/pa4/po-decisions.md, docs/pa4/rubric.pdf (phần front end / luồng), toàn bộ client/ (src, cấu hình build, package.json),
+server/src/config.js, server/.env.example.
+KHÔNG sửa file nào. Chỉ đọc và báo.
+
+Báo theo đúng các mục:
+1. Cách client gọi API hiện nay: file nào, địa chỉ gốc lấy từ đâu (biến môi trường, proxy, cứng), token lưu ở đâu, xử lý lỗi thế
+   nào, đang trỏ tới mock hay server.
+2. Cách chạy client cùng server thật: cổng của client (dev, preview), có cần CORS_ORIGIN hay proxy của công cụ build không;
+   VNP_RETURN_URL phải trỏ tới đâu để VNPay quay về trang kết quả của client. Đề xuất MỘT cách, nêu lý do.
+3. Bảng "việc phải sửa" — mỗi dòng: màn/route, file, hiện làm gì, hợp đồng PA#4 yêu cầu gì, dòng hợp đồng. Ít nhất soát:
+   - VNPay: tạo lần thanh toán trả redirectUrl → chuyển hướng; trang /thanh-toan/ket-qua gửi query lên POST /api/payments/vnpay-return
+     rồi hiện kết quả; bỏ POST /api/payments/:id/result và /test-payment;
+   - 401 → về đăng nhập kèm thông báo, giữ trang định quay lại nếu FRONTEND.md có quy định;
+   - ảnh: GET /api/bookings/:code/photos/:photoId/file cần token → tải bằng fetch thành blob, hiện bằng object URL, thu hồi khi rời màn;
+   - POST /api/messages từ trang dịch vụ (không gửi conversationId); hiện hội thoại mà server trả về;
+   - đề xuất "Đã thay thế"; 409 đề xuất, đổi giờ, tạo booking hiện reasons + suggestions;
+   - tạo booking: 3 ô chọn makeupStaffId, shootStaffId (theo đề xuất), editStaffId (thợ chụp bất kỳ) và roomId;
+   - nút bị khoá kèm lý do (đổi giờ, hủy, thanh toán, chọn ảnh, thêm link, Nhận ảnh) theo điều kiện hợp đồng;
+   - việc của booking đã hủy hiện "Booking đã hủy";
+   - trạng thái nhắc "Gửi lỗi" (thay "Lỗi gửi" trong statuses.js và mọi chỗ khác);
+   - cài đặt: giờ mở cửa tách ngày thường / cuối tuần;
+   - FRONTEND.md: mục Routes còn "bao" → customer2; tài khoản demo; cách chạy với server thật.
+   Thêm mọi chỗ khác bạn thấy lệch (tên trường, mã lỗi, trạng thái).
+4. Chia bảng ở mục 3 vào Prompt 34–38 theo kế hoạch: 34 lớp API + 401 + lỗi + ảnh blob + bỏ /test-payment; 35 VNPay; 36 hội thoại,
+   đề xuất, tạo booking; 37 việc, ảnh, nhắc, Admin, cài đặt; 38 FRONTEND.md + dist. Việc nào không vừa thì nói.
+5. Mock server của PA#3: giữ hay bỏ, ảnh hưởng gì tới FRONTEND.md và contract-check. Đề xuất.
+6. CẦN TÔI QUYẾT: đánh số, mỗi mục có các phương án và phương án bạn đề xuất.
+Không chạy server, không commit.
+````

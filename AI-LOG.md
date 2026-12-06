@@ -1836,3 +1836,24 @@
 - Ghi chú: trợ lý thử CORS_ORIGIN với *, http://localhost:4173/, localhost:4173 → server dừng; http://localhost:4173 → nhận.
 - Đã kiểm tra: trợ lý chạy toàn bộ test với --env-file=.env.test — <x/x>, 0 fail; contract-check toàn bộ — <kết quả>; tôi đọc kết
   quả và tự kiểm git diff -- server/test docs/api trống.
+
+ ## 2026-12-06 — Khảo sát front end PA#3 so với server PA#4 (Prompt 33)
+
+- Công cụ: Claude CLI.
+- Yêu cầu: Prompt 33 trong brief.md — đọc client/, hợp đồng, rubric; báo cách gọi API, cách chạy với server thật, bảng việc phải
+  sửa, chia việc vào Prompt 34–38, câu hỏi cần quyết. Không sửa file.
+- Giữ lại (Kept): bảng việc phải sửa và cách chia; 13 đề xuất của trợ lý, cụ thể:
+  - /thanh-toan/ket-qua công khai; ở lại trang kết quả, bỏ ?payment= và PaymentResult;
+  - 401 qua AuthContext + state.notice; /chat và /chat/:id; ô chat trên /;
+  - form tạo booking: makeup, thợ chụp, phòng chỉ đọc theo đề xuất, người chỉnh ảnh là ô chọn (thợ chụp), body vẫn đủ 4 trường;
+  - nút khoá theo dữ liệu đang có (kể cả payments nếu booking trả về), còn lại hiện 409 của server cạnh nút;
+  - ảnh tải lười bằng IntersectionObserver; giữ mock kèm ghi chú;
+  - client/dist không bị .gitignore; preview cổng 4173 strictPort; tách Prompt 36 thành 36a/36b.
+- Đã sửa (Changed): thêm vào đề xuất mục 6 là body vẫn gửi đủ 4 trường; mục 7 dùng mảng payments của booking nếu có.
+- Loại bỏ (Rejected):
+  - sửa hợp đồng để thêm trường trạng thái việc chụp và hạn thanh toán (mục 7b) — không cần, vì rubric chấm hiện lý do của server;
+  - tự chuyển về /bookings/:code?payment= như PA#3 (mục 2b).
+- Tự làm (By hand): quyết định 13 mục cần quyết (cùng Claude cuộc trò chuyện hướng dẫn).
+- Ghi chú: các dòng cũ trong hợp đồng (README:146 về token, các dòng MOCK_MODE) sửa riêng ở Prompt 33b; font không dùng dọn ở
+  Prompt 38.
+- Đã kiểm tra: không có thay đổi code; tôi đọc báo cáo khảo sát.
