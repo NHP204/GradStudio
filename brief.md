@@ -855,3 +855,24 @@ KHÔNG in nội dung .env hay .env.test.
 5. Dừng đúng PID; npm run seed lại; xoá script tạm. Không commit.
 Báo ngắn từng bước và git diff --stat.
 ````
+
+## Prompt 29 — Test: ADMIN tài khoản admin, cài đặt; S4 superadmin (red)
+````text
+Đọc CLAUDE.md, docs/api/README.md (mục 3, 4, 5), docs/api/11-admin.md, docs/pa3/po-decisions.md (số 1), docs/pa4/po-decisions.md
+(C4, C13), docs/pa4/rubric.pdf (tiêu chí 5, S4), server/test/helpers.js.
+CHỈ tạo server/test/admin.test.js. KHÔNG sửa server/src/, server/scripts/, server/db/, docs/api/, helpers.js
+(cần helper mới thì DỪNG và báo). Supertest, tên test bắt đầu bằng mã, mỗi test có request phải thành công, tự seed lại,
+không .skip/.only/todo, giá trị từ hợp đồng.
+
+Viết test:
+1. "ADMIN accounts": superadmin GET /api/admins có thao; tạo admin mới → 201, đăng nhập được ngay với vai trò admin; gửi kèm
+   "role":"superadmin" → tài khoản mới vẫn là admin; email trùng → 409; thiếu tên và mật khẩu ngắn → 400 fields.name, fields.password;
+   mật khẩu mới không lưu dạng chữ.
+2. "ADMIN settings": superadmin đọc cài đặt (weekday 08:00–20:00, weekend 07:30–20:00, 24 giờ); cập nhật weekend đóng 21:00 → 200;
+   weekday đóng trước mở → 400 fields["openingHours.weekday"]; reminderHoursBefore 0 → 400.
+3. "ADMIN reminder setting applies to new reminders only": đổi reminderHoursBefore 48 → nhắc đã có giữ sendAt cũ (C13).
+4. "S4 superadmin endpoints": thao tạo admin → 403, đổi cài đặt → 403, cài đặt không đổi; linh → 403; không token → 401.
+
+Chạy file test trên CSDL trong DATABASE_URL: phải ĐỎ vì chưa có endpoint. In tên test và lý do đỏ. Không commit.
+
+````

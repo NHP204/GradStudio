@@ -1663,4 +1663,70 @@
 - Đã sửa (Changed): khi SMTP từ chối kết nối, last_error bị ghi là chuỗi rỗng vì lỗi của nodemailer không có message. Trợ lý phát
   hiện ở 28b, tôi yêu cầu sửa ở 28c (lưu err.code khi message rỗng).
 - Loại bỏ (Rejected): lệnh test --env-file=.env --env-file=.env.test (tôi đưa ra từ Prompt 17) — không chạy trên CSDL test; thay
-  bằng chỉ --env-file=.env.test, với
+  bằng chỉ --env-file=.env.test, với .env.test là bản đủ biến (28d).
+- Tự làm (By hand):
+  - tải và chạy Mailpit ngoài repo; đặt SMTP_HOST=localhost, SMTP_PORT=1025 trong server/.env;
+  - tạo server/.env.test (bản sao .env, đổi DATABASE_URL sang gradstudio_test); thêm .env.test vào .gitignore và commit riêng
+    trước khi commit cặp này;
+  - mở http://localhost:8025 xem thư nhắc GS-1024 tới linh@gradstudio.test;
+  - kiểm git status không có .env.test; kiểm git diff -- server/test docs/api trống.
+- Ghi chú:
+  - ĐÍNH CHÍNH: từ Prompt 17 đến 28c, các dòng "trợ lý chạy … trên CSDL test (.env.test)" trong AI-LOG là không đúng.
+    server/.env.test chỉ được tạo ở 28c, và lệnh --env-file=.env --env-file=.env.test vẫn dùng CSDL app vì Node 22 không cho file
+    sau ghi đè biến file trước đã đặt (trợ lý phát hiện). Test đã chạy trên CSDL app gradstudio; dữ liệu app bị seed lại nhiều
+    lần, không ảnh hưởng vì seed xác định. Sửa ở 28d. Prompt 9–16 không bị ảnh hưởng vì DATABASE_URL đặt trong môi trường tiến
+    trình.
+  - Lần kiểm 28b đầu tiên Mailpit chưa cài, nhắc r-GS-1024 thành Gửi lỗi; đã cài Mailpit, seed lại và kiểm lại ở 28c.
+  - Trợ lý báo server/.env.test hiện ở trạng thái ?? (chưa bị git bỏ qua); đã thêm vào .gitignore trước khi commit.
+  - Mọi script tạo nhắc đến hạn để ngoài repo và đã xoá; trợ lý chỉ dừng đúng PID của mình (5424, 15044) và seed lại CSDL app sau
+    mỗi lần thử.
+- Đã kiểm tra:
+  - 28: npm run reminders trên seed → gửi 0, lỗi 0, mã thoát 0 (seed không có nhắc đến hạn);
+  - 28b: contract-check --only 08-reminders.md trên seed mới 6/6, 0 FAIL;
+  - 28c:
+    - toàn bộ test 61/61 pass (vẫn trên CSDL app);
+    - npm run reminders lần 1 gửi 1 thư tới linh@gradstudio.test qua Mailpit, tiêu đề "GradStudio nhắc lịch GS-1024 — Makeup 13:00
+      · 24/10/2026", nội dung có giờ chụp 14:00–16:00 và "GradStudio, Phòng B — 12 Đường Số 1, Quận 5, TP. Hồ Chí Minh (địa chỉ
+      mẫu)"; lần 2 gửi 0 thư, Mailpit vẫn 1 thư; GET /api/reminders → r-GS-1024 Đã gửi;
+    - SMTP_PORT=1 đặt trong môi trường tiến trình: gửi 0, lỗi 1; nhắc Gửi lỗi, last_error = ESOCKET, không có trong
+      GET /api/reminders;
+  - 28d: toàn bộ test trên gradstudio_test <x/x> pass; CSDL app không đổi sau khi chạy test;
+  - tôi đọc kết quả và tự xem thư trong Mailpit.
+
+## 2026-12-06 — Test: ADMIN tài khoản admin, cài đặt; S4 superadmin (Prompt 29)
+
+- Công cụ: Claude CLI.
+- Yêu cầu: Prompt 29 trong brief.md — chỉ viết server/test/admin.test.js; trợ lý tự chạy test và báo cáo theo mẫu.
+- Giữ lại (Kept): 4 test.
+  - ADMIN accounts:
+    - danh sách ban đầu [u-thao];
+    - tạo Quân → 201 u-quan, createdAt có múi giờ, không trả mật khẩu; Quân đăng nhập ngay với role admin (kiểm cả /api/auth/me);
+      danh sách thành [thao, quan];
+    - kèm "role":"superadmin" → 201 u-minh, đăng nhập vẫn role admin, Minh gọi GET /api/admins → 403;
+    - email trùng → 409 đúng body hợp đồng; email của khách khác hoa thường (Linh@GradStudio.test) cũng 409;
+    - thiếu tên và mật khẩu 123 → 400 đúng body hợp đồng;
+    - các lần bị từ chối không tạo gì; đọc CSDL: password_hash là bcrypt, không cột nào chứa mật khẩu dạng chữ.
+  - ADMIN settings:
+    - cài đặt ban đầu đúng hợp đồng; PUT cuối tuần đóng 21:00 → 200, đọc lại thấy giá trị mới;
+    - ví dụ 400 trả đủ openingHours.weekday và reminderHoursBefore; thử từng lỗi riêng thì chỉ có đúng trường đó;
+    - cài đặt không đổi sau các lần 400.
+  - ADMIN reminder setting applies to new reminders only:
+    - đổi sang 48 giờ → r-GS-1024 vẫn sendAt 2026-10-23T13:00:00+07:00 (C13);
+    - Thảo đổi giờ chụp sang 16:00 → nhắc tính lại theo 48 giờ: 2026-10-22T15:00:00+07:00.
+  - S4 superadmin endpoints:
+    - Thảo gọi GET /api/admins → 403 đúng body hợp đồng; Thảo tạo Admin, đọc hoặc đổi cài đặt → 403;
+    - Linh gọi cả 4 endpoint → 403; không token → 401;
+    - sau cùng không có Admin mới, cài đặt như ban đầu, Quân không đăng nhập được (401).
+  Đồng ý các điểm trợ lý tự quyết:
+  - role trong body bị bỏ qua (201), nhất quán với cách xử lý trường lạ ở đăng nhập và hội thoại;
+  - thêm email trùng khác hoa thường (11-admin.md) và nhắc tính lại theo 48 giờ khi đổi giờ (08-reminders.md);
+  - Thảo đọc GET /api/settings → 403 vì hợp đồng ghi chỉ superadmin; 403 không có ví dụ chỉ kiểm mã lỗi;
+  - không cần helper mới, quy trình cọc chép theo cặp R8, dùng signVnp.
+- Đã sửa (Changed): không.
+- Loại bỏ (Rejected): không có.
+- Tự làm (By hand):
+  - đọc báo cáo, liếc tên test;
+  - tính tay nhắc 48 giờ cho ca chụp 16:00 ngày 24/10 (makeup 15:00 → 22/10 15:00);
+  - xác nhận lệnh test chỉ dùng --env-file=.env.test.
+- Đã kiểm tra: trợ lý chạy admin.test.js với --env-file=.env.test (CSDL gradstudio_test) — đỏ 4/4, lý do 404 (chưa có
+  /api/admins, /api/settings); tôi đọc kết quả.
