@@ -13,6 +13,7 @@ import Home from './pages/Home.jsx'
 import Login from './pages/Login.jsx'
 import MyBookings from './pages/MyBookings.jsx'
 import NotFound from './pages/NotFound.jsx'
+import PaymentReturn from './pages/PaymentReturn.jsx'
 import Reminders from './pages/Reminders.jsx'
 import StaffJobs from './pages/StaffJobs.jsx'
 import StaffPhotos from './pages/StaffPhotos.jsx'
@@ -25,6 +26,8 @@ export default function App() {
       <Route element={<Layout />}>
         <Route index element={<Home />} />
         <Route path="login" element={<Login />} />
+        {/* VNP_RETURN_URL (07-payments.md): công khai, kết quả xác nhận bằng chữ ký VNPay, không cần token. */}
+        <Route path="thanh-toan/ket-qua" element={<PaymentReturn />} />
         <Route
           path="bookings"
           element={

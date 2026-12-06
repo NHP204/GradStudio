@@ -997,3 +997,37 @@ E. Điểm bạn tự quyết (kèm lý do, dòng hợp đồng/FRONTEND.md). F.
 G. BƯỚC BẤM TAY cho tôi: tối đa 8 dòng — tài khoản, đường dẫn, bấm gì, thấy gì.
 H. Nháp AI-LOG theo mẫu (Công cụ / Yêu cầu / Giữ lại / Đã sửa / Loại bỏ / Tự làm: "<để tôi điền>" / Ghi chú / Đã kiểm tra).
 ````
+
+## Prompt 35 — Thanh toán VNPay
+
+````text
+Đọc CLAUDE.md, FRONTEND.md, docs/api/07-payments.md (toàn bộ, kể cả ## Changes), docs/pa4/po-decisions.md (C1, C2, C3), báo cáo
+khảo sát Prompt 33 (dòng của Prompt 35), module API từ Prompt 34.
+Làm:
+- Nút trả cọc 30% / trả 70%: POST tạo lần thanh toán → chuyển cả trang sang redirectUrl (window.location.assign). Nút khoá kèm lý do
+  khi hợp đồng nói không trả được (đang có lần Chờ thanh toán còn hạn — hiện giờ hết hạn; 70% chưa đủ điều kiện A1 — nêu điều thiếu).
+- Route /thanh-toan/ket-qua: đọc toàn bộ query vnp_* nguyên văn, gửi POST /api/payments/vnpay-return (không token, đúng body hợp đồng),
+  hiện kết quả theo câu trả lời: thành công giữ chỗ; thành công nhưng giờ bị chiếm (cọc bảo lưu); thất bại; hết hạn; chữ ký sai.
+  Có nút về booking. Tải lại trang hoặc gửi lại → hiện cùng kết quả (server đã idempotent), không lỗi.
+- Không tự tính hay hiển thị số tiền khác số server trả.
+KHÔNG sửa server/, docs/api/.
+
+TỰ KIỂM (bắt buộc, làm hết rồi mới báo; không commit):
+1. git diff -- server docs/api phải TRỐNG.
+2. Trong client/: npm run build → không lỗi.
+3. Chạy thật (server seed + start nền, client; ghi PID): tạo GS-1024 qua curl đến bước Chờ cọc của linh; tạo lần cọc → lấy redirectUrl,
+   kiểm vnp_ReturnUrl trỏ đúng route /thanh-toan/ket-qua của client; dựng query kết quả thành công ký như server/test/helpers.js
+   (signVnp, vnp_PayDate giờ thật), gọi đúng request mà trang kết quả gửi → 200 slotHeld true; gửi lại → cùng kết quả. Script tạm để
+   ngoài repo, xoá sau. Dừng đúng PID; seed lại.
+4. Nếu VNP_RETURN_URL trong server/.env không trỏ tới route client: KHÔNG sửa .env — ghi giá trị cần đặt (không kèm bí mật) vào mục F.
+KHÔNG in nội dung .env hay .env.test.
+BÁO CÁO CUỐI: A–H như Prompt 34. Mục G phải có bước trả cọc bằng thẻ test VNPay sandbox (tôi tự bấm).
+````
+
+## Prompt 35b 
+````text
+Không sửa file nào. Chuẩn bị dữ liệu để tôi bấm tay VNPay sandbox: trong server/ kiểm cổng trống, npm run seed, npm start nền (ghi
+PID); qua HTTP thật tạo GS-1024 Chờ cọc 30% cho linh (thao đề xuất 14:00 ngày 2026-10-24 cho c-linh, Mai, Tuấn, Phòng B → linh đồng
+ý → thao tạo booking, Hà chỉnh ảnh). Dừng đúng PID. KHÔNG seed lại sau đó (tôi cần GS-1024). Script tạm ngoài repo, xoá sau.
+KHÔNG in nội dung .env. Báo ngắn: mã từng request, trạng thái GS-1024.
+````

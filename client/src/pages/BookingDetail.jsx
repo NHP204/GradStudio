@@ -1,19 +1,16 @@
-import { Link, useParams, useSearchParams } from 'react-router-dom'
+import { Link, useParams } from 'react-router-dom'
 import { BookingPayments, BookingSchedule } from '../components/BookingFacts.jsx'
 import BookingStatus from '../components/BookingStatus.jsx'
 import DataState from '../components/DataState.jsx'
 import PayButton from '../components/PayButton.jsx'
-import PaymentResult from '../components/PaymentResult.jsx'
 import { useExtraNames } from '../conversation.js'
 import { useApiData } from '../useApiData.js'
 import { usePageTitle } from '../usePageTitle.js'
 
-// G7 — khách xem một booking: GET /api/bookings/:code; thanh toán cọc → POST /api/bookings/:code/payments → redirectUrl.
-// Quay về từ cổng: /bookings/:code?payment=<id> → GET /api/payments/:id để hiện kết quả (mở thẳng / reload vẫn đúng).
+// G7 — khách xem một booking: GET /api/bookings/:code; thanh toán cọc → POST /api/bookings/:code/payments → redirectUrl
+// của VNPay; VNPay đưa về /thanh-toan/ket-qua (PaymentReturn).
 export default function BookingDetail() {
   const { code } = useParams()
-  const [params] = useSearchParams()
-  const paymentId = params.get('payment')
   usePageTitle(`Booking ${code}`)
 
   const booking = useApiData(`/api/bookings/${encodeURIComponent(code)}`)
@@ -36,8 +33,6 @@ export default function BookingDetail() {
         )}
       </div>
 
-      {paymentId && <PaymentResult paymentId={paymentId} code={code} booking={booking.data?.booking} />}
-
       <DataState {...booking} retry={canRetry ? booking.retry : undefined} loadingMessage="Đang tải booking…">
         {(data) => <BookingBody b={data.booking} extraNames={extraNames} />}
       </DataState>
@@ -45,8 +40,15 @@ export default function BookingDetail() {
   )
 }
 
+/** Lý do không trả cọc được, theo booking máy chủ trả (07-payments.md: deposit khi Chờ cọc 30% và cọc Chưa thanh toán). */
+function depositReasons(b) {
+  if (b.status === 'Đã hủy') return ['Booking đã hủy — không thanh toán cọc được.']
+  if (b.status !== 'Chờ cọc 30%') return [`Booking đang ${b.status} — chỉ thanh toán cọc khi booking Chờ cọc 30%.`]
+  return []
+}
+
 function BookingBody({ b, extraNames }) {
-  const canPayDeposit = b.status === 'Chờ cọc 30%' && b.payments?.deposit?.status === 'Chưa thanh toán'
+  const depositPaid = b.payments?.deposit?.status === 'Đã thanh toán'
 
   return (
     <div className="booking-body">
@@ -68,9 +70,13 @@ function BookingBody({ b, extraNames }) {
         {b.status === 'Đã hủy' && (
           <p className="notice notice--muted">Booking đã hủy. Việc hoàn cọc do studio liên hệ trực tiếp.</p>
         )}
-        {canPayDeposit && <PayButton code={b.code} kind="deposit" amount={b.deposit} />}
-        {b.status === 'Chờ cọc 30%' && !canPayDeposit && (
-          <p className="field__hint">Khoản cọc đã được ghi nhận; studio sẽ liên hệ bạn về lịch chụp.</p>
+        {!depositPaid && <PayButton code={b.code} kind="deposit" amount={b.deposit} reasons={depositReasons(b)} />}
+        {depositPaid && b.status === 'Chờ cọc 30%' && (
+          // Cọc thành công nhưng giờ đã bị chiếm (PO #8): khoản cọc được bảo lưu, Admin đổi giờ (C1).
+          <p className="notice notice--muted">
+            Khoản cọc đã được ghi nhận nhưng giờ chụp đã có người đặt. Studio sẽ đổi giờ cho bạn; bạn không phải thanh toán
+            lại.
+          </p>
         )}
       </section>
 

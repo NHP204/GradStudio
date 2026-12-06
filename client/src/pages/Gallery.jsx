@@ -1,23 +1,20 @@
 import { useRef, useState } from 'react'
-import { Link, useParams, useSearchParams } from 'react-router-dom'
+import { Link, useParams } from 'react-router-dom'
 import { apiFetch } from '../api.js'
 import AuthImage from '../components/AuthImage.jsx'
 import BookingStatus from '../components/BookingStatus.jsx'
 import DataState from '../components/DataState.jsx'
 import PayButton from '../components/PayButton.jsx'
-import PaymentResult from '../components/PaymentResult.jsx'
 import { formatPrice } from '../format.js'
 import { useApiData } from '../useApiData.js'
 import { usePageTitle } from '../usePageTitle.js'
 
 // G9 — khách xem bộ ảnh, chọn ảnh (PUT /api/bookings/:code/selection), trả 70% (POST /api/bookings/:code/payments
-// {kind: remainder} → redirectUrl của VNPay), Nhận ảnh (POST /api/bookings/:code/receive).
+// {kind: remainder} → redirectUrl của VNPay → /thanh-toan/ket-qua), Nhận ảnh (POST /api/bookings/:code/receive).
 // Đọc: GET /api/bookings/:code (06) và GET /api/bookings/:code/photos (10). limit lấy từ API (PO #9).
 // Ảnh xem trước cần token: AuthImage tải GET …/photos/:photoId/file thành blob (10-photos.md).
 export default function Gallery() {
   const { code } = useParams()
-  const [params] = useSearchParams()
-  const paymentId = params.get('payment')
   usePageTitle(`Ảnh của booking ${code}`)
 
   const booking = useApiData(`/api/bookings/${encodeURIComponent(code)}`)
@@ -47,8 +44,6 @@ export default function Gallery() {
           </p>
         )}
       </div>
-
-      {paymentId && <PaymentResult paymentId={paymentId} code={code} booking={b} />}
 
       <DataState {...state} loadingMessage="Đang tải bộ ảnh…">
         {(data) => (
@@ -217,14 +212,13 @@ function SelectionForm({ b, g, onSaved }) {
 function RemainderPayment({ b, savedCount }) {
   const deposit = b.payments?.deposit?.status
   const remainder = b.payments?.remainder?.status
-  if (b.status === 'Đã hủy') return null
   const paid = remainder === 'Đã thanh toán'
-  const reason =
-    b.status !== 'Đã đặt lịch' || deposit !== 'Đã thanh toán'
-      ? 'Chỉ thanh toán 70% sau khi đã cọc và booking Đã đặt lịch.'
-      : savedCount === 0
-        ? 'Hãy lưu ảnh đã chọn trước khi thanh toán.'
-        : ''
+  // Điều kiện trả 70% (07-payments.md, A1) mà màn biết từ booking và bộ ảnh; "việc chụp ảnh Hoàn thành" không có
+  // trong booking → máy chủ trả 409 nêu điều còn thiếu, PayButton hiện câu đó cạnh nút.
+  const reasons = []
+  if (b.status !== 'Đã đặt lịch') reasons.push(`Booking đang ${b.status} — chỉ thanh toán 70% khi booking Đã đặt lịch.`)
+  if (deposit !== 'Đã thanh toán') reasons.push('Chưa thanh toán cọc 30%.')
+  if (savedCount === 0) reasons.push('Bạn chưa lưu danh sách ảnh chọn (ít nhất 1 ảnh).')
   return (
     <section className="card booking-section" aria-labelledby="gl-pay">
       <h2 id="gl-pay">Thanh toán 70% còn lại</h2>
@@ -245,14 +239,8 @@ function RemainderPayment({ b, savedCount }) {
             kind="remainder"
             amount={b.remainder}
             label={`Thanh toán 70% còn lại (${formatPrice(b.remainder)})`}
-            disabled={Boolean(reason)}
-            describedBy={reason ? 'gl-pay-reason' : undefined}
+            reasons={reasons}
           />
-          {reason && (
-            <p className="form__reason" id="gl-pay-reason">
-              {reason}
-            </p>
-          )}
         </>
       )}
     </section>

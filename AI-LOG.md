@@ -1899,3 +1899,41 @@
     - Origin lạ không có header CORS;
   - trợ lý dừng đúng PID 32020, 2320, seed lại;
   - tôi bấm thử như mục Tự làm.
+
+## 2026-12-06 — Client: chuyển hướng VNPay và trang kết quả /thanh-toan/ket-qua (Prompt 35, 35b)
+
+- Công cụ: Claude CLI.
+- Yêu cầu: Prompt 35 — nút trả cọc/70% chuyển sang VNPay và khoá kèm lý do; route /thanh-toan/ket-qua gửi vnpay-return, hiện đúng
+  kết quả, tải lại vẫn đúng. Prompt 35b — tạo sẵn GS-1024 Chờ cọc trên CSDL app để tôi bấm tay (không sửa file).
+- Giữ lại (Kept):
+  - src/pages/PaymentReturn.jsx: route công khai, một POST không token, hiện message/reason của server;
+  - src/payments.js: usePendingPayment, useStartPayment trả conflict khi gặp 409;
+  - src/components/PayButton.jsx: khoá kèm lý do, hiện giờ hết hạn;
+  - BookingDetail.jsx: lý do khoá nút cọc, câu riêng cho cọc được bảo lưu (C1); Gallery.jsx: lý do khoá nút 70% (A1);
+    format.js thêm timeOf.
+  Đồng ý các điểm trợ lý tự quyết:
+  - hợp đồng không có endpoint liệt kê lần thanh toán của booking → lưu payment.id vào sessionStorage, đọc GET /api/payments/:id để
+    khoá nút và hiện giờ hết hạn, đọc lại khi tới expiresAt; tab khác dựa vào 409 của server;
+  - điều kiện "việc chụp Hoàn thành" của khoản 70% lấy từ 409 của server, vì booking không có trường này;
+  - giờ hết hạn lấy HH:MM từ chuỗi expiresAt (+07:00), không đổi múi giờ;
+  - trang kết quả không đọc vnp_ResponseCode hay vnp_Amount, số tiền lấy từ payment.amount server trả; 400/404/409 không có nút
+    Thử lại, chỉ lỗi mạng hoặc 500 mới có; gửi với auth: false;
+  - link quay về: cọc → /bookings/:code, 70% → /bookings/:code/gallery, bị từ chối → /bookings.
+- Đã sửa (Changed): không.
+- Loại bỏ (Rejected): PaymentResult.jsx, xử lý ?payment= ở BookingDetail và Gallery, failedPaymentText (theo quyết định 2 ở Prompt
+  33).
+- Tự làm (By hand): kiểm git diff -- server docs/api trống; bấm thử VNPay sandbox thật (thẻ test NCB) trên vite preview 4173:
+  - linh trả cọc GS-1024 → về /thanh-toan/ket-qua "Thanh toán thành công. Lịch chụp đã được giữ.", booking Đã đặt lịch;
+  - tải lại trang kết quả → vẫn đúng kết quả;
+  - <Hủy trên VNPay → câu thất bại, booking vẫn Chờ cọc, nút mở lại>;
+  - <bấm cọc rồi Back → nút khoá kèm "đang có một lần thanh toán … đến HH:MM">;
+  - customer2 mở GS-1023 gallery → nút 70% khoá kèm "Bạn chưa lưu danh sách ảnh chọn";
+  - seed lại CSDL app sau khi thử.
+- Ghi chú: ca cọc thành công nhưng giờ bị chiếm, và ca hết hạn, chưa bấm thử trên giao diện (chỉ tạo được bằng kết quả VNPay thật);
+  server đã có test cho hai ca này (Cặp 7).
+- Đã kiểm tra:
+  - trợ lý: build và lint không lỗi; diff server và docs/api trống;
+  - luồng GS-1024 qua proxy 4173: 201 PAY-1 → 409 đang chờ → vnpay-return 200 slotHeld true → gửi lại cùng body → 409 đã trả →
+    chữ ký sai 400 → 70% 409 nêu điều thiếu;
+  - vnp_ReturnUrl = http://localhost:4173/thanh-toan/ket-qua; trợ lý seed lại, xoá script tạm;
+  - tôi bấm thử như mục Tự làm.

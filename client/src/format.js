@@ -33,6 +33,12 @@ export function formatDateTime(iso) {
   return m ? `${m[4]}:${m[5]}, ${m[3]}/${m[2]}/${m[1]}` : String(iso)
 }
 
+/** "2026-12-06T22:15:00+07:00" → "22:15" (giờ của studio, đọc thẳng chuỗi như máy chủ, không đổi múi giờ). */
+export function timeOf(iso) {
+  const m = /T(\d{2}):(\d{2})/.exec(String(iso))
+  return m ? `${m[1]}:${m[2]}` : String(iso)
+}
+
 /** "HH:MM" → số phút từ 00:00; sai dạng → NaN. */
 export function toMinutes(hhmm) {
   const m = /^(\d{2}):(\d{2})$/.exec(String(hhmm))
