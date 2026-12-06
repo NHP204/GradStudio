@@ -10,10 +10,11 @@ function toSettings(row) {
   };
 }
 
-const COLUMNS = 'weekday_open, weekday_close, weekend_open, weekend_close, reminder_hours_before';
-
 export async function getSettings(db) {
-  const { rows } = await db.query(`SELECT ${COLUMNS} FROM settings`, []);
+  const { rows } = await db.query(
+    'SELECT weekday_open, weekday_close, weekend_open, weekend_close, reminder_hours_before FROM settings',
+    [],
+  );
   return toSettings(rows[0]);
 }
 
@@ -22,7 +23,7 @@ export async function saveSettings(db, s) {
   const { rows } = await db.query(
     `UPDATE settings
         SET weekday_open = $1, weekday_close = $2, weekend_open = $3, weekend_close = $4, reminder_hours_before = $5
-      RETURNING ${COLUMNS}`,
+      RETURNING weekday_open, weekday_close, weekend_open, weekend_close, reminder_hours_before`,
     [s.openingHours.weekday.open, s.openingHours.weekday.close, s.openingHours.weekend.open, s.openingHours.weekend.close,
       s.reminderHoursBefore],
   );

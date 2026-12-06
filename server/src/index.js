@@ -3,7 +3,7 @@ import config from './config.js';
 import { createApp } from './app.js';
 import { closePool } from './db/pool.js';
 
-const app = createApp({ logger: (line) => console.log(line) });
+const app = createApp({ logger: (line) => console.log(line), corsOrigin: config.corsOrigin });
 
 const server = app.listen(config.port, () => {
   console.log(`GradStudio API lắng nghe cổng ${config.port}`);

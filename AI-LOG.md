@@ -1806,3 +1806,33 @@
 - Ghi chú: S1, S4 xanh ngay vì đã làm ở các cặp trước (đúng như Prompt 31 dự kiến); test đỏ của commit này là S3 có corsOrigin.
 - Đã kiểm tra: trợ lý chạy security.test.js với --env-file=.env.test — <S3 only the configured origin đỏ (chưa có tuỳ chọn
   corsOrigin); S3 no CORS by default xanh; S1 sweep xanh; S4 sweep xanh>; tôi đọc kết quả.
+
+## 2026-12-06 — S3: CORS chỉ theo CORS_ORIGIN; rà soát S1 (Prompt 32)
+
+- Công cụ: Claude CLI.
+- Yêu cầu: Prompt 32 trong brief.md — làm server/test/security.test.js xanh; bịt lỗ S1/S4 nếu sweep tìm thấy; trợ lý tự kiểm và báo
+  cáo theo mẫu.
+- Giữ lại (Kept):
+  - app.js: createApp({ corsOrigin }) với middleware CORS tự viết (không dùng gói cors):
+    - có cấu hình thì luôn đặt Vary: Origin;
+    - chỉ Origin đúng bằng corsOrigin mới nhận Access-Control-Allow-Origin;
+    - OPTIONS từ origin đó trả 204 kèm method, header, Max-Age;
+    - origin khác không nhận header CORS; không có corsOrigin thì không gắn middleware.
+  - config.js đọc CORS_ORIGIN: trống → null; giá trị khác phải đúng một origin, sai dạng thì server dừng kèm thông báo; index.js
+    truyền config.corsOrigin; .env.example thêm CORS_ORIGIN= (để trống) kèm chú thích.
+  Đồng ý các điểm trợ lý tự quyết:
+  - preflight trả 204 với Allow-Methods GET, POST, PUT, PATCH, OPTIONS <, DELETE>; Allow-Headers Content-Type, Authorization;
+    Max-Age 600; dừng ở middleware;
+  - không có Access-Control-Allow-Credentials vì token đi trong header Authorization, không qua cookie;
+  - Vary: Origin cho mọi câu trả lời khi có cấu hình, để bộ nhớ đệm không trả nhầm;
+  - OPTIONS từ origin không được phép đi tiếp như bình thường, không có header CORS;
+  - CORS_ORIGIN sai dạng (*, có / cuối, có đường dẫn) thì server dừng; khoảng trắng hai đầu được bỏ.
+- Đã sửa (Changed): sweep S1/S4 không tìm thấy lỗ nào. Trợ lý tự rà src/db và tìm ra 4 chỗ do chính nó viết ở cặp admin
+  (db/settings.js, db/users.js) ghép danh sách cột là hằng vào SQL bằng ${…}. Không tiêm được nhưng trái quy tắc của CLAUDE.md;
+  đã viết thẳng danh sách cột vào câu SQL. src/db không còn ${ nào trong SQL.
+- Loại bỏ (Rejected): không có.
+- Tự làm (By hand): đọc báo cáo; kiểm README có endpoint DELETE không (cho danh sách method của preflight); kiểm git diff --
+  server/test docs/api trống.
+- Ghi chú: trợ lý thử CORS_ORIGIN với *, http://localhost:4173/, localhost:4173 → server dừng; http://localhost:4173 → nhận.
+- Đã kiểm tra: trợ lý chạy toàn bộ test với --env-file=.env.test — <x/x>, 0 fail; contract-check toàn bộ — <kết quả>; tôi đọc kết
+  quả và tự kiểm git diff -- server/test docs/api trống.

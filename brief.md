@@ -921,3 +921,18 @@ Chạy file test: test S3 có corsOrigin phải ĐỎ; các test S1/S4 có thể
 xanh và vì sao. Không commit.
 
 ````
+
+## Prompt 32 — S3: CORS chỉ theo CORS_ORIGIN; sửa các lỗ S1, S4 rà soát thấy
+````text
+Đọc CLAUDE.md, docs/api/README.md, docs/pa4/rubric.pdf (S1, S3, S4), server/test/security.test.js.
+Làm cho mọi test trong server/test/security.test.js xanh.
+KHÔNG sửa server/test/, docs/api/, server/scripts/seed.js, server/db/schema.sql. Thấy sai: DỪNG và báo.
+- createApp({ corsOrigin }): không dùng gói cors; tự đặt Access-Control-Allow-Origin chỉ khi Origin đúng bằng corsOrigin (kèm Vary: Origin,
+  trả lời OPTIONS); index.js truyền config.corsOrigin đọc từ CORS_ORIGIN trong config.js; thêm CORS_ORIGIN= (để trống, có chú thích)
+  vào server/.env.example.
+- Lỗ S1/S4 test tìm thấy: sửa ở service/route tương ứng (truy vấn $1…, kiểm quyền trong câu truy vấn), không sửa test.
+Chạy npm test (TOÀN BỘ) — xanh. Seed + start + node tools/contract-check.mjs — toàn bộ 0 FAIL (chạy nối tiếp trên một server: nếu
+FAIL chỉ vì trạng thái từ file trước, kiểm lại bằng --only từng file trên seed mới và báo kết quả).
+In git diff --stat và git diff -- server/test docs/api (phải TRỐNG). Liệt kê điểm bạn tự quyết. Không commit.
+
+````

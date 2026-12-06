@@ -69,6 +69,22 @@ function resolveUploadDir(raw) {
   return dir;
 }
 
+// Một origin cụ thể (scheme://host[:port]) được phép gọi API từ trình duyệt (S3). Trống → không CORS (Vite proxy).
+// Không nhận "*" hay danh sách: chỉ đúng một origin.
+function parseCorsOrigin(raw) {
+  if (raw === null) return null;
+  let origin;
+  try {
+    origin = new URL(raw).origin;
+  } catch {
+    origin = null;
+  }
+  if (!origin || origin === 'null' || origin !== raw) {
+    stop(`CORS_ORIGIN phải là đúng một origin dạng http(s)://host[:port], không có "/" cuối, không "*" (đang là "${raw}"). Để trống nếu không cần CORS.`);
+  }
+  return origin;
+}
+
 // HS256 cần khoá đủ dài để không đoán được: tối thiểu 32 ký tự.
 const JWT_SECRET_MIN_LENGTH = 32;
 const jwtSecret = required('JWT_SECRET');
@@ -91,6 +107,7 @@ const config = Object.freeze({
   uploadMaxBytes: positiveInt('UPLOAD_MAX_BYTES', 5242880),
   paymentTtlMinutes: positiveInt('PAYMENT_TTL_MINUTES', 15),
   studioAddress: optional('STUDIO_ADDRESS', ''),
+  corsOrigin: parseCorsOrigin(optional('CORS_ORIGIN', '').trim() || null),
   vnpay: Object.freeze({
     // Bắt buộc (R8): thiếu → server dừng với tên biến, như JWT_SECRET. Hợp đồng không ghi giá trị mặc định nào.
     tmnCode: required('VNP_TMN_CODE'),
