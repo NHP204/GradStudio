@@ -1602,3 +1602,31 @@
   - trợ lý kiểm cổng 3001 trống, chỉ dừng đúng PID 1758, seed lại CSDL app, xoá file thử tạm.
 - Đã kiểm tra: trợ lý chạy toàn bộ test trên CSDL test (.env.test) — 0 fail; contract-check --only 10-photos.md trên seed mới — 0
   FAIL; tôi đọc kết quả và tự kiểm git diff -- server/test docs/api trống.
+
+## 2026-12-06 — Test: R9 email nhắc lịch (Prompt 27)
+
+- Công cụ: Claude CLI.
+- Yêu cầu: Prompt 27 trong brief.md — chỉ viết server/test/r9-reminders.test.js, gọi sendDueReminders({ transport }) từ
+  ../src/services/reminders.js; trợ lý tự chạy test và báo cáo theo mẫu.
+- Giữ lại (Kept): 5 test:
+  - R9 a due reminder is e-mailed once;
+  - R9 a cancelled booking gets none;
+  - R9 reschedule recomputes;
+  - R9 a send failure is recorded;
+  - R9 reminders belong to their customer.
+  Phần chuẩn bị đi qua HTTP thật:
+  - đề xuất p-1 → Linh đồng ý → tạo GS-1024 → cọc VNPay ký bằng helpers.signVnp → Đã đặt lịch;
+  - GET /api/reminders ra đúng r-GS-1024 Đã lên lịch;
+  - Thảo hủy → nhắc của GS-1024 biến khỏi tài khoản;
+  - đổi giờ → <bổ sung từ báo cáo>.
+- Đã sửa (Changed): không.
+- Loại bỏ (Rejected): không có.
+- Tự làm (By hand): đọc báo cáo, liếc tên test; xác nhận bản thử trong scratchpad không nằm trong repo.
+- Ghi chú:
+  - file test dừng ngay khi nạp vì ../src/services/reminders.js chưa export sendDueReminders — lý do đỏ đã quy ước trong
+    Prompt 27;
+  - để chắc phần chuẩn bị không đỏ sớm, trợ lý chạy một bản thử ngoài repo, thay sendDueReminders bằng hàm giả ném lỗi: cả 5 test
+    đều đỏ đúng ở lần gọi sendDueReminders đầu tiên;
+  - tạo nhắc khi cọc thành công và sửa nhắc tại chỗ khi đổi giờ đã đúng từ Cặp 6, 7.
+- Đã kiểm tra: trợ lý chạy r9-reminders.test.js trên CSDL test (.env.test) — đỏ (tests 1, fail 1): SyntaxError thiếu export
+  sendDueReminders; tôi đọc kết quả.

@@ -774,3 +774,29 @@ Chạy npm test (TOÀN BỘ) — xanh. Seed + start + node tools/contract-check.
 In git diff --stat và git diff -- server/test docs/api (phải TRỐNG). Liệt kê điểm bạn tự quyết. Không commit.
 
 ````
+
+## Prompt 27 — Test: R9 email nhắc lịch (red)
+````text
+Đọc CLAUDE.md, docs/api/README.md (mục 3, 4, 5), docs/api/08-reminders.md, docs/pa3/po-decisions.md (số 3), docs/pa4/po-decisions.md
+(C12, C13), docs/pa4/rubric.pdf (R9), server/test/helpers.js, server/src/services/reminders.js (nếu đã có).
+CHỈ tạo server/test/r9-reminders.test.js. KHÔNG sửa server/src/, server/scripts/, server/db/, docs/api/, helpers.js.
+Test gọi hàm gửi nhắc đã quy ước: import { sendDueReminders } from '../src/services/reminders.js' với chữ ký
+sendDueReminders({ transport }) trả về { sent, failed } — transport là transport giả của nodemailer (jsonTransport: true, hoặc
+object có sendMail ghi lại thư / ném lỗi). Chưa có hàm này thì test đỏ vì thiếu export — đó là lý do đỏ hợp lệ.
+Các bước tạo trạng thái dùng HTTP thật bằng supertest (cọc thành công ký bằng helpers.signVnp như cặp R8).
+Tên test bắt đầu bằng mã, mỗi test có request phải thành công, tự seed lại, không .skip/.only/todo, giá trị từ hợp đồng.
+
+Viết test:
+1. "R9 a due reminder is e-mailed once": sau khi cọc GS-1024 thành công (APP_NOW 2026-10-23T14:00+07:00, nhắc 24/10 13:00 − 24 giờ đã
+   đến hạn), sendDueReminders → đúng 1 thư tới linh@gradstudio.test, nội dung có "GS-1024", giờ, và "GradStudio, Phòng B — " +
+   STUDIO_ADDRESS; GET /api/reminders của linh: nhắc Đã gửi; gọi lại → 0 thư mới.
+2. "R9 a cancelled booking gets none": cọc thành công rồi thao hủy (khi không còn khoản Chờ thanh toán) → sendDueReminders không gửi
+   thư nào cho booking đó, GET /api/reminders không còn nhắc của nó.
+3. "R9 reschedule recomputes": nhắc Đã lên lịch + thao đổi giờ → nhắc đó đổi sendAt (cùng id); nhắc Đã gửi + đổi giờ → có thêm nhắc
+   mới r-GS-1024-2 (C12).
+4. "R9 a send failure is recorded": transport ném lỗi → nhắc Gửi lỗi; gọi lại với transport bình thường → không gửi lại (C13).
+5. "R9 reminders belong to their customer": customer2 GET /api/reminders không có nhắc của linh; thao GET /api/reminders → 403.
+
+Chạy file test trên CSDL trong DATABASE_URL: phải ĐỎ vì chưa có hàm/endpoint. In tên test và lý do đỏ. Không commit.
+
+````
