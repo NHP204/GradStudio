@@ -2032,3 +2032,44 @@
 - Đã kiểm tra:
   - trợ lý: build và lint không lỗi; không còn "Lỗi gửi"; diff server và docs/api trống; 23 request qua proxy 4173 ra đúng mã hợp
     đồng
+
+## 2026-12-06 — Client: FRONTEND.md cho server thật, build lại dist, tổng duyệt luồng (Prompt 38)
+
+- Công cụ: Claude CLI.
+- Yêu cầu: Prompt 38 — FRONTEND.md cho server thật (cách chạy, proxy Vite, VNP_RETURN_URL, Routes, mock), build lại client, đi trọn
+  luồng qua proxy, contract-check; trợ lý tự kiểm và báo cáo theo mẫu.
+- Giữ lại (Kept):
+  - FRONTEND.md:
+    - mục 2 mới: cách chạy với server thật;
+    - Routes mới (/thanh-toan/ket-qua, /chat/:id, ảnh qua blob, 401 về đăng nhập);
+    - bảng Demo accounts giữ nguyên định dạng (contract-check đọc bảng này);
+    - mục Not done ghi giới hạn thật;
+  - mock PA#3 giữ lại kèm ghi chú.
+  Đồng ý các điểm trợ lý tự quyết:
+  - luồng chọn ảnh trước, trả 70% sau, vì A1 bắt khách đã lưu ảnh chọn mới trả được 70% (07-payments.md); thứ tự trong prompt của
+    tôi sai, làm theo prompt sẽ nhận 409;
+  - contract-check chạy từng file với --only, seed lại trước mỗi file, đúng cách máy chấm (README mục 5);
+  - dist build lại trùng hash bản đã commit (các commit Prompt 34–37 đã kèm dist), dist không bị .gitignore;
+  - chạy nền bằng node trực tiếp (đúng lệnh của npm start và npx vite preview) để có PID thật mà dừng cho đúng.
+- Đã sửa (Changed):
+  - trợ lý tự phát hiện ở Prompt 33 đã báo nhầm font "không dùng" (tokens.css có @import "./fonts.css"); đã sửa câu ở mục 6
+    FRONTEND.md, không xoá font;
+  - thứ tự luồng chọn ảnh/trả 70% (như trên).
+- Loại bỏ (Rejected): cách chạy bằng mock làm mặc định, /test-payment, ?payment=, tài khoản "bao" trong Routes (thay bằng customer2).
+- Tự làm (By hand): kiểm git diff -- server docs/api trống; tự đi trọn luồng qua giao diện trên vite preview 4173 với server thật
+  (seed mới, Mailpit chạy):
+  - khách vãng lai xem / → linh gửi yêu cầu đặt chụp → thao trả lời, kiểm 09:00 bị trùng, điền gợi ý 14:00, đề xuất → linh đồng ý
+    → thao tạo GS-1024 (Tuấn chỉnh ảnh);
+  - linh trả cọc 30% qua VNPay sandbox (thẻ test NCB) → "Thanh toán thành công. Lịch chụp đã được giữ.", Đã đặt lịch;
+  - npm run reminders → /reminders Đã gửi, Mailpit có thư nhắc GS-1024;
+  - mai, tuan làm việc; tuan tải ảnh; linh chọn ảnh; linh trả 70% qua VNPay; tuan chỉnh ảnh xong; thao thêm link; linh Nhận ảnh →
+    GS-1024 Hoàn thành;
+  - <bước khởi động lại / đổi JWT_SECRET theo mục G, đã đổi lại giá trị cũ>;
+  - seed lại CSDL app sau khi thử.
+- Ghi chú: bài kiểm gửi 1 thư nhắc thật vào Mailpit trên máy (không gửi ra ngoài).
+- Đã kiểm tra:
+  - trợ lý: build và lint không lỗi; dist không còn chuỗi cũ; diff server và docs/api trống;
+  - 33 bước luồng qua proxy 4173 đều đúng mã; dữ liệu còn sau khi khởi động lại không seed;
+  - contract-check từng file trên seed mới 118/118, 0 FAIL;
+  - dừng đúng các PID, seed lại, xoá script tạm;
+  - tôi tự đi trọn luồng như mục Tự làm.

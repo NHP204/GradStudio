@@ -1087,3 +1087,26 @@ TỰ KIỂM (bắt buộc, làm hết rồi mới báo; không commit):
 KHÔNG in nội dung .env hay .env.test.
 BÁO CÁO CUỐI: A–H như Prompt 34.
 ````
+
+## Prompt 38 — FRONTEND.md, build lại dist, kiểm cả luồng
+````text
+Đọc CLAUDE.md, FRONTEND.md, docs/api/README.md, docs/pa4/rubric.pdf (phần front end, luồng, cách người chấm chạy), các báo cáo
+Prompt 33–37.
+Làm:
+- FRONTEND.md: cách chạy client với server thật (lệnh, cổng, biến môi trường, CORS_ORIGIN hoặc proxy theo cách đã chốt,
+  VNP_RETURN_URL cần đặt — không kèm bí mật); mục Routes thay "bao" bằng customer2 và cập nhật route mới (/thanh-toan/ket-qua),
+  bỏ /test-payment; bảng Demo accounts giữ nguyên định dạng (contract-check đọc bảng này); ghi chú mock (theo quyết định Prompt 33).
+- Build lại client theo cách FRONTEND.md ghi; commit thư mục build nếu PA#3 đã commit nó (giữ đúng thói quen repo).
+KHÔNG sửa server/, docs/api/.
+
+TỰ KIỂM (bắt buộc, làm hết rồi mới báo; không commit):
+1. git diff -- server docs/api phải TRỐNG.
+2. npm run build trong client/ → không lỗi; dist mới khớp src (không còn "test-payment", "Lỗi gửi").
+3. Chạy thật đúng như FRONTEND.md mới hướng dẫn (seed + start server, client; ghi PID), đi trọn luồng bằng curl theo thứ tự rubric:
+   khách gửi yêu cầu → Admin đề xuất → khách đồng ý → Admin tạo booking → khách cọc (kết quả ký như helpers.js) → nhắc (npm run
+   reminders, nếu Mailpit đang chạy) → nhân viên làm việc, tải ảnh → khách trả 70% → khách chọn ảnh → Admin thêm link → khách Nhận ảnh.
+   Mỗi bước báo mã nhận được. Dừng đúng PID; seed lại; xoá script tạm.
+4. node tools/contract-check.mjs (toàn bộ, trên seed mới, server chạy nền ghi PID) → báo kết quả; dừng đúng PID.
+KHÔNG in nội dung .env hay .env.test.
+BÁO CÁO CUỐI: A–H như Prompt 34. Mục G = danh sách bấm tay TRỌN LUỒNG qua giao diện (tôi tự đi một lần, kể cả thẻ test VNPay).
+````
