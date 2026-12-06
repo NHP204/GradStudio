@@ -896,3 +896,28 @@ Gửi tay: superadmin tạo admin với email "Quan@GradStudio.test" → đăng 
 "quan@gradstudio.test" đều 200. KHÔNG sửa server/test/, docs/api/, seed, schema. Chạy toàn bộ test với --env-file=.env.test → 0 fail.
 Seed lại CSDL app nếu đã thử trên đó. KHÔNG in nội dung .env hay .env.test. Không commit. Báo ngắn.
 ````
+
+## Prompt 31 — Test: S3 CORS chỉ theo CORS_ORIGIN; rà soát S1, S4 trên mọi endpoint (red)
+````text
+Đọc CLAUDE.md, docs/api/ (tất cả), docs/pa4/rubric.pdf (S1, S3, S4), server/src/app.js, server/test/helpers.js.
+CHỈ tạo server/test/security.test.js. KHÔNG sửa server/src/, server/scripts/, server/db/, docs/api/, helpers.js.
+Quy ước mới cho S3: createApp({ corsOrigin }) — khi có corsOrigin (đọc từ biến CORS_ORIGIN, mặc định không có) thì chỉ đúng origin đó
+nhận Access-Control-Allow-Origin; không có thì không có header CORS nào. Chưa có tuỳ chọn này nên test có corsOrigin đỏ — lý do hợp lệ.
+Tên test bắt đầu bằng mã, mỗi test có request phải thành công, tự seed lại, không .skip/.only/todo.
+
+Viết test:
+1. "S3 no CORS by default": GET /api/catalogue và OPTIONS /api/auth/login với Origin: http://attacker.example → không có
+   Access-Control-Allow-Origin.
+2. "S3 only the configured origin": createApp({ corsOrigin: 'http://localhost:4173' }) → Origin http://localhost:4173 nhận đúng giá trị đó
+   (không phải "*"); Origin http://attacker.example → không có header.
+3. "S1 sweep": với MỌI tham số query, tìm kiếm, lọc, sắp xếp mà docs/api có (liệt kê trong test), gửi "' OR '1'='1",
+   "'; DROP TABLE users; --" → 400 hoặc kết quả không thừa, không bao giờ 500; tham số sort ngoài danh sách cho phép (nếu hợp đồng có
+   sort) → 400; cuối test linh vẫn đăng nhập được.
+4. "S4 sweep": mọi endpoint bảo vệ trong bảng README → không token → 401 (lặp qua bảng, thay :id bằng id có thật); các request S4 của
+   rubric (customer2 với GS-1024 và c-linh; staff3 với việc và ảnh GS-1024 — tạo GS-1024 đã cọc qua API; linh với tạo/đổi/hủy booking
+   và link; thao với tạo admin và cài đặt; không token hoặc customer2 mở ảnh GS-1024) → 403/404 (401 khi không token), không đổi gì.
+
+Chạy file test: test S3 có corsOrigin phải ĐỎ; các test S1/S4 có thể xanh ngay vì đã làm ở các cặp trước — in rõ test nào đỏ, test nào
+xanh và vì sao. Không commit.
+
+````

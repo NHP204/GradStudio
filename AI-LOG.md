@@ -1766,3 +1766,43 @@
   - 30b gửi tay trên CSDL app (đã seed lại): tạo admin "Quan@GradStudio.test" → 201, lưu quan@gradstudio.test; đăng nhập bằng
     "Quan@GradStudio.test", "quan@gradstudio.test", " QUAN@gradstudio.TEST " đều 200;
   - tôi tự chạy toàn bộ test với --env-file=.env.test sau khi sửa .env.test.
+
+## 2026-12-06 — Test: S3 CORS chỉ theo CORS_ORIGIN; rà soát S1, S4 trên mọi endpoint (Prompt 31)
+
+- Công cụ: Claude CLI.
+- Yêu cầu: Prompt 31 trong brief.md — chỉ viết server/test/security.test.js, với quy ước mới createApp({ corsOrigin }); trợ lý tự
+  chạy test và báo cáo theo mẫu.
+- Giữ lại (Kept): 4 test.
+  - S3 no CORS by default; S3 only the configured origin:
+    - đúng origin nhận đúng giá trị (không phải *); preflight trả 200/204 kèm header;
+    - attacker.example: GET và OPTIONS không có header, không phản chiếu origin.
+  - S1 sweep:
+    - ô đăng nhập: chuỗi tiêm ở email, mật khẩu, nối sau email thật → 400/401, không có token;
+    - GET /api/schedule?date (tham số query duy nhất của hợp đồng): tiêm → 400 fields.date;
+    - tham số lạ trên 9 danh sách (q, search, status, customerId, sort, order, limit) mang chuỗi tiêm → kết quả bằng khi không gửi;
+    - 10 tham số path (:id, :code, :photoId) mang chuỗi tiêm → 400/403/404;
+    - cuối test Linh vẫn đăng nhập được, danh sách booking của Bảo vẫn [GS-1020, GS-1023].
+  - S4 sweep:
+    - chuẩn bị: GS-1024 đã cọc qua API, Tuấn tải một ảnh xem trước;
+    - 30 endpoint bảo vệ của bảng README (34 trừ health, login, catalogue, vnpay-return): không token → 401, token sai → 401;
+    - các request S4 của rubric → 403/404:
+      - customer2: GS-1024, trả cọc/70%, chọn ảnh, c-linh, PAY-1, bộ ảnh, nhận ảnh;
+      - staff3: việc và ảnh GS-1024, đọc GS-1024;
+      - linh: tạo, đổi giờ, hủy booking, thêm link;
+      - thao: tạo Admin, đổi cài đặt;
+      - mở ảnh: không token → 401; customer2, staff3 → 403/404; Linh (chủ) → 200 image/png;
+    - danh sách chỉ có thứ người gọi được thấy (Bảo không thấy GS-1024, c-linh; Hà không thấy j-1024-*; Linh chỉ thấy [GS-1024]);
+    - chụp trạng thái trước và sau rồi so bằng nhau (booking, hội thoại, việc, ảnh, nhắc, Admin, cài đặt; đọc CSDL bảng payments,
+      users).
+  Đồng ý các điểm trợ lý tự quyết:
+  - hợp đồng không có tham số tìm kiếm, lọc, sắp xếp (chỉ date của schedule), nên không có ca "sort ngoài danh sách → 400"; thay
+    bằng gửi tham số lạ, yêu cầu bị bỏ qua (hoặc 400) và kết quả không thừa;
+  - preflight khi có corsOrigin phải 200/204 kèm header, vì POST JSON từ trình duyệt cần preflight;
+  - thêm token sai → 401, vài request S4 ngoài rubric, và một request bắt buộc thành công (chủ booking mở ảnh);
+  - đọc CSDL chỉ để đối chiếu "không đổi gì", như cặp R8.
+- Đã sửa (Changed): không.
+- Loại bỏ (Rejected): không có.
+- Tự làm (By hand): đọc báo cáo, liếc tên test; kiểm kết quả đỏ/xanh đúng loại.
+- Ghi chú: S1, S4 xanh ngay vì đã làm ở các cặp trước (đúng như Prompt 31 dự kiến); test đỏ của commit này là S3 có corsOrigin.
+- Đã kiểm tra: trợ lý chạy security.test.js với --env-file=.env.test — <S3 only the configured origin đỏ (chưa có tuỳ chọn
+  corsOrigin); S3 no CORS by default xanh; S1 sweep xanh; S4 sweep xanh>; tôi đọc kết quả.
