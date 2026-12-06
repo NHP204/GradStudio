@@ -82,10 +82,18 @@ function Reschedule({ b, onSaved }) {
   const [clash, setClash] = useState(null) // { message, reasons, suggestions }
   const [notice, setNotice] = useState('')
   const [pending, setPending] = useState(false)
+  // 409 không kèm reasons (việc chụp đã bắt đầu — C7; khách đang thanh toán, đến HH:MM — C3): booking không có
+  // trường nào cho hai điều kiện này, nên nút khoá theo câu của máy chủ (tải lại trang để thử lại).
+  const [serverLock, setServerLock] = useState('')
   const pendingRef = useRef(false)
 
-  const locked = b.status === 'Hoàn thành' || b.status === 'Đã hủy'
-  const lockReason = locked ? `Booking ${b.status} — không đổi lịch được.` : ''
+  // 06-bookings.md PATCH: chỉ khi Chờ cọc 30% / Đã đặt lịch.
+  const statusLock =
+    b.status === 'Hoàn thành' || b.status === 'Đã hủy' ? `Booking ${b.status} — không đổi lịch được.` : ''
+  const lockReason = statusLock || serverLock
+  const locked = Boolean(lockReason)
+  // Cọc đã nhận nhưng giờ đã bị chiếm (C1): đổi giờ hợp lệ → Đã đặt lịch bằng khoản cọc bảo lưu.
+  const heldDeposit = b.status === 'Chờ cọc 30%' && b.payments?.deposit?.status === 'Đã thanh toán'
 
   function validate(v) {
     const e = {}
@@ -133,6 +141,8 @@ function Reschedule({ b, onSaved }) {
         document.getElementById(err.fields.date ? 'rs-date' : 'rs-shootStart')?.focus()
       } else if (err.status === 409 && err.reasons?.length) {
         setClash({ message: err.message, reasons: err.reasons, suggestions: err.suggestions || [] })
+      } else if (err.status === 409) {
+        setServerLock(err.message)
       } else {
         setFormError(err.message || 'Không đổi lịch được. Hãy thử lại.')
       }
@@ -151,8 +161,15 @@ function Reschedule({ b, onSaved }) {
     <section className="card booking-section" aria-labelledby="abd-rs">
       <h2 id="abd-rs">Đổi lịch</h2>
       <p className="field__hint">
-        Không cần khách đồng ý lại; hệ thống kiểm tra trùng người và phòng ở giờ mới. Người, phòng, gói giữ nguyên.
+        Không cần khách đồng ý lại; hệ thống kiểm tra giờ mở cửa và trùng người, phòng ở giờ mới. Người, phòng, gói giữ
+        nguyên. Không đổi được khi buổi chụp đã bắt đầu hoặc khách đang thanh toán.
       </p>
+      {heldDeposit && (
+        <p className="notice notice--muted">
+          Khách đã trả cọc nhưng giờ cũ đã bị chiếm. Đổi sang giờ còn trống thì booking sang Đã đặt lịch bằng khoản cọc
+          đã nhận, khách không trả lại.
+        </p>
+      )}
       <form className="form" onSubmit={handleSubmit} noValidate>
         {formError && (
           <p className="form__error" role="alert">
@@ -222,7 +239,7 @@ function Reschedule({ b, onSaved }) {
         {notice && <p className="notice">{notice}</p>}
         {clash && (
           <div className="card check-result__box check-result__box--clash">
-            <h3>Trùng lịch</h3>
+            <h3>Không đổi được giờ</h3>
             <p>{clash.message}</p>
             <p className="check-result__label">Lý do:</p>
             <ul className="reasons">
@@ -230,7 +247,7 @@ function Reschedule({ b, onSaved }) {
                 <li key={r}>{r}</li>
               ))}
             </ul>
-            <p className="check-result__label">Giờ trống gợi ý (cùng ngày, cùng người và phòng):</p>
+            <p className="check-result__label">Giờ trống gợi ý (cùng ngày, cùng người và phòng) — bấm để điền lại giờ:</p>
             {clash.suggestions.length === 0 ? (
               <p>Không còn giờ trống cùng người và phòng trong ngày này.</p>
             ) : (
@@ -399,20 +416,25 @@ function Cancel({ b, onCancelled }) {
   const [pending, setPending] = useState(false)
   const [error, setError] = useState('')
   const [done, setDone] = useState(false)
+  // 409 không thuộc trạng thái (khách đang thanh toán, đến HH:MM — C2): khoá theo câu của máy chủ.
+  const [serverLock, setServerLock] = useState('')
   const pendingRef = useRef(false)
   const startRef = useRef(null)
   const confirmRef = useRef(null)
-  const cancellable = b.status === 'Chờ cọc 30%' || b.status === 'Đã đặt lịch'
+  // 06-bookings.md cancel: chỉ khi Chờ cọc 30% / Đã đặt lịch.
+  const statusLock =
+    b.status === 'Chờ cọc 30%' || b.status === 'Đã đặt lịch' ? '' : `Booking ${b.status} — không hủy được.`
+  const lockReason = statusLock || serverLock
 
-  if (!cancellable) {
-    return done ? (
+  if (done) {
+    return (
       <section className="card booking-section" aria-labelledby="abd-cancel">
         <h2 id="abd-cancel">Hủy booking</h2>
         <p className="notice" role="status">
           Đã hủy booking {b.code}. Hoàn cọc (nếu có) studio tự xử lý ngoài hệ thống.
         </p>
       </section>
-    ) : null
+    )
   }
 
   async function confirm() {
@@ -425,7 +447,10 @@ function Cancel({ b, onCancelled }) {
       setDone(true)
       onCancelled(res.booking)
     } catch (err) {
-      setError(err.message || 'Không hủy được. Hãy thử lại.')
+      if (err.status === 409) {
+        setServerLock(err.message)
+        setConfirming(false)
+      } else setError(err.message || 'Không hủy được. Hãy thử lại.')
     } finally {
       pendingRef.current = false
       setPending(false)
@@ -441,12 +466,14 @@ function Cancel({ b, onCancelled }) {
           {error}
         </p>
       )}
-      {!confirming ? (
-        <p>
+      {lockReason || !confirming ? (
+        <div className="form__actions">
           <button
             ref={startRef}
             type="button"
             className="btn btn--outline btn--danger"
+            disabled={Boolean(lockReason)}
+            aria-describedby={lockReason ? 'abd-cancel-locked' : undefined}
             onClick={() => {
               setConfirming(true)
               setTimeout(() => confirmRef.current?.focus(), 0)
@@ -454,7 +481,12 @@ function Cancel({ b, onCancelled }) {
           >
             Hủy booking
           </button>
-        </p>
+          {lockReason && (
+            <p className="form__reason" id="abd-cancel-locked">
+              {lockReason}
+            </p>
+          )}
+        </div>
       ) : (
         <div className="confirm" role="group" aria-labelledby="abd-confirm-text">
           <p id="abd-confirm-text" className="confirm__text">

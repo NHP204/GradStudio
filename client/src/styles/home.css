@@ -227,3 +227,10 @@
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
+
+/* G3 — khách nhắn studio từ trang dịch vụ (POST /api/messages). */
+.home-ask {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+}

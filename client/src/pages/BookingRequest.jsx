@@ -134,7 +134,7 @@ function RequestForm({ catalogue }) {
     pendingRef.current = true
     setPending(true)
     try {
-      await apiFetch('/api/booking-requests', {
+      const res = await apiFetch('/api/booking-requests', {
         method: 'POST',
         body: {
           shootType: values.shootType,
@@ -145,7 +145,8 @@ function RequestForm({ catalogue }) {
           note: values.note,
         },
       })
-      navigate('/chat', {
+      // Yêu cầu vào hội thoại chưa có booking hoặc hội thoại mới (A5, C6) → mở đúng hội thoại máy chủ trả về.
+      navigate(`/chat/${encodeURIComponent(res.conversation.id)}`, {
         state: { notice: 'Đã gửi yêu cầu đặt chụp. Studio sẽ kiểm tra lịch và trả lời bạn trong chat.' },
       })
     } catch (err) {

@@ -1,7 +1,7 @@
 import { useId, useRef, useState } from 'react'
 import { apiFetch } from '../api.js'
 
-// Giới hạn theo docs/api/03-conversations.md, POST /api/conversations/:id/messages.
+// Giới hạn theo docs/api/03-conversations.md, POST /api/conversations/:id/messages và POST /api/messages (text 1–1000).
 const TEXT_MAX = 1000
 
 function validate(text) {
@@ -14,12 +14,22 @@ function validate(text) {
 /**
  * Form gửi tin thường. onSent({ message, conversation }) nhận đúng câu trả lời 201 của API
  * để màn tự cập nhật (không tải lại).
+ * - conversationId có → POST /api/conversations/:id/messages (tin trong hội thoại đang mở);
+ * - không có → POST /api/messages (khách nhắn từ trang dịch vụ, không chọn hội thoại; máy chủ chọn hội thoại, A5/C6).
+ * - lockedReason: khoá ô nhập kèm lý do (ví dụ hội thoại Hoàn thành); 409 của máy chủ vẫn hiện bằng câu của máy chủ.
  */
-export default function MessageForm({ conversationId, onSent, submitLabel = 'Gửi tin nhắn' }) {
+export default function MessageForm({
+  conversationId,
+  onSent,
+  submitLabel = 'Gửi tin nhắn',
+  label = 'Tin nhắn',
+  lockedReason = '',
+}) {
   const uid = useId()
   const inputId = `${uid}-text`
   const errorId = `${uid}-text-error`
   const hintId = `${uid}-text-hint`
+  const lockedId = `${uid}-locked`
 
   const [text, setText] = useState('')
   const [error, setError] = useState()
@@ -38,7 +48,7 @@ export default function MessageForm({ conversationId, onSent, submitLabel = 'G�
 
   async function handleSubmit(event) {
     event.preventDefault()
-    if (pendingRef.current) return
+    if (pendingRef.current || lockedReason) return
     setSubmitted(true)
     setFormError('')
     setSentNotice('')
@@ -53,10 +63,10 @@ export default function MessageForm({ conversationId, onSent, submitLabel = 'G�
     pendingRef.current = true
     setPending(true)
     try {
-      const result = await apiFetch(`/api/conversations/${encodeURIComponent(conversationId)}/messages`, {
-        method: 'POST',
-        body: { text: text.trim() },
-      })
+      const path = conversationId
+        ? `/api/conversations/${encodeURIComponent(conversationId)}/messages`
+        : '/api/messages'
+      const result = await apiFetch(path, { method: 'POST', body: { text: text.trim() } })
       setText('')
       setSubmitted(false)
       setError(undefined)
@@ -86,7 +96,7 @@ export default function MessageForm({ conversationId, onSent, submitLabel = 'G�
       )}
       <div className="field">
         <label className="field__label" htmlFor={inputId}>
-          Tin nhắn
+          {label}
         </label>
         <textarea
           ref={inputRef}
@@ -96,8 +106,9 @@ export default function MessageForm({ conversationId, onSent, submitLabel = 'G�
           rows={3}
           value={text}
           onChange={handleChange}
+          disabled={Boolean(lockedReason)}
           aria-invalid={error ? 'true' : undefined}
-          aria-describedby={error ? `${errorId} ${hintId}` : hintId}
+          aria-describedby={[error && errorId, hintId, lockedReason && lockedId].filter(Boolean).join(' ')}
         />
         <p className="field__hint" id={hintId}>
           {length}/{TEXT_MAX} ký tự
@@ -109,9 +120,19 @@ export default function MessageForm({ conversationId, onSent, submitLabel = 'G�
         )}
       </div>
       <div className="form__actions">
-        <button type="submit" className="btn btn--primary" disabled={pending}>
+        <button
+          type="submit"
+          className="btn btn--primary"
+          disabled={pending || Boolean(lockedReason)}
+          aria-describedby={lockedReason ? lockedId : undefined}
+        >
           {pending ? 'Đang gửi…' : submitLabel}
         </button>
+        {lockedReason && (
+          <p className="form__reason" id={lockedId}>
+            {lockedReason}
+          </p>
+        )}
         <p className="form__status" role="status">
           {sentNotice}
         </p>

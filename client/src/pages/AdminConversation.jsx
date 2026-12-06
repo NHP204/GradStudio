@@ -1,5 +1,6 @@
-import { useState } from 'react'
+import { useCallback, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
+import { apiFetch } from '../api.js'
 import { useAuth } from '../auth/useAuth.js'
 import BookingForm from '../components/admin/BookingForm.jsx'
 import ResourceCalendar from '../components/admin/ResourceCalendar.jsx'
@@ -25,7 +26,17 @@ function todayLocal() {
 export default function AdminConversation() {
   const { id } = useParams()
   const { user } = useAuth()
-  const detail = useApiData(`/api/conversations/${encodeURIComponent(id)}`)
+  const detailPath = `/api/conversations/${encodeURIComponent(id)}`
+  const detail = useApiData(detailPath)
+  const { setData: setDetail } = detail
+  // Đề xuất mới thay đề xuất cũ (B3, C5) nhưng câu trả lời 201 không chứa đề xuất bị thay (05-proposals.md):
+  // đọc lại hội thoại (không về trạng thái đang tải) để tin đề xuất cũ hiện "Đã thay thế" và Tạo booking khoá lại.
+  const refresh = useCallback(() => {
+    apiFetch(detailPath).then(
+      (d) => setDetail(d),
+      () => {}, // giữ dữ liệu đã gộp; 401 đã được api.js xử lý
+    )
+  }, [detailPath, setDetail])
   const catalogue = useApiData('/api/catalogue')
   const conversation = detail.data?.conversation
   usePageTitle(conversation ? `Hội thoại với ${conversation.customer?.name}` : 'Hội thoại')
@@ -45,7 +56,10 @@ export default function AdminConversation() {
   if (!resources && schedule.data && !schedule.loading) setResources(schedule.data)
 
   const extraNames = extraNamesOf(catalogue.data)
-  const pendingProposal = proposals.find((p) => p.status === 'Chờ khách trả lời') || null
+  // Hội thoại đã có booking (kể cả Đã hủy) không nhận đề xuất mới (A2, C5) → máy chủ 409; khoá nút kèm lý do.
+  const proposeBlocked = conversation?.bookingId
+    ? `Hội thoại đã có booking ${conversation.bookingId} — không gửi đề xuất mới được. Đổi giờ ở trang booking.`
+    : ''
 
   // 403/404: thử lại không giúp gì, chỉ hiện thông báo và link về danh sách.
   const canRetry = !detail.error || ![403, 404].includes(detail.error.status)
@@ -109,9 +123,12 @@ export default function AdminConversation() {
                           packageId: lastProposal?.packageId || request?.packageId,
                           extras: lastProposal?.extras || request?.extras,
                         }}
-                        pendingProposal={pendingProposal}
+                        blockedReason={proposeBlocked}
                         onChecked={(date) => setCalendarDate(date)}
-                        onProposed={(result) => detail.setData((d) => withSentMessage(d, result))}
+                        onProposed={(result) => {
+                          detail.setData((d) => withSentMessage(d, result))
+                          refresh()
+                        }}
                       />
                     ) : (
                       <p className="state state--empty">Chưa có nhân viên hay phòng nào để xếp lịch.</p>
@@ -126,18 +143,23 @@ export default function AdminConversation() {
             <section className="workspace__booking" aria-labelledby="ws-booking">
               <h2 id="ws-booking">Booking mới</h2>
               <DataState {...catalogue} loadingMessage="Đang tải bảng giá…">
-                {(cat) => (
-                  <BookingForm
-                    conversation={data.conversation}
-                    catalogue={cat}
-                    extraNames={extraNames}
-                    onCreated={(booking) =>
-                      detail.setData((d) =>
-                        d?.conversation ? { conversation: { ...d.conversation, bookingId: booking.code } } : d,
-                      )
-                    }
-                  />
-                )}
+                {(cat) =>
+                  resources ? (
+                    <BookingForm
+                      conversation={data.conversation}
+                      catalogue={cat}
+                      extraNames={extraNames}
+                      resources={resources}
+                      onCreated={(booking) =>
+                        detail.setData((d) =>
+                          d?.conversation ? { conversation: { ...d.conversation, bookingId: booking.code } } : d,
+                        )
+                      }
+                    />
+                  ) : (
+                    <DataState {...schedule} loadingMessage="Đang tải nhân viên và phòng…" />
+                  )
+                }
               </DataState>
             </section>
 

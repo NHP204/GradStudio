@@ -1,7 +1,8 @@
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../auth/useAuth.js'
 import { homeFor } from '../auth/roles.js'
 import DataState from '../components/DataState.jsx'
+import MessageForm from '../components/MessageForm.jsx'
 import { formatDate, formatDuration, formatPrice, initialOf } from '../format.js'
 import { useApiData } from '../useApiData.js'
 import { usePageTitle } from '../usePageTitle.js'
@@ -21,6 +22,8 @@ export default function Home() {
         </p>
         <CallToAction />
       </section>
+
+      <AskStudio />
 
       <DataState {...catalogue} loadingMessage="Đang tải dịch vụ và bảng giá…">
         {(data) => <CatalogueSections data={data} />}
@@ -55,6 +58,31 @@ function CallToAction() {
         </Link>
       </li>
     </ul>
+  )
+}
+
+/**
+ * G3 — khách đã đăng nhập nhắn studio ngay trên trang dịch vụ: POST /api/messages (không gửi conversationId);
+ * máy chủ chọn hội thoại (A5, B2, C6) và trả về `conversation` → mở hội thoại đó.
+ */
+function AskStudio() {
+  const { user } = useAuth()
+  const navigate = useNavigate()
+  if (user?.role !== 'customer') return null
+  return (
+    <section className="home-ask" aria-labelledby="ask-title">
+      <h2 id="ask-title">Hỏi studio</h2>
+      <p>Hỏi về gói, ngày giờ còn trống, makeup hay thuê áo. Tin của bạn vào hội thoại đang tư vấn, hoặc mở hội thoại mới.</p>
+      <MessageForm
+        label="Câu hỏi của bạn"
+        submitLabel="Gửi cho studio"
+        onSent={(result) =>
+          navigate(`/chat/${encodeURIComponent(result.conversation.id)}`, {
+            state: { notice: 'Đã gửi tin cho studio.' },
+          })
+        }
+      />
+    </section>
   )
 }
 

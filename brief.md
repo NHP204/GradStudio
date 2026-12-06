@@ -1031,3 +1031,35 @@ PID); qua HTTP thật tạo GS-1024 Chờ cọc 30% cho linh (thao đề xuất 
 ý → thao tạo booking, Hà chỉnh ảnh). Dừng đúng PID. KHÔNG seed lại sau đó (tôi cần GS-1024). Script tạm ngoài repo, xoá sau.
 KHÔNG in nội dung .env. Báo ngắn: mã từng request, trạng thái GS-1024.
 ````
+
+## Prompt 36 — Hội thoại, đề xuất, tạo booking
+````text
+Đọc CLAUDE.md, FRONTEND.md, docs/api/03-conversations.md, 04-schedule.md, 05-proposals.md, 06-bookings.md (kể cả ## Changes),
+docs/pa4/po-decisions.md (A2, A3, A5, B2, B3, C4–C7, C11), báo cáo khảo sát Prompt 33 (dòng của Prompt 36), module API từ Prompt 34.
+Làm:
+- Trang dịch vụ: khách gửi tin bằng POST /api/messages (không gửi conversationId), sau đó mở hội thoại server trả về. Yêu cầu đặt chụp
+  gửi POST /api/booking-requests như hợp đồng.
+- Khách nhắn vào hội thoại Hoàn thành: ô nhập khoá kèm lý do, hoặc hiện câu 409 của server.
+- Tin đề xuất: hiện trạng thái Chờ trả lời / Đã đồng ý / Đã từ chối / Đã thay thế; nút đồng ý / từ chối chỉ ở đề xuất đang chờ.
+- Admin đề xuất giờ, đổi giờ, tạo booking: 409 hiện danh sách reasons và các suggestions (bấm gợi ý điền lại giờ).
+- Tạo booking: theo đề xuất đã đồng ý; 3 ô makeupStaffId (chỉ khi có makeup), shootStaffId (điền sẵn theo đề xuất), editStaffId (chọn
+  trong các thợ chụp) và roomId; hội thoại đã có booking thì không cho tạo, kèm lý do.
+- Nút đổi giờ, hủy khoá kèm lý do theo điều kiện hợp đồng (trạng thái booking, việc chụp đã bắt đầu, lần thanh toán còn hạn).
+KHÔNG sửa server/, docs/api/.
+
+TỰ KIỂM (bắt buộc, làm hết rồi mới báo; không commit):
+1. git diff -- server docs/api phải TRỐNG.
+2. Trong client/: npm run build → không lỗi.
+3. Chạy thật (seed + start nền, client; ghi PID): bằng curl gửi đúng các request các màn này gửi đi, theo thứ tự luồng: customer2 gửi
+   yêu cầu đặt chụp → thao đề xuất → khách đồng ý → thao tạo booking với 3 nhân viên → 201; đề xuất trùng giờ → 409 có reasons,
+   suggestions. Dừng đúng PID; seed lại.
+KHÔNG in nội dung .env hay .env.test.
+BÁO CÁO CUỐI: A–H như Prompt 34.
+````
+
+## Prompt 36b
+````text
+Theo quyết định 6(a) ở Prompt 33: trong BookingForm, makeupStaffId, shootStaffId, roomId hiện dạng chỉ đọc theo đề xuất đã đồng ý
+(không phải <select>); chỉ editStaffId là ô chọn trong các thợ chụp (mặc định thợ chụp). Body vẫn gửi đủ 4 trường. KHÔNG sửa server/,
+docs/api/. TỰ KIỂM: build và lint không lỗi; git diff -- server docs/api trống. Không commit. Báo ngắn.
+````

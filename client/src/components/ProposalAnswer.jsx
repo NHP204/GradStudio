@@ -4,8 +4,9 @@ import { apiFetch } from '../api.js'
 /**
  * Khách trả lời đề xuất "Chờ khách trả lời" (G6): POST /api/proposals/:id/answer {answer}.
  * onAnswered(result) nhận câu trả lời 200 { proposal, message, conversation } để màn tự cập nhật.
+ * onConflict(message): 409 — đề xuất đã được thay bằng đề xuất mới (B3); màn đọc lại hội thoại.
  */
-export default function ProposalAnswer({ proposal, onAnswered }) {
+export default function ProposalAnswer({ proposal, onAnswered, onConflict }) {
   const [pending, setPending] = useState(null) // 'accept' | 'decline' | null
   const [error, setError] = useState('')
   const pendingRef = useRef(false)
@@ -22,7 +23,8 @@ export default function ProposalAnswer({ proposal, onAnswered }) {
       })
       onAnswered?.(result)
     } catch (err) {
-      setError(err.fields?.answer || err.message || 'Không gửi được câu trả lời. Hãy thử lại.')
+      if (err.status === 409 && onConflict) onConflict(err.message)
+      else setError(err.fields?.answer || err.message || 'Không gửi được câu trả lời. Hãy thử lại.')
     } finally {
       pendingRef.current = false
       setPending(null)

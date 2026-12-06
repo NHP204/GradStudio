@@ -8,6 +8,7 @@ import AdminConversations from './pages/AdminConversations.jsx'
 import BookingDetail from './pages/BookingDetail.jsx'
 import BookingRequest from './pages/BookingRequest.jsx'
 import CustomerChat from './pages/CustomerChat.jsx'
+import CustomerConversations from './pages/CustomerConversations.jsx'
 import Gallery from './pages/Gallery.jsx'
 import Home from './pages/Home.jsx'
 import Login from './pages/Login.jsx'
@@ -62,6 +63,14 @@ export default function App() {
         />
         <Route
           path="chat"
+          element={
+            <RequireRole roles={['customer']}>
+              <CustomerConversations />
+            </RequireRole>
+          }
+        />
+        <Route
+          path="chat/:id"
           element={
             <RequireRole roles={['customer']}>
               <CustomerChat />

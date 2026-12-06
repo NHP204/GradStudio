@@ -7,7 +7,9 @@ import { formatDate, fromMinutes, isRealDate, toMinutes, windowText } from '../.
 const FIELDS = ['date', 'shootStart', 'packageId', 'extras', 'makeupStaffId', 'photographerId', 'roomId']
 const TIME_RE = /^([01]\d|2[0-3]):(00|30)$/
 
-function validate(v, { packages, openingHours }) {
+// Giờ mở cửa (ngày thường / cuối tuần) do máy chủ kiểm: ngoài giờ là clash kèm câu lý do (04-schedule.md, C4),
+// không phải lỗi của ô nhập — client không tự chặn.
+function validate(v, { packages }) {
   const e = {}
   const pkg = packages.find((p) => p.id === v.packageId)
   const hasMakeup = v.extras.includes('makeup')
@@ -15,12 +17,6 @@ function validate(v, { packages, openingHours }) {
   else if (!isRealDate(v.date)) e.date = 'Ngày không hợp lệ.'
   if (!v.shootStart) e.shootStart = 'Vui lòng chọn giờ bắt đầu chụp.'
   else if (!TIME_RE.test(v.shootStart)) e.shootStart = 'Giờ dạng HH:MM, phút là 00 hoặc 30.'
-  else if (pkg && openingHours) {
-    const start = toMinutes(v.shootStart) - (hasMakeup ? 60 : 0)
-    const end = toMinutes(v.shootStart) + pkg.durationMinutes
-    if (start < toMinutes(openingHours.open) || end > toMinutes(openingHours.close))
-      e.shootStart = `Lịch (gồm cả makeup) phải nằm trong giờ mở cửa ${openingHours.open}–${openingHours.close}.`
-  }
   if (!pkg) e.packageId = 'Vui lòng chọn gói.'
   if (hasMakeup && !v.makeupStaffId) e.makeupStaffId = 'Có makeup thì chọn một thợ makeup.'
   if (!v.photographerId) e.photographerId = 'Vui lòng chọn thợ chụp.'
@@ -57,7 +53,7 @@ export default function ScheduleCheck({
   catalogue,
   schedule,
   defaults,
-  pendingProposal,
+  blockedReason = '',
   onChecked,
   onProposed,
 }) {
@@ -89,7 +85,7 @@ export default function ScheduleCheck({
   const checkingRef = useRef(false)
   const proposingRef = useRef(false)
 
-  const ctx = { packages, openingHours: schedule.openingHours }
+  const ctx = { packages }
   const hasMakeup = values.extras.includes('makeup')
 
   function update(next) {
@@ -187,9 +183,13 @@ export default function ScheduleCheck({
     ) : null
   }
 
-  const blockedReason = pendingProposal
-    ? `Đang chờ khách trả lời đề xuất ${pendingProposal.shootStart} ngày ${formatDate(pendingProposal.date)} — chưa đề xuất giờ khác được.`
-    : ''
+  /** Điền giờ gợi ý (và ngày) vào form để kiểm tra lại hoặc đề xuất. */
+  function applySuggestion(slot, shootStart) {
+    update({ ...values, date: slot.date, shootStart })
+    setResult(null)
+    setProposeError(null)
+    document.getElementById('chk-shootStart')?.focus()
+  }
 
   function proposeButton(slot, id) {
     const reasonId = `${id}-reason`
@@ -198,14 +198,14 @@ export default function ScheduleCheck({
         <button
           type="button"
           className="btn btn--primary"
-          disabled={Boolean(pendingProposal) || proposing !== null}
-          aria-describedby={pendingProposal ? reasonId : undefined}
+          disabled={Boolean(blockedReason) || proposing !== null}
+          aria-describedby={blockedReason ? reasonId : undefined}
           onClick={() => propose(slot)}
         >
           {proposing === slot.shootStart ? 'Đang gửi đề xuất…' : 'Đề xuất giờ này cho khách'}
         </button>
-        {pendingProposal && (
-          <p className="field__hint" id={reasonId}>
+        {blockedReason && (
+          <p className="form__reason" id={reasonId}>
             {blockedReason}
           </p>
         )}
@@ -236,6 +236,11 @@ export default function ScheduleCheck({
               <strong>{s.shootStart}</strong>
               {s.makeup && <> — makeup {windowText(s.makeup)}</>}
               {'; '}chụp {windowText(s.shoot)}
+            </p>
+            <p>
+              <button type="button" className="btn btn--outline" onClick={() => applySuggestion(baseSlot, s.shootStart)}>
+                Điền giờ {s.shootStart} vào form
+              </button>
             </p>
             {proposeButton({ ...baseSlot, shootStart: s.shootStart }, `${idPrefix}-${s.shootStart.replace(':', '')}`)}
           </li>
@@ -285,8 +290,7 @@ export default function ScheduleCheck({
               aria-describedby={describedBy('shootStart', true)}
             />
             <p className="field__hint" id="chk-shootStart-hint">
-              Phút 00 hoặc 30
-              {schedule.openingHours && `; giờ mở cửa ${schedule.openingHours.open}–${schedule.openingHours.close}`}.
+              Phút 00 hoặc 30. Giờ mở cửa của ngày đó (ngày thường / cuối tuần) do hệ thống kiểm khi bấm kiểm tra.
             </p>
             {fieldError('shootStart')}
           </div>
@@ -427,7 +431,8 @@ export default function ScheduleCheck({
         {result && (
           <div className={`card check-result__box check-result__box--${result.clash ? 'clash' : 'free'}`}>
             <h3>
-              {result.clash ? 'Trùng lịch' : 'Không trùng'}: {result.slot.shootStart} ngày {formatDate(result.slot.date)}
+              {result.clash ? 'Không dùng được giờ này' : 'Không trùng'}: {result.slot.shootStart} ngày{' '}
+              {formatDate(result.slot.date)}
             </h3>
             {result.clash ? (
               <>

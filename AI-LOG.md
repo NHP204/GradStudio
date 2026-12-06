@@ -1937,3 +1937,60 @@
     chữ ký sai 400 → 70% 409 nêu điều thiếu;
   - vnp_ReturnUrl = http://localhost:4173/thanh-toan/ket-qua; trợ lý seed lại, xoá script tạm;
   - tôi bấm thử như mục Tự làm.
+
+## 2026-12-06 — Client: tin từ trang dịch vụ, đề xuất "Đã thay thế", lý do trùng lịch, form tạo booking (Prompt 36, 36b)
+
+- Công cụ: Claude CLI.
+- Yêu cầu:
+  - Prompt 36 — POST /api/messages từ trang dịch vụ, nhiều hội thoại, khoá hội thoại Hoàn thành, trạng thái đề xuất có Đã thay thế,
+    409 kèm reasons/suggestions có nút điền giờ, form tạo booking, khoá đổi giờ/hủy kèm lý do; trợ lý làm gộp 36a và 36b (theo kế
+    hoạch ở Prompt 33) trong một lượt;
+  - Prompt 36b — sửa form tạo booking theo quyết định 6(a) ở Prompt 33.
+- Giữ lại (Kept):
+  - /chat thành danh sách hội thoại, thêm /chat/:id; MessageForm tự chọn endpoint theo có hay không conversationId (POST
+    /api/messages từ trang dịch vụ, không gửi conversationId);
+  - đọc lại hội thoại sau khi đề xuất và sau 409 khi trả lời đề xuất;
+  - BookingForm (sau 36b):
+    - người makeup (chỉ khi có makeup), thợ chụp, phòng hiện dạng chữ, lấy từ đề xuất mới nhất khách đã đồng ý; giờ makeup và giờ
+      chụp hiện như trước;
+    - chỉ loại buổi chụp và người chỉnh ảnh là ô chọn; người chỉnh ảnh chọn trong các thợ chụp, mặc định thợ chụp của đề xuất (C11);
+    - body gửi makeupStaffId (chỉ khi có makeup), shootStaffId, roomId đúng id trong đề xuất, editStaffId từ ô chọn;
+    - lỗi server trên makeupStaffId, shootStaffId, roomId hiện ở khung lỗi chung của form; lỗi trên shootType, editStaffId hiện cạnh
+      ô của nó;
+  - khoá nút bằng câu 409 của server khi client không biết trước điều kiện (quyết định 7).
+- Đã sửa (Changed):
+  - trợ lý đổi tên useSuggestion → applySuggestion cho qua lint;
+  - form tạo booking ở Prompt 36 cho đổi cả 4 ô, khác quyết định 6(a) (Admin có thể chọn một giá trị chắc chắn bị 409); tôi yêu cầu
+    sửa ở Prompt 36b.
+- Loại bỏ (Rejected):
+  - khoá "đang chờ khách trả lời" (quy tắc PA#3; nay đề xuất mới thay đề xuất cũ — A3);
+  - tự chặn giờ mở cửa ở client (để server quyết, hiện lý do server trả);
+  - pendingProposal.
+- Tự làm (By hand):
+  - quyết định 6(a) và yêu cầu sửa form (36b);
+  - đối chiếu shootType trong 05-proposals.md, 06-bookings.md: đề xuất không có shootType, nên để ô chọn là đúng;
+  - kiểm git diff -- server docs/api trống;
+  - bấm thử trên vite preview 4173 với server thật (seed mới):
+    - Bảo gửi tin ở "Hỏi studio" trên / → mở /chat/<id> có tin vừa gửi; gửi yêu cầu đặt chụp → vào cùng hội thoại; /chat có 3 hội
+      thoại;
+    - thao kiểm 19:00 → "Không dùng được giờ này" kèm câu giờ mở cửa; bấm gợi ý điền 18:00 vào form;
+    - thao đề xuất 09:00 (Mai, Tuấn, Phòng A) rồi 10:00 → thẻ 09:00 hiện "Đã thay thế"; Bảo đồng ý đề xuất mới nhất;
+    - thao mở form tạo booking: Mai, Tuấn, Phòng A hiện dạng chữ, chỉ có ô loại buổi chụp và ô người chỉnh ảnh; chọn Hà → "Đã tạo
+      booking GS-1024"; nút đề xuất và nút Tạo booking khoá kèm lý do;
+    - c-linh đề xuất 10:00 với Mai, Tuấn, Phòng A → 409 kèm 3 câu lý do và các giờ gợi ý;
+    - /admin/bookings/GS-1023 → nút đổi giờ khoá kèm "Buổi chụp GS-1023 đã bắt đầu…";
+    - VNPay sandbox với GS-1024 của Bảo: bấm Hủy trên VNPay → trang kết quả hiện câu thất bại, booking vẫn Chờ cọc 30%; trả bằng thẻ
+      test NCB → "Thanh toán thành công. Lịch chụp đã được giữ.", booking Đã đặt lịch; tải lại trang kết quả → vẫn đúng kết quả
+      (đây là bài bấm tay của Prompt 35, làm ở đây vì dữ liệu dựng ở 35b đã mất khi seed lại);
+    - seed lại CSDL app sau khi thử.
+- Ghi chú:
+  - client không biết trước việc chụp đã bắt đầu hay khách đang có lần thanh toán còn hạn (booking không có trường) → khoá sau 409;
+  - nút Hủy sau khi Nhận ảnh sẽ thử ở Prompt 37 (khi có nút Nhận ảnh);
+  - FRONTEND.md cập nhật ở Prompt 38;
+  - trợ lý seed lại CSDL app khi tự kiểm Prompt 36, làm mất GS-1024 dựng cho bài VNPay ở 35b.
+- Đã kiểm tra:
+  - Prompt 36: trợ lý build và lint không lỗi; diff server và docs/api trống; 21 request qua proxy 4173 đều đúng mã hợp đồng (201 tạo
+    booking 3 nhân viên; 409 trùng giờ 3 reasons + 3 suggestions; 409 ngoài giờ; Đã thay thế; 409 hội thoại Hoàn thành); seed lại,
+    xoá script tạm;
+  - Prompt 36b: trợ lý build và lint không lỗi, diff server và docs/api trống, không chạy request thật;
+  - tôi kiểm form bằng bấm tay tạo GS-1024 và bấm thử như mục Tự làm.
