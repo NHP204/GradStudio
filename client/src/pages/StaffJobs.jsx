@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { apiFetch } from '../api.js'
 import DataState from '../components/DataState.jsx'
@@ -9,10 +9,60 @@ import { useApiData } from '../useApiData.js'
 import { usePageTitle } from '../usePageTitle.js'
 
 // G8 — việc của nhân viên (trang chủ của staff): GET /api/jobs, đổi trạng thái PATCH /api/jobs/:id (09-jobs.md).
-// Trạng thái việc không đổi trạng thái booking (PO #2): màn này không nói gì về trạng thái booking.
+// Trạng thái việc không đổi trạng thái booking (PO #2). Chuyển giữa ba trạng thái theo thứ tự nào cũng được (C8), trừ khoá:
+// - việc của booking đã hủy (note bắt đầu "Booking đã hủy — "): hiện "Booking đã hủy", không cập nhật được;
+// - Makeup / Chụp ảnh khi khách đã trả 70%; Chỉnh ảnh khi đã có link ảnh hoàn thiện (C8);
+// - Chỉnh ảnh chỉ sang Đang làm / Hoàn thành khi khách đã chọn ảnh và trả 70% (C11).
+// Job không có trường thanh toán / link → đọc GET /api/bookings/:code (nhân viên được giao được xem, 06-bookings.md) mỗi
+// booking một lần để khoá trước kèm lý do; đọc lỗi thì máy chủ vẫn trả 409 kèm câu lý do khi lưu.
+const CANCELLED_PREFIX = 'Booking đã hủy — '
+
+/** Khoá của một việc theo booking (null nếu chưa đọc được booking). */
+function lockOf(job, booking) {
+  if (job.note?.startsWith(CANCELLED_PREFIX) || booking?.status === 'Đã hủy') {
+    return { all: 'Booking đã hủy — việc này không cập nhật được.' }
+  }
+  if (!booking) return {}
+  const paidRemainder = booking.payments?.remainder?.status === 'Đã thanh toán'
+  if ((job.kind === 'Makeup' || job.kind === 'Chụp ảnh') && paidRemainder) {
+    return { all: `Khách đã thanh toán 70% — việc ${job.kind} của ${job.bookingCode} đã khoá.` }
+  }
+  if (job.kind === 'Chỉnh ảnh' && booking.finalLink) {
+    return { all: `Đã có link ảnh hoàn thiện — việc Chỉnh ảnh của ${job.bookingCode} đã khoá.` }
+  }
+  if (job.kind === 'Chỉnh ảnh' && !paidRemainder) {
+    return { start: 'Chỉ chuyển sang Đang làm / Hoàn thành sau khi khách đã chọn ảnh và thanh toán 70%.' }
+  }
+  return {}
+}
+
+/** Booking của các việc, mỗi mã một GET /api/bookings/:code. Trả { [code]: booking }; lỗi thì bỏ qua mã đó. */
+function useJobBookings(jobs) {
+  const codes = [...new Set((jobs || []).map((j) => j.bookingCode))].sort()
+  const key = codes.join(',')
+  const [state, setState] = useState({ key: null, byCode: {} })
+  useEffect(() => {
+    if (!key) return undefined
+    let alive = true
+    Promise.allSettled(key.split(',').map((c) => apiFetch(`/api/bookings/${encodeURIComponent(c)}`))).then((results) => {
+      if (!alive) return
+      const byCode = {}
+      results.forEach((r) => {
+        if (r.status === 'fulfilled' && r.value?.booking) byCode[r.value.booking.code] = r.value.booking
+      })
+      setState({ key, byCode })
+    })
+    return () => {
+      alive = false
+    }
+  }, [key])
+  return state.key === key ? state.byCode : {}
+}
+
 export default function StaffJobs() {
   usePageTitle('Việc của tôi')
   const jobs = useApiData('/api/jobs')
+  const bookings = useJobBookings(jobs.data?.jobs)
 
   function replaceJob(job) {
     jobs.setData((d) => (d?.jobs ? { jobs: d.jobs.map((j) => (j.id === job.id ? job : j)) } : d))
@@ -28,7 +78,7 @@ export default function StaffJobs() {
         isEmpty={(d) => !d?.jobs?.length}
         emptyMessage="Bạn chưa có việc nào được giao."
       >
-        {(data) => <JobGroups jobs={data.jobs} onSaved={replaceJob} />}
+        {(data) => <JobGroups jobs={data.jobs} bookings={bookings} onSaved={replaceJob} />}
       </DataState>
     </section>
   )
@@ -50,7 +100,7 @@ function groupByDate(jobs) {
     ])
 }
 
-function JobGroups({ jobs, onSaved }) {
+function JobGroups({ jobs, bookings, onSaved }) {
   return (
     <div className="job-groups">
       {groupByDate(jobs).map(([date, list]) => (
@@ -61,7 +111,7 @@ function JobGroups({ jobs, onSaved }) {
           <ul className="job-list">
             {list.map((job) => (
               <li key={job.id}>
-                <JobCard job={job} onSaved={onSaved} />
+                <JobCard job={job} lock={lockOf(job, bookings[job.bookingCode])} onSaved={onSaved} />
               </li>
             ))}
           </ul>
@@ -71,7 +121,7 @@ function JobGroups({ jobs, onSaved }) {
   )
 }
 
-function JobCard({ job, onSaved }) {
+function JobCard({ job, lock, onSaved }) {
   const [status, setStatus] = useState(job.status)
   const [statusFor, setStatusFor] = useState(job.status)
   const [error, setError] = useState('')
@@ -87,11 +137,16 @@ function JobCard({ job, onSaved }) {
 
   const selectId = `job-${job.id}-status`
   const errorId = `${selectId}-error`
-  const canUpload = job.kind === 'Chụp ảnh' || job.kind === 'Chỉnh ảnh'
+  const lockId = `${selectId}-lock`
+  const cancelled = job.note?.startsWith(CANCELLED_PREFIX)
+  const canUpload = (job.kind === 'Chụp ảnh' || job.kind === 'Chỉnh ảnh') && !cancelled
+  // 409 khi lưu (khoá máy chủ biết mà màn chưa biết): khoá theo câu của máy chủ.
+  const [serverLock, setServerLock] = useState('')
+  const lockAll = lock.all || serverLock
 
   async function handleSubmit(event) {
     event.preventDefault()
-    if (pendingRef.current) return
+    if (pendingRef.current || lockAll) return
     setFormError('')
     setNotice('')
     if (!JOB_STATUSES.includes(status)) {
@@ -110,6 +165,10 @@ function JobCard({ job, onSaved }) {
       if (err.status === 400 && err.fields?.status) {
         setError(err.fields.status)
         document.getElementById(selectId)?.focus()
+      } else if (err.status === 409) {
+        // Chỉnh ảnh chưa đủ điều kiện chỉ khoá lần chuyển đó; các khoá khác khoá cả việc.
+        if (lock.start && job.kind === 'Chỉnh ảnh' && status !== 'Chưa bắt đầu') setFormError(err.message)
+        else setServerLock(err.message)
       } else {
         setFormError(err.message || 'Không lưu được. Hãy thử lại.')
       }
@@ -126,6 +185,7 @@ function JobCard({ job, onSaved }) {
           {job.kind} · {job.bookingCode}
         </h3>
         <StatusTag status={job.status} />
+        {cancelled && <span className="status-tag status-tag--attention">Booking đã hủy</span>}
       </div>
       <dl className="request-card__list">
         <div>
@@ -164,20 +224,30 @@ function JobCard({ job, onSaved }) {
           <select
             id={selectId}
             className="input"
+            disabled={Boolean(lockAll)}
             value={status}
             onChange={(e) => {
               setStatus(e.target.value)
               setNotice('')
             }}
             aria-invalid={error ? 'true' : undefined}
-            aria-describedby={error ? errorId : undefined}
+            aria-describedby={[error && errorId, (lockAll || lock.start) && lockId].filter(Boolean).join(' ') || undefined}
           >
             {JOB_STATUSES.map((s) => (
-              <option key={s} value={s}>
+              <option
+                key={s}
+                value={s}
+                disabled={Boolean(lock.start) && s !== 'Chưa bắt đầu' && s !== job.status}
+              >
                 {s}
               </option>
             ))}
           </select>
+          {(lockAll || lock.start) && (
+            <p className="form__reason" id={lockId}>
+              {lockAll || lock.start}
+            </p>
+          )}
           {error && (
             <p className="field__error" id={errorId}>
               {error}
@@ -185,7 +255,12 @@ function JobCard({ job, onSaved }) {
           )}
         </div>
         <div className="form__actions">
-          <button type="submit" className="btn btn--primary" disabled={pending}>
+          <button
+            type="submit"
+            className="btn btn--primary"
+            disabled={pending || Boolean(lockAll)}
+            aria-describedby={lockAll ? lockId : undefined}
+          >
             {pending ? 'Đang lưu…' : 'Lưu'}
           </button>
           <p className="form__status" role="status">

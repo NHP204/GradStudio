@@ -158,7 +158,7 @@ function SelectionForm({ b, g, onSaved }) {
         <p className="notice notice--muted">{lockedText}</p>
       ) : (
         <p className="field__hint">
-          Chọn tối đa {limit} ảnh. Bạn đổi lại được cho tới khi thanh toán 70% còn lại.
+          Chọn từ 1 đến {limit} ảnh. Bạn đổi lại được cho tới khi thanh toán 70% còn lại; khi đó danh sách đã lưu gần nhất được khoá.
         </p>
       )}
       {formError && (
@@ -252,9 +252,10 @@ function Receive({ b, onReceived }) {
   const [error, setError] = useState('')
   const [done, setDone] = useState(false)
   const pendingRef = useRef(false)
-  if (b.status === 'Đã hủy') return null
 
+  // R6, 10-photos.md: Nhận ảnh khi đã trả đủ (70% Đã thanh toán) và đã có link ảnh hoàn thiện.
   const reasons = []
+  if (b.status === 'Đã hủy') reasons.push('Booking đã hủy')
   if (b.payments?.remainder?.status !== 'Đã thanh toán') reasons.push('Cần thanh toán 70% còn lại')
   if (!b.finalLink) reasons.push('Studio chưa gửi link file hoàn thiện')
 

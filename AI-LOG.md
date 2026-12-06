@@ -1994,3 +1994,41 @@
     xoá script tạm;
   - Prompt 36b: trợ lý build và lint không lỗi, diff server và docs/api trống, không chạy request thật;
   - tôi kiểm form bằng bấm tay tạo GS-1024 và bấm thử như mục Tự làm.
+
+## 2026-12-06 — Client: việc nhân viên, ảnh, link, Nhận ảnh, "Gửi lỗi", cài đặt ngày thường/cuối tuần, Admin (Prompt 37)
+
+- Công cụ: Claude CLI.
+- Yêu cầu: Prompt 37 — việc của nhân viên (booking đã hủy, khoá C8/C11), ảnh (tải lên, chọn ảnh, link, Nhận ảnh kèm lý do khoá),
+  "Gửi lỗi", Superadmin (giờ mở cửa ngày thường/cuối tuần, lỗi khoá có dấu chấm cạnh đúng ô, tạo Admin); trợ lý tự kiểm và báo cáo
+  theo mẫu.
+- Giữ lại (Kept):
+  - lockOf và useJobBookings: màn việc đọc GET /api/bookings/:code cho mỗi mã booking một lần (Promise.allSettled), khoá trước kèm
+    lý do; gặp 409 thì dùng câu của server;
+  - SuperSettings hai cặp giờ (ngày thường, cuối tuần), lỗi openingHours.weekday/weekend hiện dưới đúng cặp;
+  - khoá nút lưu link theo khoản 70%; nút Nhận ảnh khoá khi chưa có link.
+  Đồng ý các điểm trợ lý tự quyết:
+  - job không có trường thanh toán hay link (09-jobs.md) nên đọc booking; nhân viên được giao được xem booking (06-bookings.md); đọc
+    lỗi thì không khoá trước, server vẫn trả 409 kèm lý do;
+  - việc Chỉnh ảnh chỉ xét đã trả 70% hay chưa, vì trả được 70% thì chắc chắn đã lưu ảnh chọn (07-payments.md, A1);
+  - việc Chỉnh ảnh chưa đủ điều kiện chỉ khoá Đang làm và Hoàn thành, vẫn cho về Chưa bắt đầu (C8); các khoá khác khoá cả việc;
+  - điều kiện "Chỉnh ảnh Hoàn thành" khi thêm link để server báo qua 409 (10-photos.md), vì booking không có trạng thái việc;
+  - nhãn "Booking đã hủy" dựa vào phần đầu note theo hợp đồng hoặc booking.status.
+- Đã sửa (Changed): không.
+- Loại bỏ (Rejected): form cài đặt dạng {open, close} một cặp; câu "áp dụng cho nhắc chưa gửi" (sai C13 — cài đặt chỉ áp dụng cho
+  nhắc tạo mới).
+- Tự làm (By hand): kiểm git diff -- server docs/api trống; bấm thử trên vite preview 4173 với server thật (seed mới):
+  - tuan: việc Chỉnh ảnh GS-1023 chỉ chọn được "Chưa bắt đầu" kèm lý do; việc Chụp ảnh đổi Đang làm rồi Hoàn thành lưu được; tải PNG
+    nhỏ → ảnh hiện bằng blob; file > 5 MB → lỗi cạnh ô file;
+  - bao: GS-1023 chọn 5 ảnh lưu được, bỏ chọn hết → lỗi "Hãy chọn ít nhất 1 ảnh"; GS-1020 danh sách ảnh khoá, Nhận ảnh khoá kèm
+    "Studio chưa gửi link…";
+  - thao: GS-1023 nút lưu link khoá kèm lý do 70%; GS-1020 lưu link https được;
+  - ha: việc GS-1020 khoá kèm "Đã có link…";
+  - bao: GS-1020 Nhận ảnh → Hoàn thành; c-bao-cv không gửi được tin (khoá kèm lý do); thao: GS-1020 nút Hủy khoá kèm lý do (ca còn nợ
+    từ Prompt 36);
+  - superadmin: ngày thường 20:00–08:00 → lỗi dưới cặp giờ ngày thường; cuối tuần 21:00 → "Đã lưu cài đặt."; tạo Admin email trùng →
+    lỗi ở ô Email;
+  - seed lại CSDL app sau khi thử.
+- Ghi chú: FRONTEND.md cập nhật ở Prompt 38.
+- Đã kiểm tra:
+  - trợ lý: build và lint không lỗi; không còn "Lỗi gửi"; diff server và docs/api trống; 23 request qua proxy 4173 ra đúng mã hợp
+    đồng

@@ -303,7 +303,15 @@ function FinalLink({ b, onSaved }) {
   const [submitted, setSubmitted] = useState(false)
   const [pending, setPending] = useState(false)
   const pendingRef = useRef(false)
-  const locked = b.status === 'Đã hủy'
+  // 10-photos.md, C11: thêm link khi khách đã trả đủ và việc Chỉnh ảnh Hoàn thành (booking không có trạng thái việc →
+  // máy chủ trả 409 kèm câu lý do, hiện ở khung lỗi). Booking Đã hủy → 409.
+  const lockReason =
+    b.status === 'Đã hủy'
+      ? 'Booking đã hủy — không thêm link được.'
+      : b.payments?.remainder?.status !== 'Đã thanh toán'
+        ? 'Khách chưa thanh toán 70% còn lại — chỉ thêm link khi đã trả đủ và việc Chỉnh ảnh Hoàn thành.'
+        : ''
+  const locked = Boolean(lockReason)
 
   async function handleSubmit(event) {
     event.preventDefault()
@@ -399,7 +407,7 @@ function FinalLink({ b, onSaved }) {
           </button>
           {locked && (
             <p className="form__reason" id="fl-locked">
-              Booking đã hủy — không thêm link được.
+              {lockReason}
             </p>
           )}
           <p className="form__status" role="status">

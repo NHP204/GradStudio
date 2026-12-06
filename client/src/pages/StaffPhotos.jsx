@@ -49,6 +49,12 @@ export default function StaffPhotos() {
             <ShootInfo b={data.booking} />
             <UploadForm
               code={code}
+              // 10-photos.md: chỉ tải ảnh khi booking Đã đặt lịch (khác → 409).
+              lockedReason={
+                data.booking.status === 'Đã đặt lịch'
+                  ? ''
+                  : `Booking ${data.booking.status} — chỉ thêm ảnh xem trước khi booking Đã đặt lịch.`
+              }
               onUploaded={(photo) =>
                 gallery.setData((g) => (g ? { ...g, photos: [...(g.photos || []), photo] } : g))
               }
@@ -111,7 +117,7 @@ function validate(file, alt) {
   return e
 }
 
-function UploadForm({ code, onUploaded }) {
+function UploadForm({ code, lockedReason, onUploaded }) {
   const [file, setFile] = useState(null)
   const [alt, setAlt] = useState('')
   const [errors, setErrors] = useState({})
@@ -132,7 +138,7 @@ function UploadForm({ code, onUploaded }) {
 
   async function handleSubmit(event) {
     event.preventDefault()
-    if (pendingRef.current) return
+    if (pendingRef.current || lockedReason) return
     setSubmitted(true)
     setFormError('')
     setNotice('')
@@ -174,6 +180,11 @@ function UploadForm({ code, onUploaded }) {
     <section className="booking-section" aria-labelledby="ph-upload">
       <h2 id="ph-upload">Thêm ảnh xem trước</h2>
       <form className="card form" onSubmit={handleSubmit} noValidate>
+        {lockedReason && (
+          <p className="form__reason" id="ph-locked">
+            {lockedReason}
+          </p>
+        )}
         {formError && (
           <p className="form__error" role="alert">
             {formError}
@@ -189,6 +200,7 @@ function UploadForm({ code, onUploaded }) {
             name="file"
             type="file"
             accept="image/jpeg,image/png"
+            disabled={Boolean(lockedReason)}
             className="input input--file"
             onChange={handleFile}
             aria-invalid={errors.file ? 'true' : undefined}
@@ -227,7 +239,12 @@ function UploadForm({ code, onUploaded }) {
           )}
         </div>
         <div className="form__actions">
-          <button type="submit" className="btn btn--primary" disabled={pending}>
+          <button
+            type="submit"
+            className="btn btn--primary"
+            disabled={pending || Boolean(lockedReason)}
+            aria-describedby={lockedReason ? 'ph-locked' : undefined}
+          >
             {pending ? 'Đang tải lên…' : 'Tải ảnh lên'}
           </button>
           <p className="form__status" role="status">

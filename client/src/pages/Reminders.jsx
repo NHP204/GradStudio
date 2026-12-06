@@ -20,7 +20,7 @@ export default function Reminders() {
         {...reminders}
         loadingMessage="Đang tải nhắc lịch…"
         isEmpty={(d) => !d?.reminders?.length}
-        emptyMessage="Chưa có nhắc lịch nào. Nhắc lịch được tạo sau khi đặt cọc thành công."
+        emptyMessage="Chưa có nhắc lịch nào. Nhắc lịch được tạo khi booking sang Đã đặt lịch (đặt cọc thành công)."
       >
         {(data) => (
           <ul className="conv-list">
@@ -53,6 +53,10 @@ export default function Reminders() {
                     </dd>
                   </div>
                 </dl>
+                {r.emailStatus === 'Gửi lỗi' && (
+                  // C13: gửi email không thành công — nhắc vẫn hiện trong tài khoản, không tự gửi lại.
+                  <p className="field__hint">Email nhắc lịch chưa gửi được; bạn vẫn xem được nhắc lịch này tại đây.</p>
+                )}
               </li>
             ))}
           </ul>

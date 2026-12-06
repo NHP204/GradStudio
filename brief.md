@@ -1063,3 +1063,27 @@ Theo quyết định 6(a) ở Prompt 33: trong BookingForm, makeupStaffId, shoot
 (không phải <select>); chỉ editStaffId là ô chọn trong các thợ chụp (mặc định thợ chụp). Body vẫn gửi đủ 4 trường. KHÔNG sửa server/,
 docs/api/. TỰ KIỂM: build và lint không lỗi; git diff -- server docs/api trống. Không commit. Báo ngắn.
 ````
+
+## Prompt 37 — Việc, ảnh, nhắc, Admin, cài đặt
+````text
+Đọc CLAUDE.md, FRONTEND.md, docs/api/08-reminders.md, 09-jobs.md, 10-photos.md, 11-admin.md (kể cả ## Changes),
+docs/pa4/po-decisions.md (A1, C8–C13), báo cáo khảo sát Prompt 33 (dòng của Prompt 37), module API từ Prompt 34.
+Làm:
+- Việc nhân viên: việc của booking đã hủy hiện "Booking đã hủy", không cho cập nhật; việc bị khoá (C8, C11) hiện lý do; trạng thái
+  đổi theo thứ tự bất kỳ.
+- Ảnh: tải ảnh lên (lỗi 400/413 hiện câu của server), bộ ảnh hiện bằng blob (Prompt 34); khách chọn 1–giới hạn của gói, danh sách
+  khoá sau khi trả 70%; Admin thêm link (https); khách Nhận ảnh. Mỗi nút khoá kèm lý do theo điều kiện hợp đồng.
+- Nhắc lịch: trạng thái "Gửi lỗi" (statuses.js và mọi chỗ còn "Lỗi gửi").
+- Superadmin: danh sách và tạo Admin (lỗi từng trường); cài đặt giờ mở cửa tách ngày thường / cuối tuần và số giờ nhắc (lỗi khoá có
+  dấu chấm như openingHours.weekday hiện cạnh đúng ô).
+KHÔNG sửa server/, docs/api/.
+
+TỰ KIỂM (bắt buộc, làm hết rồi mới báo; không commit):
+1. git diff -- server docs/api phải TRỐNG.
+2. Trong client/: npm run build → không lỗi. Tìm chuỗi "Lỗi gửi" trong client/src → không còn.
+3. Chạy thật (seed + start nền, client; ghi PID): bằng curl gửi đúng các request các màn này gửi đi: tuan đổi việc j-1023-shoot;
+   tuan tải PNG nhỏ vào GS-1023; customer2 lưu ảnh chọn GS-1023; superadmin đọc/đổi cài đặt; superadmin tạo Admin → mã như hợp đồng.
+   Dừng đúng PID; seed lại.
+KHÔNG in nội dung .env hay .env.test.
+BÁO CÁO CUỐI: A–H như Prompt 34.
+````
