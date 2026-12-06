@@ -800,3 +800,58 @@ Viết test:
 Chạy file test trên CSDL trong DATABASE_URL: phải ĐỎ vì chưa có hàm/endpoint. In tên test và lý do đỏ. Không commit.
 
 ````
+
+## Prompt 28 — R9: dịch vụ nhắc lịch, npm run reminders qua SMTP
+````text
+Đọc CLAUDE.md, docs/api/README.md, docs/api/08-reminders.md, docs/pa4/po-decisions.md (C12, C13), server/test/r9-reminders.test.js.
+Làm cho mọi test trong server/test/r9-reminders.test.js xanh, đúng hợp đồng 08-reminders.md.
+KHÔNG sửa server/test/, docs/api/, server/scripts/seed.js, server/db/schema.sql. Thấy sai: DỪNG và báo.
+- server/src/services/reminders.js: export sendDueReminders({ transport }) — chọn nhắc Đã lên lịch có sendAt ≤ appNow() của booking
+  chưa hủy, khoá dòng (FOR UPDATE SKIP LOCKED) để không gửi trùng; gửi thư (tiêu đề, nội dung có mã booking, giờ mốc sớm nhất, giờ chụp,
+  "GradStudio, <phòng chụp> — <STUDIO_ADDRESS>"); thành công → Đã gửi, lỗi → Gửi lỗi; trả { sent, failed }.
+- Tính lại nhắc khi đổi giờ (C12) và xoá nhắc khi hủy: sửa service của cặp trước nếu cần, không sửa test của cặp đó.
+- server/scripts/reminders.js (npm run reminders): tạo transport nodemailer từ SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS (không auth khi
+  SMTP_USER trống), MAIL_FROM; gọi sendDueReminders; in số thư đã gửi/lỗi; đóng pool rồi thoát.
+- GET /api/reminders: khách chỉ thấy nhắc của mình (lọc trong câu truy vấn).
+Chạy npm test (TOÀN BỘ) — xanh. Seed + start + node tools/contract-check.mjs --only 08-reminders.md — 0 FAIL.
+In git diff --stat và git diff -- server/test docs/api (phải TRỐNG). Liệt kê điểm bạn tự quyết. Không commit.
+
+````
+
+## Prompt 28b — Kiểm: npm run reminders gửi thư thật qua Mailpit
+````text
+Không sửa file nào trong repo. Mailpit đang chạy (SMTP localhost:1025, API http://localhost:8025). KHÔNG in nội dung .env hay
+.env.test.
+1. Trong server/ chạy toàn bộ test: node --env-file=.env --env-file=.env.test --test --test-concurrency=1 test/*.test.js → báo
+   pass/fail.
+2. Contract-check: kiểm cổng trống, npm run seed, npm start ở nền ghi PID, chờ /api/health 200, ở gốc repo
+   node tools/contract-check.mjs --only 08-reminders.md → báo kết quả. GIỮ server chạy cho bước 3.
+3. Trên CSDL app vừa seed, tạo một nhắc đến hạn bằng HTTP thật: thao đề xuất 14:00 ngày 2026-10-24 cho c-linh (Mai, Tuấn, Phòng B),
+   linh đồng ý, thao tạo booking (người chỉnh ảnh Hà), linh tạo khoản cọc, dựng kết quả VNPay thành công và ký như
+   server/test/helpers.js (signVnp, vnp_PayDate theo giờ thật) rồi gửi POST /api/payments/vnpay-return → booking Đã đặt lịch.
+   Script tạm để ngoài repo (scratchpad), xoá sau khi xong.
+4. Trong server/ chạy npm run reminders → báo dòng in ra và mã thoát.
+5. Gọi GET http://localhost:8025/api/v1/messages: báo số thư, người nhận, tiêu đề; mở thư mới nhất báo nội dung có mã booking, giờ,
+   "GradStudio, Phòng B — " + địa chỉ.
+6. Chạy npm run reminders lần hai → phải gửi 0 thư.
+7. Dừng đúng PID server; npm run seed lại; xoá script tạm; git status phải sạch (trừ brief.md, AI-LOG.md).
+Báo ngắn từng bước.
+````
+
+## Prompt 28c — R9: lưu mã lỗi SMTP khi message rỗng; kiểm lại qua Mailpit
+````text
+server/.env.test đã có (DATABASE_URL tới CSDL test). Mailpit đang chạy (SMTP localhost:1025, API http://localhost:8025).
+KHÔNG in nội dung .env hay .env.test.
+1. Sửa services/reminders.js: khi gửi lỗi, last_error = err.message nếu có, không thì err.code (vd. ECONNREFUSED), không thì
+   "Lỗi gửi thư không rõ."; vẫn cắt 500 ký tự, không trả ra API. KHÔNG sửa server/test/, docs/api/, seed, schema.
+2. Trong server/ chạy: node --env-file=.env --env-file=.env.test --test --test-concurrency=1 test/*.test.js → báo pass/fail.
+3. Làm lại bước 3–6 của Prompt 28b trên CSDL app: seed, start nền ghi PID, tạo GS-1024 đã cọc (script tạm ngoài repo),
+   npm run reminders lần 1 → phải gửi 1 thư; GET http://localhost:8025/api/v1/messages → báo số thư, người nhận, tiêu đề, nội dung
+   thư mới nhất (mã booking, giờ, "GradStudio, Phòng B — " + địa chỉ); npm run reminders lần 2 → gửi 0 thư (nhắc Đã gửi không gửi
+   lại); GET /api/reminders của linh → r-GS-1024 Đã gửi.
+4. Kiểm sửa ở bước 1: dừng Mailpit KHÔNG được — thay vào đó chạy một lần npm run reminders với SMTP_PORT=1 đặt trong môi trường
+   tiến trình (không sửa .env) sau khi tạo một nhắc đến hạn mới (seed lại + tạo lại GS-1024), rồi truy vấn last_error của nhắc đó
+   (chỉ đọc) → phải là ECONNREFUSED hoặc thông báo lỗi, không rỗng.
+5. Dừng đúng PID; npm run seed lại; xoá script tạm. Không commit.
+Báo ngắn từng bước và git diff --stat.
+````

@@ -59,3 +59,43 @@ export async function listCustomerReminders(db, customerId) {
   );
   return rows;
 }
+
+/**
+ * Khoá một nhắc đến hạn (R9, C12): Đã lên lịch, send_at ≤ now, booking chưa hủy. FOR UPDATE SKIP LOCKED để hai lần chạy
+ * song song không lấy cùng một nhắc. Trả kèm dữ liệu cho email, hoặc null khi hết nhắc đến hạn.
+ */
+export async function claimDueReminder(tx, now) {
+  const { rows } = await tx.query(
+    `SELECT r.id, r.booking_code AS "bookingCode", r.milestone,
+            u.email, u.full_name AS "customerName",
+            b.shoot_start AS "shootStart", b.shoot_end AS "shootEnd", rm.name AS "roomName"
+       FROM reminders r
+       JOIN bookings b ON b.code = r.booking_code
+       JOIN users u ON u.id = b.customer_id
+       JOIN rooms rm ON rm.id = b.room_id
+      WHERE r.email_status = 'Đã lên lịch'
+        AND r.send_at <= $1
+        AND b.status <> 'Đã hủy'
+      ORDER BY r.send_at, r.id
+      LIMIT 1
+        FOR UPDATE OF r SKIP LOCKED`,
+    [now],
+  );
+  return rows[0] ?? null;
+}
+
+/** Email đã gửi đi: Đã gửi, mỗi nhắc đúng một lần (R9). */
+export async function markReminderSent(tx, id, sentAt) {
+  await tx.query(
+    `UPDATE reminders SET email_status = 'Đã gửi', sent_at = $2, last_error = NULL WHERE id = $1`,
+    [id, sentAt],
+  );
+}
+
+/** Gửi không thành công: Gửi lỗi — trạng thái cuối, không tự gửi lại (C13). */
+export async function markReminderFailed(tx, id, error) {
+  await tx.query(
+    `UPDATE reminders SET email_status = 'Gửi lỗi', last_error = $2 WHERE id = $1`,
+    [id, String(error).slice(0, 500)],
+  );
+}

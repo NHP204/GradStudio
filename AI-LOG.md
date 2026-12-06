@@ -1630,3 +1630,37 @@
   - tạo nhắc khi cọc thành công và sửa nhắc tại chỗ khi đổi giờ đã đúng từ Cặp 6, 7.
 - Đã kiểm tra: trợ lý chạy r9-reminders.test.js trên CSDL test (.env.test) — đỏ (tests 1, fail 1): SyntaxError thiếu export
   sendDueReminders; tôi đọc kết quả.
+
+## 2026-12-06 — R9: dịch vụ nhắc lịch, npm run reminders qua SMTP (Prompt 28, 28b, 28c, 28d)
+
+- Công cụ: Claude CLI.
+- Yêu cầu:
+  - Prompt 28 — làm server/test/r9-reminders.test.js xanh, đúng 08-reminders.md;
+  - Prompt 28b — kiểm gửi thư thật qua Mailpit (không sửa code);
+  - Prompt 28c — lưu mã lỗi SMTP khi message rỗng, kiểm lại qua Mailpit;
+  - Prompt 28d — kiểm test chạy trên CSDL test, không đụng CSDL app (không sửa code).
+- Giữ lại (Kept):
+  - services/reminders.js:
+    - sendDueReminders({ transport }) trả { sent, failed };
+    - mỗi vòng một transaction, khoá một nhắc đến hạn bằng FOR UPDATE OF r SKIP LOCKED, gửi thư, đánh dấu Đã gửi hoặc Gửi lỗi, lặp
+      đến hết; "hôm nay" từ appNow();
+    - reminderEmail() dựng thư theo mẫu hợp đồng (tiêu đề, mốc, giờ chụp, "GradStudio, <phòng> — <STUDIO_ADDRESS>");
+    - sendErrorText(err): lấy err.message, không có thì err.code, không có nữa thì "Lỗi gửi thư không rõ."; cắt 500 ký tự (28c).
+  - db/reminders.js: claimDueReminder, markReminderSent, markReminderFailed (chỉ $1, $2); câu chọn nhắc lọc b.status <> 'Đã hủy'.
+  - scripts/reminders.js: transport nodemailer từ config.smtp (auth chỉ khi có SMTP_USER), gọi sendDueReminders, in số thư gửi và
+    lỗi, đóng transport và pool rồi thoát.
+  - Đổi giờ (C12), hủy, GET /api/reminders không cần sửa (hold.js đã gọi scheduleReminder/removeReminders;
+    listCustomerReminders lọc b.customer_id = $1 trong câu truy vấn).
+  Đồng ý các điểm trợ lý tự quyết:
+  - gửi thư khi vẫn giữ khoá dòng để hai lần chạy chồng nhau không gửi trùng; khoá chỉ chặn đúng nhắc đó trong lúc chờ SMTP;
+  - appNow() đọc một lần ở đầu lần chạy;
+  - khách không có email → Gửi lỗi, last_error "Khách không có email.", không gọi transport (hợp đồng không ghi);
+  - to là email thuần, from = MAIL_FROM, thư chỉ có bản text;
+  - last_error tối đa 500 ký tự, không bao giờ trả ra API;
+  - sent_at theo đồng hồ thật (realNow()), chỉ việc xét đến hạn dùng APP_NOW;
+  - secure: true chỉ khi SMTP_PORT là 465 (Mailpit cổng 1025 dùng SMTP thường);
+  - lỗi kết nối lưu ESOCKET (mã nodemailer đặt), không đào lỗi gốc để lấy ECONNREFUSED.
+- Đã sửa (Changed): khi SMTP từ chối kết nối, last_error bị ghi là chuỗi rỗng vì lỗi của nodemailer không có message. Trợ lý phát
+  hiện ở 28b, tôi yêu cầu sửa ở 28c (lưu err.code khi message rỗng).
+- Loại bỏ (Rejected): lệnh test --env-file=.env --env-file=.env.test (tôi đưa ra từ Prompt 17) — không chạy trên CSDL test; thay
+  bằng chỉ --env-file=.env.test, với
