@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react'
-import { Navigate, useNavigate, useSearchParams } from 'react-router-dom'
+import { Navigate, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { useAuth } from '../auth/useAuth.js'
 import { homeFor } from '../auth/roles.js'
 import { usePageTitle } from '../usePageTitle.js'
@@ -38,6 +38,9 @@ export default function Login() {
   const navigate = useNavigate()
   const [params] = useSearchParams()
   const next = safeNext(params.get('next'))
+  // RequireRole gửi kèm khi phiên vừa bị máy chủ từ chối (401): "Phiên đăng nhập đã hết hạn…".
+  const location = useLocation()
+  const notice = typeof location.state?.notice === 'string' ? location.state.notice : ''
 
   const [values, setValues] = useState({ email: '', password: '' })
   const [errors, setErrors] = useState({})
@@ -105,6 +108,11 @@ export default function Login() {
     <section className="page page--narrow">
       <h1>Đăng nhập</h1>
       <p className="page__lead">Đăng nhập để chat với studio, xem lịch chụp và chọn ảnh.</p>
+      {notice && !formError && (
+        <p className="notice" role="alert">
+          {notice}
+        </p>
+      )}
 
       <form className="card form" onSubmit={handleSubmit} noValidate>
         {formError && (

@@ -1,5 +1,4 @@
 import { useCallback, useRef, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
 import { apiFetch } from './api.js'
 
 /** Chữ hiển thị của khoản (07-payments.md: kind). */
@@ -16,12 +15,10 @@ export function failedPaymentText(kind) {
 }
 
 /**
- * Tạo một lần thanh toán và chuyển tới cổng (07-payments.md, POST /api/bookings/:code/payments).
- * redirectUrl là route của app ở PA#3 (/test-payment/<id>) → useNavigate, không reload;
- * ở PA#4 là địa chỉ cổng thật (URL tuyệt đối) → chuyển trang. Chỉ đổi đích, không đổi luồng.
+ * Tạo một lần thanh toán và chuyển trình duyệt tới trang VNPay sandbox (07-payments.md, POST /api/bookings/:code/payments):
+ * redirectUrl là URL tuyệt đối của VNPay kèm tham số đã ký → window.location.assign.
  */
 export function useStartPayment(code) {
-  const navigate = useNavigate()
   const [pending, setPending] = useState(false)
   const [error, setError] = useState('')
   const pendingRef = useRef(false)
@@ -37,16 +34,14 @@ export function useStartPayment(code) {
           method: 'POST',
           body: { kind },
         })
-        const url = res.redirectUrl
-        if (typeof url === 'string' && url.startsWith('/') && !url.startsWith('//')) navigate(url)
-        else window.location.assign(url)
+        window.location.assign(res.redirectUrl)
       } catch (err) {
         setError(err.message || 'Không mở được cổng thanh toán. Hãy thử lại.')
         pendingRef.current = false
         setPending(false)
       }
     },
-    [code, navigate],
+    [code],
   )
 
   return { start, pending, error }

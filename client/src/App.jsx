@@ -18,7 +18,6 @@ import StaffJobs from './pages/StaffJobs.jsx'
 import StaffPhotos from './pages/StaffPhotos.jsx'
 import SuperAdmins from './pages/SuperAdmins.jsx'
 import SuperSettings from './pages/SuperSettings.jsx'
-import TestPayment from './pages/TestPayment.jsx'
 
 export default function App() {
   return (
@@ -47,14 +46,6 @@ export default function App() {
           element={
             <RequireRole roles={['customer']}>
               <Gallery />
-            </RequireRole>
-          }
-        />
-        <Route
-          path="test-payment/:id"
-          element={
-            <RequireRole roles={['customer']}>
-              <TestPayment />
             </RequireRole>
           }
         />

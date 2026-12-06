@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { apiFetch } from '../api.js'
+import AuthImage from '../components/AuthImage.jsx'
 import DataState from '../components/DataState.jsx'
 import StatusTag from '../components/StatusTag.jsx'
 import { formatDate, windowText } from '../format.js'
@@ -156,7 +157,8 @@ function UploadForm({ code, onUploaded }) {
       setSubmitted(false)
       if (fileRef.current) fileRef.current.value = ''
     } catch (err) {
-      if (err.status === 400 && (err.fields?.file || err.fields?.alt)) {
+      // 400 (sai loại theo byte đầu…) và 413 TOO_LARGE đều có fields.file → hiện cạnh ô file (README mục 3, 10-photos.md).
+      if ((err.status === 400 || err.status === 413) && (err.fields?.file || err.fields?.alt)) {
         setErrors({ file: err.fields.file, alt: err.fields.alt })
         document.getElementById(err.fields.file ? 'ph-file' : 'ph-alt')?.focus()
       } else {
@@ -248,7 +250,7 @@ function Gallery({ photos }) {
           {photos.map((p) => (
             <li key={p.id}>
               <figure className="photo">
-                <img src={p.url} alt={p.alt} width="400" height="300" loading="lazy" />
+                <AuthImage src={p.url} alt={p.alt} width="400" height="300" />
                 <figcaption>{p.id}</figcaption>
               </figure>
             </li>

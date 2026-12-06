@@ -27,7 +27,7 @@ const TONE = {
   // email nhắc lịch
   'Đã lên lịch': 'progress',
   'Đã gửi': 'done',
-  'Lỗi gửi': 'attention',
+  'Gửi lỗi': 'attention',
 }
 
 /** Lớp màu phụ cho nhãn trạng thái; nhãn luôn có chữ, màu chỉ là phần thêm. */

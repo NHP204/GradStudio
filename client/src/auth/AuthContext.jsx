@@ -34,6 +34,8 @@ export function AuthProvider({ children }) {
   // Khôi phục phiên: 'idle' | 'loading' | 'error'
   const [restore, setRestore] = useState({ status: token ? 'loading' : 'idle', error: null })
   const [restoreAttempt, setRestoreAttempt] = useState(0)
+  // true khi phiên bị máy chủ từ chối (401 với token đã gửi); tắt khi đăng nhập lại hoặc đăng xuất.
+  const [sessionExpired, setSessionExpired] = useState(false)
   const startedRef = useRef(null)
 
   const clearSession = useCallback(() => {
@@ -45,10 +47,15 @@ export function AuthProvider({ children }) {
     setRestore({ status: 'idle', error: null })
   }, [])
 
-  useEffect(() => {
-    setUnauthenticatedHandler(clearSession)
-    return () => setUnauthenticatedHandler(null)
+  const expireSession = useCallback(() => {
+    clearSession()
+    setSessionExpired(true)
   }, [clearSession])
+
+  useEffect(() => {
+    setUnauthenticatedHandler(expireSession)
+    return () => setUnauthenticatedHandler(null)
+  }, [expireSession])
 
   // Đúng một GET /api/auth/me cho mỗi lần khôi phục (kể cả khi StrictMode chạy effect hai lần).
   useEffect(() => {
@@ -65,17 +72,18 @@ export function AuthProvider({ children }) {
       },
       (error) => {
         if (startedRef.current !== key) return
-        if (error.status === 401) clearSession()
-        else setRestore({ status: 'error', error })
+        // 401 đã được api.js báo qua expireSession; lỗi khác → đang tải lỗi + Thử lại.
+        if (error.status !== 401) setRestore({ status: 'error', error })
       },
     )
-  }, [token, user, restoreAttempt, clearSession])
+  }, [token, user, restoreAttempt])
 
   const retryRestore = useCallback(() => setRestoreAttempt((n) => n + 1), [])
 
   const login = useCallback(async (email, password) => {
-    const data = await apiFetch('/api/auth/login', { method: 'POST', body: { email, password } })
+    const data = await apiFetch('/api/auth/login', { method: 'POST', body: { email, password }, auth: false })
     startedRef.current = null
+    setSessionExpired(false)
     writeStoredToken(data.token)
     setApiToken(data.token)
     // Đặt user trước token để effect khôi phục không gọi /me thêm lần nữa.
@@ -87,6 +95,7 @@ export function AuthProvider({ children }) {
 
   const logout = useCallback(() => {
     clearSession()
+    setSessionExpired(false)
   }, [clearSession])
 
   const value = useMemo(
@@ -96,11 +105,12 @@ export function AuthProvider({ children }) {
       // đang có token nhưng chưa biết user (đang gọi /me, hoặc /me lỗi)
       restoring: Boolean(token) && !user,
       restoreError: restore.status === 'error' ? restore.error : null,
+      sessionExpired,
       retryRestore,
       login,
       logout,
     }),
-    [user, token, restore, retryRestore, login, logout],
+    [user, token, restore, sessionExpired, retryRestore, login, logout],
   )
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>

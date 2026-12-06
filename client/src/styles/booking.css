@@ -108,13 +108,25 @@
   font-weight: 600;
 }
 
-.test-banner {
-  padding: var(--s-3) var(--s-4);
-  border: 2px dashed var(--c-accent);
+/* Ảnh tải bằng token (AuthImage): khung giữ chỗ cùng tỉ lệ ảnh khi đang tải / lỗi. */
+.auth-img {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s-2);
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  padding: var(--s-2);
+  border: 1px solid var(--c-border);
   border-radius: var(--radius-sm);
-  background: var(--c-accent-soft);
-  color: var(--c-accent-hover);
-  font-weight: 600;
+  background: var(--c-surface-alt);
+  color: var(--c-muted);
+  text-align: center;
+}
+
+.auth-img--error {
+  color: var(--c-text);
 }
 
 .reminder {

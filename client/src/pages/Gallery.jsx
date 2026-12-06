@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { apiFetch } from '../api.js'
+import AuthImage from '../components/AuthImage.jsx'
 import BookingStatus from '../components/BookingStatus.jsx'
 import DataState from '../components/DataState.jsx'
 import PayButton from '../components/PayButton.jsx'
@@ -10,8 +11,9 @@ import { useApiData } from '../useApiData.js'
 import { usePageTitle } from '../usePageTitle.js'
 
 // G9 — khách xem bộ ảnh, chọn ảnh (PUT /api/bookings/:code/selection), trả 70% (POST /api/bookings/:code/payments
-// {kind: remainder} → /test-payment/:id → quay về ?payment=<id>), Nhận ảnh (POST /api/bookings/:code/receive).
+// {kind: remainder} → redirectUrl của VNPay), Nhận ảnh (POST /api/bookings/:code/receive).
 // Đọc: GET /api/bookings/:code (06) và GET /api/bookings/:code/photos (10). limit lấy từ API (PO #9).
+// Ảnh xem trước cần token: AuthImage tải GET …/photos/:photoId/file thành blob (10-photos.md).
 export default function Gallery() {
   const { code } = useParams()
   const [params] = useSearchParams()
@@ -189,7 +191,7 @@ function SelectionForm({ b, g, onSaved }) {
                 <div className={`pick${checked ? ' pick--on' : ''}`}>
                   <input id={id} type="checkbox" checked={checked} onChange={(e) => toggle(p.id, e.target.checked)} />
                   <label htmlFor={id}>
-                    <img src={p.url} alt={p.alt} width="400" height="300" loading="lazy" />
+                    <AuthImage src={p.url} alt={p.alt} width="400" height="300" retryable={false} />
                     <span className="pick__text">Chọn ảnh {p.id}</span>
                   </label>
                 </div>

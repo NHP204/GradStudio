@@ -1837,7 +1837,7 @@
 - Đã kiểm tra: trợ lý chạy toàn bộ test với --env-file=.env.test — <x/x>, 0 fail; contract-check toàn bộ — <kết quả>; tôi đọc kết
   quả và tự kiểm git diff -- server/test docs/api trống.
 
- ## 2026-12-06 — Khảo sát front end PA#3 so với server PA#4 (Prompt 33)
+## 2026-12-06 — Khảo sát front end PA#3 so với server PA#4 (Prompt 33)
 
 - Công cụ: Claude CLI.
 - Yêu cầu: Prompt 33 trong brief.md — đọc client/, hợp đồng, rubric; báo cách gọi API, cách chạy với server thật, bảng việc phải
@@ -1857,3 +1857,45 @@
 - Ghi chú: các dòng cũ trong hợp đồng (README:146 về token, các dòng MOCK_MODE) sửa riêng ở Prompt 33b; font không dùng dọn ở
   Prompt 38.
 - Đã kiểm tra: không có thay đổi code; tôi đọc báo cáo khảo sát.
+
+## 2026-12-06 — Client: lớp gọi API thật, 401, dạng lỗi chung, ảnh qua blob, bỏ /test-payment (Prompt 34)
+
+- Công cụ: Claude CLI.
+- Yêu cầu: Prompt 34 trong brief.md — lớp gọi API thật qua proxy Vite, 401 về đăng nhập kèm thông báo, đọc lỗi dạng chung, ảnh có
+  token tải thành blob, bỏ /test-payment, đổi "Lỗi gửi" → "Gửi lỗi"; trợ lý tự kiểm và báo cáo theo mẫu.
+- Giữ lại (Kept):
+  - src/api.js: apiFetchBlob dùng chung lõi với apiFetch; tuỳ chọn auth: false cho đăng nhập;
+  - src/components/AuthImage.jsx: tải ảnh khi sắp vào màn hình (IntersectionObserver), huỷ request và thu hồi object URL khi rời
+    màn; dùng trong Gallery.jsx, StaffPhotos.jsx;
+  - AuthContext: cờ sessionExpired, hàm expireSession; RequireRole chuyển về đăng nhập kèm state.notice; Login hiện thông báo hết
+    phiên; câu thông báo đặt trong context.js;
+  - payments.js chỉ còn location.assign(redirectUrl); PaymentResult bỏ location.state và link /test-payment;
+  - statuses.js "Gửi lỗi"; vite.config.js preview cổng 4173 strictPort; StaffPhotos hiện lỗi 413 ở ô file.
+  Đồng ý các điểm trợ lý tự quyết:
+  - 401 chỉ tính với request có gửi token, nên sai mật khẩu ở trang đăng nhập không bị coi là hết phiên; restore /me bị 401 chạy
+    cùng đường xử lý;
+  - câu thông báo 401 dùng câu trong prompt (FRONTEND.md không ghi);
+  - không thêm gói npm mới;
+  - ảnh trong <label> ở màn chọn ảnh chỉ hiện "Không tải được ảnh", không có nút Thử lại (nút không được nằm trong label); màn nhân
+    viên có nút Thử lại.
+- Đã sửa (Changed): trợ lý tự sửa trong lượt:
+  - git rm làm TestPayment.jsx bị stage — đã git reset, để lại thay đổi trong thư mục làm việc;
+  - hằng số câu thông báo đặt trong AuthContext.jsx vi phạm luật lint react-refresh — chuyển sang context.js;
+  - chạy seed sai thư mục (client/) — chạy lại trong server/.
+- Loại bỏ (Rejected): route và file /test-payment, nhánh navigate trong payments.js, location.state.paymentResult, CSS .test-banner.
+- Tự làm (By hand): kiểm git diff -- server docs/api trống; bấm thử trên vite preview cổng 4173 với server thật:
+  - linh sai mật khẩu → hiện câu lỗi; đúng → vào được;
+  - sửa token trong Local Storage → bị chuyển về đăng nhập kèm thông báo hết phiên, đăng nhập lại về đúng trang cũ;
+  - customer2 mở bộ ảnh GS-1023 → ảnh hiện khi cuộn, request /file có header Authorization;
+  - tuan tải file > 5 MB → "Ảnh tối đa 5 MB." cạnh ô file;
+  - /test-payment/PAY-1 → màn 404 của app.
+- Ghi chú: FRONTEND.md còn nhắc /test-payment, sửa ở Prompt 38.
+- Đã kiểm tra:
+  - trợ lý: npm run build và npm run lint không lỗi; curl qua proxy 4173:
+    - login 200/401; /me 200/401;
+    - file ảnh 200 image/png kèm nosniff (customer2, Tuấn), 401 không token, 403 Linh;
+    - upload 5 MB + 1 → 413 fields.file;
+    - POST /api/payments/PAY-1/result → 404;
+    - Origin lạ không có header CORS;
+  - trợ lý dừng đúng PID 32020, 2320, seed lại;
+  - tôi bấm thử như mục Tự làm.

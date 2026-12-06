@@ -37,18 +37,31 @@ const FALLBACK_MESSAGE = {
 
 /**
  * apiFetch('/api/auth/me')
- * apiFetch('/api/auth/login', { method: 'POST', body: { email, password } })
+ * apiFetch('/api/auth/login', { method: 'POST', body: { email, password }, auth: false })
  * body là object → gửi JSON; FormData → gửi nguyên (upload).
+ * auth: false → không gửi token (đăng nhập): 401 của request đó không bị coi là hết phiên.
  * Trả về JSON của câu trả lời (null nếu không có body). Lỗi → ném ApiError.
  */
-export async function apiFetch(path, options = {}) {
+export function apiFetch(path, options = {}) {
+  return request(path, options, 'json')
+}
+
+/**
+ * Tải file cần token (ảnh xem trước: GET /api/bookings/:code/photos/:photoId/file, 10-photos.md) → Blob.
+ * Cùng token, cùng xử lý 401 và dạng lỗi chung như apiFetch. options.signal để huỷ khi rời màn.
+ */
+export function apiFetchBlob(path, options = {}) {
+  return request(path, options, 'blob')
+}
+
+async function request(path, options, as) {
   if (typeof path !== 'string' || !path.startsWith('/api/')) {
     throw new Error(`apiFetch chỉ nhận đường dẫn tương đối /api/..., nhận được: ${path}`)
   }
 
-  const { body, headers: extraHeaders, ...rest } = options
-  const headers = { Accept: 'application/json', ...extraHeaders }
-  const sentToken = currentToken
+  const { body, headers: extraHeaders, auth = true, ...rest } = options
+  const headers = { Accept: as === 'blob' ? '*/*' : 'application/json', ...extraHeaders }
+  const sentToken = auth ? currentToken : null
   if (sentToken) headers.Authorization = `Bearer ${sentToken}`
 
   let payload = body
@@ -63,6 +76,15 @@ export async function apiFetch(path, options = {}) {
   } catch (err) {
     if (err?.name === 'AbortError') throw err
     throw new ApiError({ status: 0, code: 'NETWORK', message: FALLBACK_MESSAGE[0] })
+  }
+
+  if (res.ok && as === 'blob') {
+    try {
+      return await res.blob()
+    } catch (err) {
+      if (err?.name === 'AbortError') throw err
+      throw new ApiError({ status: 0, code: 'NETWORK', message: FALLBACK_MESSAGE[0] })
+    }
   }
 
   let data = null
@@ -90,7 +112,8 @@ export async function apiFetch(path, options = {}) {
     suggestions: Array.isArray(e.suggestions) ? e.suggestions : [],
   })
 
-  // Token đã gửi không còn hợp lệ → xoá phiên (không áp dụng cho request không mang token, ví dụ đăng nhập).
+  // Token đã gửi không còn hợp lệ → AuthContext xoá phiên và ghi "hết phiên"; RequireRole đưa về /login kèm thông báo.
+  // Không áp dụng cho request không mang token (đăng nhập), nên trang đăng nhập không bao giờ tự chuyển lặp.
   if (res.status === 401 && sentToken && sentToken === currentToken && onUnauthenticated) {
     onUnauthenticated()
   }

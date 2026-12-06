@@ -970,3 +970,30 @@ Báo theo đúng các mục:
 6. CẦN TÔI QUYẾT: đánh số, mỗi mục có các phương án và phương án bạn đề xuất.
 Không chạy server, không commit.
 ````
+
+## Prompt 34 — Lớp gọi API
+````text
+Đọc CLAUDE.md, FRONTEND.md, docs/api/README.md (mục 3 dạng lỗi, mục 4 token), báo cáo khảo sát ở Prompt 33 (dòng của Prompt 34) và
+các quyết định của tôi: <dán quyết định cho mục 2, 5 và các mục F của Prompt 33>.
+Làm các dòng của Prompt 34 trong bảng khảo sát:
+- Địa chỉ server theo cách đã chốt (không ghi cứng trong component); mọi request qua một module API.
+- Mọi request có token gửi Authorization: Bearer; 401 ở bất kỳ request có token nào → xoá token, về trang đăng nhập kèm thông báo
+  "Phiên đăng nhập đã hết hạn, vui lòng đăng nhập lại." (hoặc câu FRONTEND.md ghi); không lặp vô hạn ở chính trang đăng nhập.
+- Đọc lỗi theo dạng chung {error: {code, message, fields}}: hiện message; fields hiện cạnh đúng ô nhập.
+- Hàm tải ảnh có token thành blob + object URL, thu hồi URL khi component rời màn; mọi <img> ảnh booking dùng hàm này.
+- Bỏ route /test-payment và mọi code chỉ phục vụ nó.
+KHÔNG sửa server/, docs/api/. Không thêm gói npm mới trừ khi thật cần (nêu lý do trong mục E; không gói có install script).
+
+TỰ KIỂM (bắt buộc, làm hết rồi mới báo; không commit):
+1. git diff -- server docs/api phải TRỐNG.
+2. Trong client/: npm run build → không lỗi. Có script lint thì chạy, không lỗi mới.
+3. Chạy thật: trong server/ kiểm cổng trống, npm run seed, npm start nền (ghi PID); chạy client theo cách đã chốt (ghi PID). Bằng curl
+   gửi đúng các request mà phần vừa sửa gửi đi (method, path, header, body) → mã như hợp đồng. Dừng ĐÚNG hai PID; npm run seed lại.
+4. Tìm còn sót: chuỗi "test-payment", địa chỉ ghi cứng (localhost:3001 trong src), fetch ngoài module API → báo kết quả.
+KHÔNG in nội dung .env hay .env.test.
+BÁO CÁO CUỐI (đúng mẫu, tiếng Việt, ngắn):
+A. File tạo/sửa. B. Kết quả tự kiểm (lệnh → kết quả). C. git diff -- server docs/api. D. Lỗi bạn tự gây ra và đã sửa.
+E. Điểm bạn tự quyết (kèm lý do, dòng hợp đồng/FRONTEND.md). F. CẦN TÔI QUYẾT (có thì không tự chọn).
+G. BƯỚC BẤM TAY cho tôi: tối đa 8 dòng — tài khoản, đường dẫn, bấm gì, thấy gì.
+H. Nháp AI-LOG theo mẫu (Công cụ / Yêu cầu / Giữ lại / Đã sửa / Loại bỏ / Tự làm: "<để tôi điền>" / Ghi chú / Đã kiểm tra).
+````
