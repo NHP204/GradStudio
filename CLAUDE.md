@@ -31,6 +31,7 @@
 - Không link tới # hay tới chỗ không tồn tại.
 - Không width cố định cho khối bố cục, không overflow-x: hidden, không !important.
 - Không ô nhập giá trong form booking (giá do máy chủ tính).
+- Không đọc trọn docs/pa4/rubric.pdf; tìm (grep) hoặc chỉ đọc đúng phần cần.
 
 ## Server (PA#4)
 - server/: Express; PostgreSQL qua gói pg, chỉ tìm CSDL qua DATABASE_URL; zod để kiểm dữ liệu vào;
