@@ -1023,7 +1023,7 @@
 - Loại bỏ (Rejected): không có .
 - Tự làm (By hand): đọc test theo checklist; kiểm JWT_SECRET trong server/.env đủ 32 ký tự.
 - Ghi chú: quy tắc mới JWT_SECRET ≥ 32 ký tự để S2 có test đỏ thật (thiếu biến thì khung server đã dừng từ Prompt 8).
-- Đã kiểm tra: chạy auth.test.js trên gradstudio_test — đỏ <7/7>; 1–6 do 404 /api/auth/login, S2 do JWT_SECRET "short"
+- Đã kiểm tra: chạy auth.test.js trên gradstudio_test — đỏ 7/7; 1–6 do 404 /api/auth/login, S2 do JWT_SECRET "short"
   không bị chặn; không lỗi cú pháp hay kết nối.
 
   ## 2026-12-05 — AUTH: đăng nhập JWT, middleware, JWT_SECRET ≥ 32 (Prompt 10)
@@ -1052,7 +1052,7 @@
   không phải tiến trình sót từ test.
 - Đã kiểm tra:
   - git diff -- server/test docs/api trống;
-  - npm test toàn bộ trên gradstudio_test xanh <x/x> (gồm ca JWT_SECRET 48 ký tự của S2);
+  - npm test toàn bộ trên gradstudio_test xanh 10/10 (auth 7, health 3) (gồm ca JWT_SECRET 48 ký tự của S2);
   - contract-check --only 01-auth.md trên seed mới 0 FAIL.
 
   ## 2026-12-05 — Test: CAT catalogue (Prompt 11, 11b)
@@ -1198,7 +1198,7 @@
   - trợ lý kiểm cổng 3001 trống trước khi start và chỉ dừng tiến trình của mình.
 - Đã kiểm tra:
   - git diff -- server/test docs/api trống;
-  - npm test toàn bộ trên gradstudio_test xanh <18/18>;
+  - npm test toàn bộ trên gradstudio_test xanh 18/18;
   - contract-check --only 03-conversations.md trên seed mới 0 FAIL.
 
   ## 2026-12-05 — Test: R1 kiểm tra trùng theo người và phòng (Prompt 15, 15b)
@@ -1271,7 +1271,7 @@
 - Ghi chú: trợ lý kiểm cổng 3001 trống trước khi start và chỉ dừng tiến trình của mình.
 - Đã kiểm tra:
   - git diff -- server/test docs/api trống;
-  - npm test toàn bộ trên gradstudio_test xanh <24/24>;
+  - npm test toàn bộ trên gradstudio_test xanh 24/24;
   - contract-check --only 04-schedule.md trên seed mới 0 FAIL.
 
   ## 2026-12-05 — Test: R2 tạo booking chỉ sau khi khách đồng ý; đề xuất thay thế (Prompt 17)
@@ -1353,7 +1353,6 @@
   - S4 bookings belong to their customer:
     - customer2 xem GS-1024 → 403 đúng câu ví dụ; danh sách của customer2 chỉ có GS-1020, GS-1023;
     - linh đổi giờ, hủy, tạo booking → 403 đúng câu ví dụ, booking không đổi;
-    - <bổ sung phần còn lại từ báo cáo, vd. staff3 xem GS-1023 → 403/404>.
 - Đã sửa (Changed): ý "vẫn thấy khoản đã thu" trong Prompt 19 không kiểm được trên GS-1022 (paid = 0, Chờ cọc vốn không chặn
   lịch); trợ lý tự thêm ca hủy GS-1023 để kiểm đúng ý — đồng ý, đã đối chiếu quy tắc hủy trong 06-bookings.md.
 - Loại bỏ (Rejected): không có.
@@ -1379,9 +1378,11 @@
   - ghi chú của việc mới tạo theo mẫu mock (hợp đồng không có ví dụ);
   - nhân viên xem booking khi là người makeup, thợ chụp, hoặc có một việc của booking (đọc sát câu hợp đồng); người chỉnh ảnh của
     booking Chờ cọc chưa có việc thì chưa xem được;
-  - đổi giờ: nhắc chưa gửi sửa tại chỗ về Đã lên lịch; mọi nhắc đã gửi thì tạo nhắc mới r-<mã>-<n> (C12) — <kết quả kiểm ở
-    Prompt 20b>.
-- Đã sửa (Changed): <không / vd. đổi giờ booking Chờ cọc tạo nhắc dù chưa giữ chỗ — sửa ở Prompt 20b>.
+  - đổi giờ: nhắc chưa gửi sửa tại chỗ về Đã lên lịch; mọi nhắc đã gửi thì tạo nhắc mới r-<mã>-<n> (C12) — kiểm lại ngày 2026-12-07 trên code hiện tại (CSDL test):
+    đổi giờ GS-1022 (Chờ cọc 30%) → 200, không tạo nhắc; GS-1024 Đã đặt lịch có nhắc Gửi lỗi, đổi giờ sang 16:00 → nhắc
+    r-GS-1024 về Đã lên lịch, cùng id, sendAt 13:00 → 15:00 ngày 23/10. brief.md không có Prompt 20b.
+- Đã sửa (Changed): không (git: điều kiện "chỉ booking Đã đặt lịch mới tính lại nhắc" đã có trong 5b37833; 42b78f3 chỉ chuyển
+  phần nhắc sang services/reminders.js, không sửa hành vi).
 - Loại bỏ (Rejected): không có.
 - Tự làm (By hand):
   - đọc báo cáo; kiểm git diff -- server/test docs/api trống;
@@ -1486,7 +1487,7 @@
   - câu lỗi: trạng thái lạ (400), việc chụp GS-1020 đã khoá (409), chưa chỉnh ảnh được (409), việc của người khác (403), khách
     xem việc (403).
     Thêm ngoài yêu cầu:
-  - test 1: Hà (staff3) chỉ thấy việc của mình <bổ sung từ báo cáo>;
+  - test 1: Hà (staff3) chỉ thấy việc của mình (các việc của GS-1020 được giao cho Hà), không thấy việc của GS-1023;
   - test 3: việc chỉnh ảnh GS-1020 (đã lưu ảnh chọn, đã trả 70%, chưa có link) đổi được → 200;
   - test 5:
     - Tuấn sửa việc makeup của Mai → 403; việc không có → 404;
@@ -1618,7 +1619,7 @@
   - đề xuất p-1 → Linh đồng ý → tạo GS-1024 → cọc VNPay ký bằng helpers.signVnp → Đã đặt lịch;
   - GET /api/reminders ra đúng r-GS-1024 Đã lên lịch;
   - Thảo hủy → nhắc của GS-1024 biến khỏi tài khoản;
-  - đổi giờ → <bổ sung từ báo cáo>.
+  - đổi giờ → nhắc r-GS-1024 được sửa tại chỗ (cùng id), đúng từ Cặp 6, 7.
 - Đã sửa (Changed): không.
 - Loại bỏ (Rejected): không có.
 - Tự làm (By hand): đọc báo cáo, liếc tên test; xác nhận bản thử trong scratchpad không nằm trong repo.
@@ -1631,14 +1632,13 @@
 - Đã kiểm tra: trợ lý chạy r9-reminders.test.js trên CSDL test (.env.test) — đỏ (tests 1, fail 1): SyntaxError thiếu export
   sendDueReminders; tôi đọc kết quả.
 
-## 2026-12-06 — R9: dịch vụ nhắc lịch, npm run reminders qua SMTP (Prompt 28, 28b, 28c, 28d)
+## 2026-12-06 — R9: dịch vụ nhắc lịch, npm run reminders qua SMTP (Prompt 28, 28b, 28c)
 
 - Công cụ: Claude CLI.
 - Yêu cầu:
   - Prompt 28 — làm server/test/r9-reminders.test.js xanh, đúng 08-reminders.md;
   - Prompt 28b — kiểm gửi thư thật qua Mailpit (không sửa code);
   - Prompt 28c — lưu mã lỗi SMTP khi message rỗng, kiểm lại qua Mailpit;
-  - Prompt 28d — kiểm test chạy trên CSDL test, không đụng CSDL app (không sửa code).
 - Giữ lại (Kept):
   - services/reminders.js:
     - sendDueReminders({ transport }) trả { sent, failed };
@@ -1663,7 +1663,7 @@
 - Đã sửa (Changed): khi SMTP từ chối kết nối, last_error bị ghi là chuỗi rỗng vì lỗi của nodemailer không có message. Trợ lý phát
   hiện ở 28b, tôi yêu cầu sửa ở 28c (lưu err.code khi message rỗng).
 - Loại bỏ (Rejected): lệnh test --env-file=.env --env-file=.env.test (tôi đưa ra từ Prompt 17) — không chạy trên CSDL test; thay
-  bằng chỉ --env-file=.env.test, với .env.test là bản đủ biến (28d).
+  bằng chỉ --env-file=.env.test, với .env.test là bản đủ biến (làm ở Prompt 30, xem mục Prompt 30).
 - Tự làm (By hand):
   - tải và chạy Mailpit ngoài repo; đặt SMTP_HOST=localhost, SMTP_PORT=1025 trong server/.env;
   - tạo server/.env.test (bản sao .env, đổi DATABASE_URL sang gradstudio_test); thêm .env.test vào .gitignore và commit riêng
@@ -1674,7 +1674,7 @@
   - ĐÍNH CHÍNH: từ Prompt 17 đến 28c, các dòng "trợ lý chạy … trên CSDL test (.env.test)" trong AI-LOG là không đúng.
     server/.env.test chỉ được tạo ở 28c, và lệnh --env-file=.env --env-file=.env.test vẫn dùng CSDL app vì Node 22 không cho file
     sau ghi đè biến file trước đã đặt (trợ lý phát hiện). Test đã chạy trên CSDL app gradstudio; dữ liệu app bị seed lại nhiều
-    lần, không ảnh hưởng vì seed xác định. Sửa ở 28d. Prompt 9–16 không bị ảnh hưởng vì DATABASE_URL đặt trong môi trường tiến
+    lần, không ảnh hưởng vì seed xác định. Sửa ở Prompt 30 (xem mục Prompt 30). Prompt 9–16 không bị ảnh hưởng vì DATABASE_URL đặt trong môi trường tiến
     trình.
   - Lần kiểm 28b đầu tiên Mailpit chưa cài, nhắc r-GS-1024 thành Gửi lỗi; đã cài Mailpit, seed lại và kiểm lại ở 28c.
   - Trợ lý báo server/.env.test hiện ở trạng thái ?? (chưa bị git bỏ qua); đã thêm vào .gitignore trước khi commit.
@@ -1690,7 +1690,6 @@
       mẫu)"; lần 2 gửi 0 thư, Mailpit vẫn 1 thư; GET /api/reminders → r-GS-1024 Đã gửi;
     - SMTP_PORT=1 đặt trong môi trường tiến trình: gửi 0, lỗi 1; nhắc Gửi lỗi, last_error = ESOCKET, không có trong
       GET /api/reminders;
-  - 28d: toàn bộ test trên gradstudio_test <x/x> pass; CSDL app không đổi sau khi chạy test;
   - tôi đọc kết quả và tự xem thư trong Mailpit.
 
 ## 2026-12-06 — Test: ADMIN tài khoản admin, cài đặt; S4 superadmin (Prompt 29)
@@ -1753,7 +1752,7 @@
 - Tự làm (By hand):
   - đọc báo cáo; nghĩ ra ca email có chữ hoa (lưu chữ thường nhưng có thể so nguyên văn khi đăng nhập) và yêu cầu kiểm (30b);
   - chép server/.env thành server/.env.test bản đủ biến (chỉ đổi DATABASE_URL), tự chạy toàn bộ test với --env-file=.env.test
-    → <65/65>;
+    → 65/65;
   - kiểm git diff -- server/test docs/api trống.
 - Ghi chú:
   - trước bước này, server/.env.test chỉ có DATABASE_URL. Ở 30, 30b trợ lý đọc DATABASE_URL từ .env.test vào môi trường tiến
@@ -1804,8 +1803,8 @@
 - Loại bỏ (Rejected): không có.
 - Tự làm (By hand): đọc báo cáo, liếc tên test; kiểm kết quả đỏ/xanh đúng loại.
 - Ghi chú: S1, S4 xanh ngay vì đã làm ở các cặp trước (đúng như Prompt 31 dự kiến); test đỏ của commit này là S3 có corsOrigin.
-- Đã kiểm tra: trợ lý chạy security.test.js với --env-file=.env.test — <S3 only the configured origin đỏ (chưa có tuỳ chọn
-  corsOrigin); S3 no CORS by default xanh; S1 sweep xanh; S4 sweep xanh>; tôi đọc kết quả.
+- Đã kiểm tra: trợ lý chạy security.test.js với --env-file=.env.test — S3 only the configured origin đỏ (chưa có tuỳ chọn
+  corsOrigin); S3 no CORS by default xanh; S1 sweep xanh; S4 sweep xanh; tôi đọc kết quả.
 
 ## 2026-12-06 — S3: CORS chỉ theo CORS_ORIGIN; rà soát S1 (Prompt 32)
 
@@ -1821,7 +1820,7 @@
   - config.js đọc CORS_ORIGIN: trống → null; giá trị khác phải đúng một origin, sai dạng thì server dừng kèm thông báo; index.js
     truyền config.corsOrigin; .env.example thêm CORS_ORIGIN= (để trống) kèm chú thích.
   Đồng ý các điểm trợ lý tự quyết:
-  - preflight trả 204 với Allow-Methods GET, POST, PUT, PATCH, OPTIONS <, DELETE>; Allow-Headers Content-Type, Authorization;
+  - preflight trả 204 với Allow-Methods GET, POST, PUT, PATCH, OPTIONS; Allow-Headers Content-Type, Authorization;
     Max-Age 600; dừng ở middleware;
   - không có Access-Control-Allow-Credentials vì token đi trong header Authorization, không qua cookie;
   - Vary: Origin cho mọi câu trả lời khi có cấu hình, để bộ nhớ đệm không trả nhầm;
@@ -1834,7 +1833,7 @@
 - Tự làm (By hand): đọc báo cáo; kiểm README có endpoint DELETE không (cho danh sách method của preflight); kiểm git diff --
   server/test docs/api trống.
 - Ghi chú: trợ lý thử CORS_ORIGIN với *, http://localhost:4173/, localhost:4173 → server dừng; http://localhost:4173 → nhận.
-- Đã kiểm tra: trợ lý chạy toàn bộ test với --env-file=.env.test — <x/x>, 0 fail; contract-check toàn bộ — <kết quả>; tôi đọc kết
+- Đã kiểm tra: trợ lý chạy toàn bộ test với --env-file=.env.test — 69/69, 0 fail; contract-check toàn bộ — 0 FAIL (từng file trên seed mới); tôi đọc kết
   quả và tự kiểm git diff -- server/test docs/api trống.
 
 ## 2026-12-06 — Khảo sát front end PA#3 so với server PA#4 (Prompt 33)
@@ -1925,12 +1924,11 @@
 - Tự làm (By hand): kiểm git diff -- server docs/api trống; bấm thử VNPay sandbox thật (thẻ test NCB) trên vite preview 4173:
   - linh trả cọc GS-1024 → về /thanh-toan/ket-qua "Thanh toán thành công. Lịch chụp đã được giữ.", booking Đã đặt lịch;
   - tải lại trang kết quả → vẫn đúng kết quả;
-  - <Hủy trên VNPay → câu thất bại, booking vẫn Chờ cọc, nút mở lại>;
-  - <bấm cọc rồi Back → nút khoá kèm "đang có một lần thanh toán … đến HH:MM">;
+  - Hủy trên VNPay → câu thất bại, booking vẫn Chờ cọc, nút mở lại (thử ở Prompt 36 với GS-1024 của Bảo);
   - customer2 mở GS-1023 gallery → nút 70% khoá kèm "Bạn chưa lưu danh sách ảnh chọn";
   - seed lại CSDL app sau khi thử.
 - Ghi chú: ca cọc thành công nhưng giờ bị chiếm, và ca hết hạn, chưa bấm thử trên giao diện (chỉ tạo được bằng kết quả VNPay thật);
-  server đã có test cho hai ca này (Cặp 7).
+  server đã có test cho hai ca này (Cặp 7); chưa bấm thử ca bấm cọc rồi Back.
 - Đã kiểm tra:
   - trợ lý: build và lint không lỗi; diff server và docs/api trống;
   - luồng GS-1024 qua proxy 4173: 201 PAY-1 → 409 đang chờ → vnpay-return 200 slotHeld true → gửi lại cùng body → 409 đã trả →
@@ -2064,7 +2062,7 @@
   - npm run reminders → /reminders Đã gửi, Mailpit có thư nhắc GS-1024;
   - mai, tuan làm việc; tuan tải ảnh; linh chọn ảnh; linh trả 70% qua VNPay; tuan chỉnh ảnh xong; thao thêm link; linh Nhận ảnh →
     GS-1024 Hoàn thành;
-  - <bước khởi động lại / đổi JWT_SECRET theo mục G, đã đổi lại giá trị cũ>;
+  - bước khởi động lại / đổi JWT_SECRET theo mục G, đã đổi lại giá trị cũ;
   - seed lại CSDL app sau khi thử.
 - Ghi chú: bài kiểm gửi 1 thư nhắc thật vào Mailpit trên máy (không gửi ra ngoài).
 - Đã kiểm tra:
@@ -2094,7 +2092,7 @@
   cũng chạy được.
 - Tự làm (By hand):
   - tự chạy node tools/check-each.mjs → 118/118, 12/12 file;
-  - tự thử Ctrl+C giữa chừng → <không còn tiến trình src/index.js nào>;
+  - tự thử Ctrl+C giữa chừng → không còn tiến trình src/index.js nào;
   - seed lại CSDL app.
 - Ghi chú: trợ lý không thử được Ctrl+C vì công cụ của nó không gửi được phím này vào cửa sổ dòng lệnh Windows; tôi thử thay.
 - Đã kiểm tra:
@@ -2226,7 +2224,7 @@
     - 32/32 request ở 5.2 chạy trên seed mới, 0 FAIL, không có dòng note;
     - 69 đường dẫn có thật; 99 tên hàm đúng file; 53/53 tên test khớp; 25/25 mã commit; 34 endpoint;
     - không lộ bí mật; dừng đúng PID, seed lại;
-  - tôi chạy lại test với .env.test sau khi xoá dòng UPLOAD_DIR cũ — <69/69>; đọc hết bản nháp và đọc lại các chỗ đã sửa.
+  - tôi chạy lại test với .env.test sau khi xoá dòng UPLOAD_DIR cũ — 69/69; đọc hết bản nháp và đọc lại các chỗ đã sửa.
 
 ## 2026-12-07 — Kiểm: chạy bản sạch như người chấm; kiểm thứ tự test viết trước (Prompt 42, 43)
 
@@ -2237,8 +2235,8 @@
   - Prompt 43 — dựng lại từng cặp commit test/code bằng git worktree ngoài repo, chạy file test: commit test phải đỏ đúng lý do, commit
     code sau phải xanh; so với bảng 5.5 của BACKEND.md; không sửa repo, không đổi HEAD.
 - Giữ lại (Kept): bản sạch ..\gradstudio-clean để tôi tự bấm thử; bảng kết quả từng cặp test/code của Prompt 43.
-- Đã sửa (Changed): <không / chỗ BACKEND.md sai hoặc thiếu mà Prompt 42 tìm ra → sửa ở Prompt 44>.
-- Loại bỏ (Rejected): <không có>.
+- Đã sửa (Changed): không.
+- Loại bỏ (Rejected): không có.
 - Tự làm (By hand): trong bản sạch ..\gradstudio-clean, tự đi luồng rút gọn trên vite preview 4173 với Mailpit:
   - linh gửi yêu cầu đặt chụp 24/10/2026 14:00;
   - thao đề xuất 14:00 (Mai, Tuấn, Phòng B), linh đồng ý, thao tạo GS-1024 (Tuấn chỉnh ảnh);
@@ -2248,21 +2246,29 @@
 - Ghi chú:
   - bí mật (mật khẩu CSDL, JWT_SECRET, VNP_*) trợ lý chép từ server/.env sang .env của bản sạch bằng script, không in ra; bản sạch và
     worktree nằm ngoài repo, không commit;
-  - <cặp nào ở Prompt 43 không đạt, hoặc đỏ sai lý do do .env.test ở commit cũ thiếu biến — ghi rõ; cặp S2 VNPay (fab960f) không có
-    commit đỏ riêng, như đã ghi ở BACKEND.md mục 10>.
+  - Prompt 43: không cặp nào đỏ sai lý do vì thiếu biến (.env.test hiện tại đủ biến cho mọi commit cũ); R9 (8556992) chỉ đỏ ở mức
+    file vì thiếu export sendDueReminders, không có test tên R9 nào đỏ; thay đổi CONV trong 542d693/1e8e83d không có test đỏ trước nó;
+    cặp S2 VNPay (fab960f) không có commit đỏ riêng — chạy auth.test.js của fab960f trên code 42b78f3 thì đỏ 1/8 ("S2 the server
+    stops without VNPay secrets", server vẫn lắng nghe khi thiếu VNP_HASH_SECRET), ở fab960f xanh 8/8.
 - Đã kiểm tra:
   - Prompt 42 (bản sạch):
-    - npm ci --ignore-scripts trong server/ và client/ — <mã 0>;
-    - npm run seed hai lần liên tiếp — <mã 0, dữ liệu giống nhau>;
-    - npm start → /api/health <200>;
-    - test trên gradstudio_clean_test — <x/x pass>;
-    - node tools/check-each.mjs — <118/118, 12/12 file>;
-    - client build + preview 4173 → GET / <200>, đăng nhập linh qua proxy <200>;
-    - thiếu JWT_SECRET → server dừng <mã khác 0>;
-    - npm run reminders trên seed — <mã 0>;
-    - chỗ BACKEND.md sai/thiếu: <không có / danh sách>; file thiếu trong bản sạch: <không có>;
+    - npm ci --ignore-scripts trong server/ và client/ — mã 0 (client: npm audit báo 2 lỗ hổng, 1 critical ở cross-spawn);
+    - npm run seed hai lần liên tiếp — mã 0, dữ liệu giống nhau (23 bảng);
+    - npm start → /api/health 200;
+    - test trên gradstudio_clean_test — 69/69 pass;
+    - node tools/check-each.mjs — 118/118, 12/12 file;
+    - client build + preview 4173 → GET / 200, đăng nhập linh qua proxy 200;
+    - thiếu JWT_SECRET → server dừng mã 1;
+    - npm run reminders trên seed — mã 0 (gửi 0 thư);
+    - chỗ BACKEND.md sai/thiếu: createdb không có user nên treo (dòng 19–20); cat ../marking.env sai đường dẫn và
+      nối thêm làm lặp 4 khoá VNP_* (dòng 27); không có lệnh tạo .env.test (dòng 31–32); thiếu cách cài Mailpit (dòng 35);
+      docs/pa3, docs/pa4 chữ thường trong khi git lưu docs/PA3, docs/PA4 (5 chỗ); lệnh S2 chỉ chạy trên bash (dòng 640);
+      file thiếu trong bản sạch: bản sửa docs/PA3/po-decisions.md và brief.md lúc đó chưa commit;
   - Prompt 43 (test viết trước):
-    - <12> cặp commit test đỏ đúng lý do và commit code sau làm xanh; thêm cặp CONV 18b/18c <đạt>;
-    - <khớp / lệch> với bảng 5.5 của BACKEND.md;
+    - 12/12 cặp commit test đỏ và commit code sau làm xanh (R9 đỏ cả file vì thiếu export sendDueReminders); cặp CONV 18b/18c:
+      thay đổi "booking requests accept any valid start time" trong 542d693/1e8e83d không có test đỏ trước nó
+      (conversations.test.js xanh ở cả hai commit);
+    - khớp 12 cặp với bảng 5.5 của BACKEND.md; lệch: 5.5 không nói R9 chỉ đỏ ở mức file và không nói thay đổi CONV trong
+      542d693/1e8e83d không có test đỏ;
     - worktree đã gỡ, thư mục tạm đã xoá, repo chính vẫn ở HEAD, git status như trước;
   - tôi tự bấm thử luồng rút gọn trên bản sạch như mục Tự làm.
