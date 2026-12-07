@@ -2073,3 +2073,35 @@
   - contract-check từng file trên seed mới 118/118, 0 FAIL;
   - dừng đúng các PID, seed lại, xoá script tạm;
   - tôi tự đi trọn luồng như mục Tự làm.
+
+## 2026-12-07 — Tools: check-each chạy contract-check từng file trên seed mới (Prompt 39)
+
+- Công cụ: Claude CLI.
+- Yêu cầu: Prompt 39 trong brief.md — tạo tools/check-each.mjs chạy contract-check từng file trên seed mới và server vừa khởi động,
+  đúng cách chấm ở docs/api/README.md mục 5 và rubric; thêm đoạn hướng dẫn vào FRONTEND.md; không sửa server/, client/, docs/api/,
+  tools/contract-check.mjs; trợ lý tự kiểm và báo cáo theo mẫu.
+- Giữ lại (Kept):
+  - tools/check-each.mjs (chỉ dùng module có sẵn của Node):
+    - README.md trước, rồi docs/api/*.md theo bảng chữ cái;
+    - mỗi file: npm run seed → khởi động node --env-file=.env src/index.js, ghi PID → chờ /api/health 200 → contract-check --only →
+      dừng đúng PID (taskkill /T /F trên Windows) → chờ cổng trống;
+    - chỉ đọc dòng PORT= của server/.env, không in nội dung khác;
+    - cổng bận trước khi chạy → dừng với mã 2, không tắt tiến trình khác;
+    - bảng tóm tắt cuối; mã thoát 0 (đạt), 1 (có FAIL), 2 (lỗi môi trường); Ctrl+C dừng server đang chạy rồi thoát mã 130;
+  - đoạn "Kiểm hợp đồng từng file" trong FRONTEND.md, ngay dưới khối lệnh contract-check ở mục 2.
+- Đã sửa (Changed): không.
+- Loại bỏ (Rejected): viết script bằng PowerShell (.ps1) như kế hoạch ban đầu — đổi sang Node (.mjs) để người chấm dùng macOS/Linux
+  cũng chạy được.
+- Tự làm (By hand):
+  - tự chạy node tools/check-each.mjs → 118/118, 12/12 file;
+  - tự thử Ctrl+C giữa chừng → <không còn tiến trình src/index.js nào>;
+  - seed lại CSDL app.
+- Ghi chú: trợ lý không thử được Ctrl+C vì công cụ của nó không gửi được phím này vào cửa sổ dòng lệnh Windows; tôi thử thay.
+- Đã kiểm tra:
+  - trợ lý chạy cả 12 file: 118/118, 0 FAIL, mã thoát 0 (README 1/1, 01-auth 5/5, 02-catalogue 1/1, 03-conversations 17/17,
+    04-schedule 6/6, 05-proposals 10/10, 06-bookings 15/15, 07-payments 15/15, 08-reminders 6/6, 09-jobs 8/8, 10-photos 26/26,
+    11-admin 8/8);
+  - --only 07-payments.md → 15/15, mã 0;
+  - cổng bận (server thử PID 23340 ở cổng 3001) → script dừng mã 2, server thử vẫn sống, trợ lý tự tắt đúng PID đó;
+  - sau khi chạy không còn tiến trình src/index.js, cổng 3001 trống, đã seed lại;
+  - tôi tự chạy và thử Ctrl+C như mục Tự làm.

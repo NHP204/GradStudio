@@ -52,6 +52,13 @@ cd server; npm run seed; npm start          # cửa sổ 1, rồi ở gốc repo
 node tools/contract-check.mjs --only 03-conversations.md
 ```
 
+**Kiểm hợp đồng từng file** — `tools/check-each.mjs` làm tự động các bước trên cho mọi file: với README.md rồi từng `docs/api/*.md` theo chữ cái, nó chạy `npm run seed`, khởi động `node --env-file=.env src/index.js` trong `server/`, chờ `GET /api/health` trả 200 (tối đa 15 giây), chạy contract-check cho đúng file đó rồi dừng đúng PID server vừa mở. Tắt server ở cửa sổ 1 trước khi chạy (cổng `PORT` của `server/.env` đang bận thì script dừng, không tắt tiến trình khác). Cuối cùng in bảng PASS/FAIL từng file; mã thoát 0 = không FAIL, 1 = có FAIL, 2 = lỗi môi trường. Ctrl+C giữa chừng cũng dừng server do script mở.
+
+```powershell
+node tools/check-each.mjs                        # mọi file, từ gốc repo
+node tools/check-each.mjs --only 07-payments.md  # một file
+```
+
 **Mock PA#3** (`mock/server.mjs`) vẫn ở trong repo cho lịch sử nhưng **theo hợp đồng PA#3**, không khớp PA#4 (không có `POST /api/payments/vnpay-return`, `POST /api/messages`, `…/photos/:photoId/file`, giờ mở cửa ngày thường / cuối tuần…). Không dùng mock để chạy client hay contract-check; mock và server cùng dùng cổng 3001, đừng chạy cùng lúc.
 
 ## 3. Demo accounts

@@ -1110,3 +1110,32 @@ TỰ KIỂM (bắt buộc, làm hết rồi mới báo; không commit):
 KHÔNG in nội dung .env hay .env.test.
 BÁO CÁO CUỐI: A–H như Prompt 34. Mục G = danh sách bấm tay TRỌN LUỒNG qua giao diện (tôi tự đi một lần, kể cả thẻ test VNPay).
 ````
+
+## Prompt 39 — Tools: check-each chạy contract-check từng file trên seed mới
+````text
+Đọc CLAUDE.md, docs/api/README.md (mục 5 cách chấm: seed lại và khởi động lại trước MỖI file), tools/contract-check.mjs (chỉ đọc,
+KHÔNG sửa), server/package.json, docs/pa4/rubric.pdf (phần chấm hợp đồng).
+CHỈ tạo tools/check-each.mjs và thêm một đoạn ngắn "Kiểm hợp đồng từng file" vào chỗ repo đang ghi cách chạy contract-check (FRONTEND.md
+hoặc README gốc). KHÔNG sửa server/, client/, docs/api/, tools/contract-check.mjs.
+
+tools/check-each.mjs (Node ESM, chỉ dùng module có sẵn của Node, không thêm gói):
+1. Chạy từ gốc repo: node tools/check-each.mjs [--only <file>.md]. Thứ tự: README.md trước, rồi docs/api/*.md theo bảng chữ cái.
+2. Với MỖI file: npm run seed trong server/ (chờ xong, mã thoát 0); khởi động node --env-file=.env src/index.js (cwd server/), ghi
+   PID; chờ GET /api/health 200 (tối đa 15 giây; cổng lấy từ dòng PORT= trong server/.env, KHÔNG in các dòng khác); chạy
+   node tools/contract-check.mjs --only <file>; ghi kết quả; dừng ĐÚNG PID đó (Windows: taskkill /PID <pid> /T /F; máy khác: kill),
+   chờ cổng trống.
+3. Cổng đã bận trước khi bắt đầu → dừng, báo rõ, không giết tiến trình của người khác.
+4. Cuối: bảng tóm tắt file → PASS/FAIL (số ví dụ), tổng; mã thoát 0 khi mọi file 0 FAIL, 1 khi có FAIL, 2 khi lỗi môi trường.
+5. Ctrl+C giữa chừng → dừng server đang chạy rồi thoát.
+6. Không bao giờ in nội dung server/.env.
+
+TỰ KIỂM (bắt buộc, làm hết rồi mới báo; không commit):
+1. git diff --stat → chỉ tools/check-each.mjs (mới) và một file tài liệu cách chạy.
+2. Chạy node tools/check-each.mjs → báo bảng tóm tắt; tổng phải bằng kết quả từng file ở Prompt 38 (118/118).
+3. Chạy node tools/check-each.mjs --only 07-payments.md → chỉ một file.
+4. Thử cổng bận: tự mở một server ở cổng đó, chạy script → phải dừng kèm thông báo; rồi dừng đúng PID server thử.
+5. Sau khi chạy: không còn tiến trình node src/index.js nào do script để lại; npm run seed lại.
+BÁO CÁO CUỐI (tiếng Việt, ngắn): A. File tạo/sửa. B. Kết quả tự kiểm. C. git diff --stat. D. Lỗi bạn tự gây ra và đã sửa.
+E. Điểm bạn tự quyết. F. CẦN TÔI QUYẾT (có thì không tự chọn). G. Lệnh để tôi tự chạy. H. Nháp AI-LOG (Công cụ / Yêu cầu / Giữ lại /
+Đã sửa / Loại bỏ / Tự làm: "<để tôi điền>" / Ghi chú / Đã kiểm tra).
+````
