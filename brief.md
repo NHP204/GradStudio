@@ -1139,3 +1139,56 @@ BÁO CÁO CUỐI (tiếng Việt, ngắn): A. File tạo/sửa. B. Kết quả t
 E. Điểm bạn tự quyết. F. CẦN TÔI QUYẾT (có thì không tự chọn). G. Lệnh để tôi tự chạy. H. Nháp AI-LOG (Công cụ / Yêu cầu / Giữ lại /
 Đã sửa / Loại bỏ / Tự làm: "<để tôi điền>" / Ghi chú / Đã kiểm tra).
 ````
+
+## Prompt 40 — Docs: BACKEND.md đủ 10 mục theo rubric, có dẫn chứng
+````text
+Đọc docs/pa4/rubric.pdf (TẤT CẢ phần nói về BACKEND.md: tên và nội dung 10 mục, và các tiêu chí chấm), CLAUDE.md, docs/api/README.md,
+docs/pa4/po-decisions.md, docs/pa3/po-decisions.md, FRONTEND.md, AI-LOG.md (mục ## PA#4), brief.md (các prompt PA#4), toàn bộ server/
+(src, scripts, db, test, package.json, .env.example), tools/check-each.mjs, git log --oneline từ tag pa3-submitted tới HEAD.
+CHỈ tạo/sửa BACKEND.md ở gốc repo. KHÔNG sửa file nào khác.
+
+Viết BACKEND.md đúng 10 mục, ĐÚNG tên và thứ tự rubric yêu cầu (rubric không ghi tên → mục F). Quy tắc:
+- Mọi khẳng định có dẫn chứng: đường dẫn file (và hàm), tên test chính xác, mã commit ngắn, hoặc dòng hợp đồng/PO. Không viết điều
+  không có trong repo.
+- Cách chạy trên máy sạch: npm ci --ignore-scripts trong server/ và client/, tạo CSDL, .env từ .env.example, đặt marking.env cho VNP_*,
+  npm run seed, npm start, npm test với CSDL test (.env.test là bản đủ biến của .env, đổi DATABASE_URL), npm run reminders với Mailpit,
+  client preview 4173, node tools/check-each.mjs. Bảng biến môi trường: tên, bắt buộc hay không, ví dụ (giá trị giữ chỗ, KHÔNG giá
+  trị thật).
+- R1–R9 và S1–S5: bảng — mã, luật/lỗ hổng, cách làm (file/hàm), test chứng minh (file + tên test).
+- Thời gian: APP_NOW cho "hôm nay" nghiệp vụ, đồng hồ thật cho hạn thanh toán 15 phút và thời điểm ghi; nêu lý do.
+- Đồng thời: các chỗ khoá (FOR UPDATE, SKIP LOCKED, pg_advisory_xact_lock theo ngày), lỗi nào chúng chặn.
+- Mục quyết định của nhóm: quyết định KHÔNG có trong đề/PO mà nhóm tự chốt khi làm (lấy từ AI-LOG "Đồng ý các điểm trợ lý tự quyết"
+  và docs/api ## Changes), mỗi dòng: quyết định — lý do — nơi thể hiện. Tách rõ với câu trả lời của PO (dẫn A1…C13).
+- Test viết trước: bảng 12 cặp commit test (red) → commit code, lấy từ git log; ghi đính chính về .env.test (AI-LOG Prompt 28).
+- Việc chưa làm / giới hạn: ghi thật (vd. không dùng VNPay IPN vì máy chấm offline; ca cọc bị chiếm giờ chưa bấm thử trên giao diện).
+- Tiếng Việt, ngắn gọn, dùng bảng khi liệt kê. Không chép nguyên văn hợp đồng.
+
+TỰ KIỂM (bắt buộc, làm hết rồi mới báo; không commit):
+1. git diff --stat → chỉ BACKEND.md.
+2. Mọi đường dẫn file trong BACKEND.md tồn tại; mọi tên test trích dẫn có trong server/test (tìm đúng chuỗi); mọi mã commit trích dẫn
+   có trong git log; số endpoint khớp bảng README mục 6. Dùng script tạm ngoài repo, xoá sau.
+3. Không có giá trị bí mật: không chuỗi nào trùng giá trị trong server/.env (so trong script, KHÔNG in giá trị); không có email cá nhân
+   ngoài tài khoản demo.
+4. Chạy thử các lệnh không phá dữ liệu trong mục cách chạy (npm test với --env-file=.env.test, node tools/check-each.mjs --only
+   README.md) → báo kết quả.
+BÁO CÁO CUỐI: A–H như Prompt 39; thêm I. Danh sách chỗ tôi NÊN tự đọc kỹ (chỗ bạn không chắc, chỗ suy luận).
+````
+
+## Prompt 41 — Docs: sửa BACKEND.md theo góp ý
+````text
+Sửa BACKEND.md theo danh sách dưới đây. CHỈ sửa BACKEND.md.
+Trả lời mục F của Prompt 40:
+1. Link bài PO đã điền trong docs/pa3/po-decisions.md và docs/pa4/po-decisions.md — dẫn link và ngày từ hai file đó vào mục 9, bỏ "chưa
+   có link" ở mục 9 và 10.
+2. Thẻ test NCB ở mục 8: tôi đã dùng thành công khi bấm tay (Prompt 36, 38) — ghi "đã dùng được trong bài bấm tay của nhóm".
+3. .env.test nay có UPLOAD_DIR=uploads-test (đã .gitignore): sửa mục 2 (hướng dẫn tạo .env.test: thêm dòng này) và bỏ giới hạn
+   "UPLOAD_DIR dùng chung" ở mục 10.
+4. Nhóm một người: Nguyễn Hoài Phú — 22120269. Mục 1 ghi đúng như vậy.
+Góp ý của tôi:
+5. Rút gọn mục 5.2: mỗi R/S giữ tối đa 2 request tiêu biểu, phần còn lại trỏ tên test; không bỏ request nào máy chấm cần để thấy
+   luật (nêu trong báo cáo những request đã bỏ).
+Mỗi góp ý: sửa đúng chỗ, không viết lại phần khác. Góp ý nào sai so với repo → KHÔNG sửa, đưa vào mục F kèm dẫn chứng.
+TỰ KIỂM: lặp lại bước 1–3 của Prompt 40 (đường dẫn, tên hàm, tên test, mã commit, số endpoint, bí mật); nếu sửa 5.2 thì chạy lại các
+request còn giữ trên seed mới, 0 FAIL; dừng đúng PID, seed lại. KHÔNG in nội dung .env hay .env.test. Không commit.
+BÁO CÁO CUỐI: A–H như Prompt 39; mục A liệt kê từng góp ý → đã sửa ở đâu; nêu số dòng BACKEND.md trước và sau.
+````

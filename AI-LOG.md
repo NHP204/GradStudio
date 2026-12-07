@@ -2105,3 +2105,125 @@
   - cổng bận (server thử PID 23340 ở cổng 3001) → script dừng mã 2, server thử vẫn sống, trợ lý tự tắt đúng PID đó;
   - sau khi chạy không còn tiến trình src/index.js, cổng 3001 trống, đã seed lại;
   - tôi tự chạy và thử Ctrl+C như mục Tự làm.
+
+## 2026-12-07 — Docs: BACKEND.md đủ 10 mục theo rubric, có dẫn chứng (Prompt 40)
+
+- Công cụ: Claude CLI.
+- Yêu cầu: Prompt 40 trong brief.md — viết BACKEND.md đúng 10 mục, đúng tên và thứ tự rubric; mọi khẳng định có dẫn chứng (file, hàm,
+  tên test, mã commit, dòng hợp đồng/PO); không sửa file khác; trợ lý tự kiểm và báo cáo theo mẫu.
+- Giữ lại (Kept): BACKEND.md (1375 dòng) với 10 mục theo rubric (Team → Not done), gồm:
+  - mục 5:
+    - 5.1 bảng R1–R9, S1–S5 (cách làm, test chứng minh);
+    - 5.2 request minh hoạ;
+    - 5.3 thời gian (APP_NOW và đồng hồ thật);
+    - 5.4 đồng thời (FOR UPDATE, SKIP LOCKED, pg_advisory_xact_lock);
+    - 5.5 test viết trước (12 cặp commit) kèm đính chính .env.test;
+  - mục 9: 9.1 câu trả lời của PO, 9.2 quyết định của nhóm (22 quyết định lấy từ AI-LOG và ## Changes).
+  Đồng ý các điểm trợ lý tự quyết:
+  - thêm request minh hoạ cho từng R/S ở 5.2 vì rubric mục 5 yêu cầu "the requests that show it";
+  - R4, R8, R9 ở 5.2 chỉ minh hoạ bằng các lần bị từ chối (thành công cần chữ ký VNPay thật), phần thành công trỏ sang test;
+  - S4: ca staff3 dùng j-1023-shoot, ca mở file ảnh dùng GS-1023 với linh, vì GS-1024 chưa cọc thì chưa có việc hay ảnh;
+  - ghi trung thực vào mục 10: tiêu đề commit 542d693 và 1e8e83d không nói đúng nội dung; test S2 cho bí mật VNPay nằm cùng commit
+    với code (fab960f), không tính là test viết trước.
+- Đã sửa (Changed): trợ lý tự phát hiện và sửa trong lượt:
+  - bộ chạy thử đầu dùng junction trỏ tới server/, seed.js không chạy mà vẫn thoát mã 0 (đề xuất ra p-3 thay vì p-1) — bỏ junction,
+    chạy ở thư mục thật;
+  - bản nháp ghi body của final-link là finalLink trong khi server nhận url — đã sửa;
+  - script kiểm báo nhầm (số 5242880 bị coi là mã commit, glob bị coi là đường dẫn) — siết lại, chạy lại sạch;
+  - lệnh dừng mọi tiến trình src/index.js theo mẫu bị chặn — liệt kê trước, chỉ dừng đúng PID 33304 của mình.
+- Loại bỏ (Rejected): không có.
+- Tự làm (By hand):
+  - đọc hết BACKEND.md; xem kỹ các chỗ trợ lý không chắc (mục 5.3, mục 8, bảng 5.5, mục 9.2, mục 10);
+  - xác nhận lý do ở 5.3 đúng: APP_NOW (23/10/2026) đã ở quá khứ so với ngày thật, nên tính hạn từ APP_NOW thì vnp_ExpireDate đã qua
+    và VNPay từ chối ngay;
+  - quyết định 4 mục cần quyết (link PO, thẻ test NCB, UPLOAD_DIR riêng cho test, nhóm một người) và lập danh sách góp ý cho
+    Prompt 41.
+- Ghi chú:
+  - các chỗ trợ lý tự nêu là không chắc:
+    - thẻ test NCB lấy theo tài liệu VNPay sandbox công khai;
+    - ghép cặp 4 và 5 ở 5.5 theo file commit thêm vào, không theo tiêu đề;
+    - "Node 20.6+" suy từ cờ --env-file (đúng: cờ có từ Node 20.6);
+- Đã kiểm tra:
+  - git diff --stat chỉ có BACKEND.md;
+  - script tạm ngoài repo (đã xoá):
+    - 67/72 đường dẫn có thật (5 cái là glob và tên file ví dụ của S5);
+    - 95/95 tên hàm đúng file;
+    - 54/54 tên test khớp đúng chuỗi trong server/test;
+    - 25/25 mã commit có trong git log;
+    - 34 endpoint khớp README mục 6;
+  - không giá trị nào của server/.env, .env.test xuất hiện trong BACKEND.md; email chỉ có @gradstudio.test;
+  - test trên CSDL test 69/69 pass; check-each --only README.md 1/1 PASS;
+  - lệnh S2: server dừng, mã thoát 1; S3: không có header Access-Control-*;
+  - 14 kiểm tra ở 5.2 chạy trên seed mới, 0 FAIL ở chế độ mặc định;
+  - không còn tiến trình src/index.js, đã seed lại;
+  - tôi đọc hết BACKEND.md.
+
+  ### <ngày> — Docs: BACKEND.md đủ 10 mục theo rubric, có dẫn chứng; sửa theo góp ý (Prompt 40, 41, 41b)
+
+- Công cụ: Claude CLI.
+- Yêu cầu:
+  - Prompt 40 — viết BACKEND.md đúng 10 mục, đúng tên và thứ tự rubric; mọi khẳng định có dẫn chứng (file, hàm, tên test, mã commit,
+    dòng hợp đồng/PO); không sửa file khác; trợ lý tự kiểm và báo cáo theo mẫu;
+  - Prompt 41 — sửa theo trả lời của tôi cho 4 mục cần quyết và rút gọn mục 5.2;
+- Giữ lại (Kept): BACKEND.md (894 dòng) với 10 mục theo rubric (Team → Not done), gồm:
+  - mục 5:
+    - 5.1 bảng R1–R9, S1–S5;
+    - 5.2 request minh hoạ: 32 request, mỗi R/S tối đa 2 request tiêu biểu, phần đã bỏ trỏ tên test;
+    - 5.3 thời gian;
+    - 5.4 đồng thời;
+    - 5.5 test viết trước (12 cặp commit) kèm đính chính .env.test;
+  - mục 9: 9.1 câu trả lời của PO (link và ngày bài PA#3, PA#4), 9.2 quyết định của nhóm.
+  Đồng ý các điểm trợ lý tự quyết:
+  - Prompt 40:
+    - thêm request minh hoạ cho từng R/S vì rubric mục 5 yêu cầu "the requests that show it";
+    - R4, R8, R9 chỉ minh hoạ bằng các lần bị từ chối (thành công cần chữ ký VNPay thật), phần thành công trỏ sang test;
+    - S4: staff3 dùng j-1023-shoot, mở file ảnh dùng GS-1023 với linh;
+    - ghi trung thực vào mục 10: tiêu đề commit 542d693 và 1e8e83d không nói đúng nội dung; test S2 cho bí mật VNPay nằm cùng commit
+      với code (fab960f), không tính là test viết trước;
+  - Prompt 41:
+    - request chuẩn bị (tạo trạng thái mà seed không có) không tính vào giới hạn 2;
+    - R7 giữ 3 request để thấy được "hủy nhả người và phòng";
+    - R6 giữ ca "trả lại khoản đã trả → 409" vì không có test nào gửi đúng request này;
+    - S4 chỉ giữ hai request không cần chuẩn bị, vì "S4 sweep" đã phủ danh sách S4 của rubric.
+- Đã sửa (Changed):
+  - Prompt 40, trợ lý tự phát hiện và sửa trong lượt:
+    - bộ chạy thử dùng junction làm seed.js không chạy mà vẫn thoát 0 — bỏ junction;
+    - body của final-link ghi finalLink thay vì url — đã sửa;
+    - script kiểm báo nhầm (số bị coi là mã commit, glob bị coi là đường dẫn) — siết lại;
+    - lệnh dừng mọi src/index.js theo mẫu bị chặn — chỉ dừng đúng PID 33304;
+  - Prompt 41, theo trả lời và góp ý của tôi:
+    - mục 8: thẻ test NCB "đã dùng được trong bài bấm tay của nhóm (AI-LOG Prompt 36, 38)";
+    - mục 2: hướng dẫn tạo .env.test thêm UPLOAD_DIR=uploads-test, bỏ bước seed lại sau test;
+    - mục 10: bỏ giới hạn "Test dùng chung UPLOAD_DIR";
+    - mục 5.2: 84 → 32 request; tổng 1375 → 894 dòng;
+    - trợ lý tự phát hiện hai dòng trỏ test sai và sửa trước khi kiểm: ca PATCH kèm price nằm trong "R3 money comes from the package";
+      ca khoá danh sách ảnh sau 70% nằm trong "R6 final link and receive in order";
+- Loại bỏ (Rejected): ở Prompt 41 trợ lý không sửa hai góp ý vì chưa khớp repo, kèm dẫn chứng:
+  - link PO PA#3 — docs/pa3/po-decisions.md vẫn là chỗ trống (tôi chưa lưu file);
+  - câu "uploads-test đã .gitignore" — git status còn ?? server/uploads-test/.
+  Tôi sửa repo ở hai chỗ đó rồi mới gửi Prompt 41b.
+- Tự làm (By hand):
+  - đọc hết bản nháp BACKEND.md; xem kỹ các chỗ trợ lý không chắc (5.3, 8, 5.5, 9.2, 10); xác nhận lý do ở 5.3 đúng: APP_NOW (23/10/2026)
+    đã ở quá khứ so với ngày thật, nên tính hạn từ APP_NOW thì vnp_ExpireDate đã qua và VNPay từ chối ngay;
+  - quyết định 4 mục cần quyết; lập danh sách góp ý cho Prompt 41;
+  - điền link và ngày bài PO vào docs/pa3/po-decisions.md, docs/pa4/po-decisions.md (commit riêng);
+  - thêm server/uploads-test/ vào .gitignore (commit riêng); xoá dòng UPLOAD_DIR cũ trong server/.env.test, chạy lại test;
+  - đọc lại các chỗ đã sửa trước khi commit.
+- Ghi chú: các chỗ trợ lý tự nêu là không chắc:
+  - thẻ test NCB lấy theo tài liệu VNPay sandbox công khai (đã xác nhận bằng bài bấm tay);
+  - ghép cặp 4 và 5 ở 5.5 theo file commit thêm vào, không theo tiêu đề;
+  - "Node 20.6+" suy từ cờ --env-file (đúng: cờ có từ Node 20.6).
+- Đã kiểm tra:
+  - Prompt 40:
+    - 67/72 đường dẫn có thật (5 là glob và tên file ví dụ);
+    - 95/95 tên hàm đúng file;
+    - 54/54 tên test khớp;
+    - 25/25 mã commit có trong git log;
+    - 34 endpoint khớp README mục 6;
+    - không lộ bí mật; test 69/69 pass;
+    - check-each --only README.md 1/1 PASS; lệnh S2 dừng mã 1; S3 không có header CORS;
+  - Prompt 41:
+    - 32/32 request ở 5.2 chạy trên seed mới, 0 FAIL, không có dòng note;
+    - 69 đường dẫn có thật; 99 tên hàm đúng file; 53/53 tên test khớp; 25/25 mã commit; 34 endpoint;
+    - không lộ bí mật; dừng đúng PID, seed lại;
+  - tôi chạy lại test với .env.test sau khi xoá dòng UPLOAD_DIR cũ — <69/69>; đọc hết bản nháp và đọc lại các chỗ đã sửa.
