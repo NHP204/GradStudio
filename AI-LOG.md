@@ -2158,7 +2158,7 @@
   - không còn tiến trình src/index.js, đã seed lại;
   - tôi đọc hết BACKEND.md.
 
-  ### <ngày> — Docs: BACKEND.md đủ 10 mục theo rubric, có dẫn chứng; sửa theo góp ý (Prompt 40, 41, 41b)
+## 2026-12-07 — Docs: BACKEND.md đủ 10 mục theo rubric, có dẫn chứng; sửa theo góp ý (Prompt 40, 41, 41b)
 
 - Công cụ: Claude CLI.
 - Yêu cầu:
@@ -2227,3 +2227,42 @@
     - 69 đường dẫn có thật; 99 tên hàm đúng file; 53/53 tên test khớp; 25/25 mã commit; 34 endpoint;
     - không lộ bí mật; dừng đúng PID, seed lại;
   - tôi chạy lại test với .env.test sau khi xoá dòng UPLOAD_DIR cũ — <69/69>; đọc hết bản nháp và đọc lại các chỗ đã sửa.
+
+## 2026-12-07 — Kiểm: chạy bản sạch như người chấm; kiểm thứ tự test viết trước (Prompt 42, 43)
+
+- Công cụ: Claude CLI.
+- Yêu cầu:
+  - Prompt 42 — tạo bản sạch ngoài repo bằng git archive (chỉ file đã commit, đúng như zip nộp), làm đúng từng bước BACKEND.md mục 2 trên
+    CSDL mới gradstudio_clean, gradstudio_clean_test; báo chỗ BACKEND.md sai hoặc thiếu; không sửa repo;
+  - Prompt 43 — dựng lại từng cặp commit test/code bằng git worktree ngoài repo, chạy file test: commit test phải đỏ đúng lý do, commit
+    code sau phải xanh; so với bảng 5.5 của BACKEND.md; không sửa repo, không đổi HEAD.
+- Giữ lại (Kept): bản sạch ..\gradstudio-clean để tôi tự bấm thử; bảng kết quả từng cặp test/code của Prompt 43.
+- Đã sửa (Changed): <không / chỗ BACKEND.md sai hoặc thiếu mà Prompt 42 tìm ra → sửa ở Prompt 44>.
+- Loại bỏ (Rejected): <không có>.
+- Tự làm (By hand): trong bản sạch ..\gradstudio-clean, tự đi luồng rút gọn trên vite preview 4173 với Mailpit:
+  - linh gửi yêu cầu đặt chụp 24/10/2026 14:00;
+  - thao đề xuất 14:00 (Mai, Tuấn, Phòng B), linh đồng ý, thao tạo GS-1024 (Tuấn chỉnh ảnh);
+  - linh trả cọc qua VNPay sandbox (thẻ test NCB) → "Thanh toán thành công. Lịch chụp đã được giữ.";
+  - npm run reminders → gửi 1 thư; Mailpit có thư nhắc GS-1024 tới linh@gradstudio.test; trang nhắc lịch hiện Đã gửi;
+  - đọc báo cáo hai prompt, đối chiếu bảng của Prompt 43 với bảng 5.5 trong BACKEND.md.
+- Ghi chú:
+  - bí mật (mật khẩu CSDL, JWT_SECRET, VNP_*) trợ lý chép từ server/.env sang .env của bản sạch bằng script, không in ra; bản sạch và
+    worktree nằm ngoài repo, không commit;
+  - <cặp nào ở Prompt 43 không đạt, hoặc đỏ sai lý do do .env.test ở commit cũ thiếu biến — ghi rõ; cặp S2 VNPay (fab960f) không có
+    commit đỏ riêng, như đã ghi ở BACKEND.md mục 10>.
+- Đã kiểm tra:
+  - Prompt 42 (bản sạch):
+    - npm ci --ignore-scripts trong server/ và client/ — <mã 0>;
+    - npm run seed hai lần liên tiếp — <mã 0, dữ liệu giống nhau>;
+    - npm start → /api/health <200>;
+    - test trên gradstudio_clean_test — <x/x pass>;
+    - node tools/check-each.mjs — <118/118, 12/12 file>;
+    - client build + preview 4173 → GET / <200>, đăng nhập linh qua proxy <200>;
+    - thiếu JWT_SECRET → server dừng <mã khác 0>;
+    - npm run reminders trên seed — <mã 0>;
+    - chỗ BACKEND.md sai/thiếu: <không có / danh sách>; file thiếu trong bản sạch: <không có>;
+  - Prompt 43 (test viết trước):
+    - <12> cặp commit test đỏ đúng lý do và commit code sau làm xanh; thêm cặp CONV 18b/18c <đạt>;
+    - <khớp / lệch> với bảng 5.5 của BACKEND.md;
+    - worktree đã gỡ, thư mục tạm đã xoá, repo chính vẫn ở HEAD, git status như trước;
+  - tôi tự bấm thử luồng rút gọn trên bản sạch như mục Tự làm.

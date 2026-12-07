@@ -1192,3 +1192,51 @@ TỰ KIỂM: lặp lại bước 1–3 của Prompt 40 (đường dẫn, tên h�
 request còn giữ trên seed mới, 0 FAIL; dừng đúng PID, seed lại. KHÔNG in nội dung .env hay .env.test. Không commit.
 BÁO CÁO CUỐI: A–H như Prompt 39; mục A liệt kê từng góp ý → đã sửa ở đâu; nêu số dòng BACKEND.md trước và sau.
 ````
+
+## Prompt 42 — Kiểm: chạy bản sạch theo BACKEND.md như người chấm
+````text
+Kiểm repo như người chấm, KHÔNG sửa file nào trong repo.
+1. git status phải sạch (báo nếu không). Tạo bản sạch NGOÀI repo: git archive --format=zip HEAD -o ..\gradstudio-clean.zip, giải nén
+   vào ..\gradstudio-clean (xoá thư mục cũ nếu có). Bản này chỉ có file đã commit — đúng như zip nộp.
+2. Làm ĐÚNG từng bước BACKEND.md mục 2 (cách chạy) trong ..\gradstudio-clean, theo nguyên văn, không tự thêm bước. Riêng:
+   - CSDL dùng tên mới gradstudio_clean và gradstudio_clean_test (tạo mới), để không đụng CSDL đang dùng;
+   - giá trị bí mật (mật khẩu CSDL, JWT_SECRET, VNP_*) lấy từ server/.env của repo hiện tại, ghi vào .env của bản sạch bằng script,
+     KHÔNG in ra; mọi giá trị khác lấy đúng từ .env.example theo hướng dẫn;
+   - cổng phải trống trước khi chạy; ghi PID mọi tiến trình mình khởi động.
+3. Trong bản sạch chạy và báo kết quả:
+   - npm ci --ignore-scripts trong server/ và client/ (mã thoát, cảnh báo);
+   - npm run seed hai lần liên tiếp (lần hai vẫn mã 0, dữ liệu giống lần một);
+   - npm start → GET /api/health 200;
+   - test với CSDL test theo hướng dẫn → pass/fail;
+   - node tools/check-each.mjs → bảng tóm tắt;
+   - client build + preview 4173 → GET / 200, đăng nhập linh qua proxy 200;
+   - server thiếu JWT_SECRET → dừng mã khác 0;
+   - npm run reminders trên seed → mã 0.
+4. Dừng ĐÚNG các PID mình khởi động. Để nguyên ..\gradstudio-clean và hai CSDL mới cho tôi tự bấm thử.
+BÁO CÁO CUỐI (tiếng Việt, ngắn):
+A. Bảng: bước BACKEND.md → lệnh đã chạy → kết quả.
+B. Chỗ BACKEND.md SAI hoặc THIẾU (lệnh sai, thiếu bước, thiếu biến, file không có trong bản sạch) — mỗi chỗ: dòng BACKEND.md, đã gặp
+   gì, đề xuất sửa. Đây là phần quan trọng nhất.
+C. File cần có mà thiếu trong bản sạch (chưa commit).
+D. Lệnh để tôi tự chạy server và client trong ..\gradstudio-clean.
+E. Nháp AI-LOG (Công cụ / Yêu cầu / Giữ lại / Đã sửa / Loại bỏ / Tự làm: "<để tôi điền>" / Ghi chú / Đã kiểm tra).
+````
+
+## Prompt 43 — Kiểm: mỗi commit test đỏ tại chính nó, commit code sau làm xanh
+````text
+KHÔNG sửa file nào trong repo, KHÔNG đổi nhánh hay HEAD của repo.
+1. Từ git log (pa3-submitted..HEAD) lập danh sách các commit có tiêu đề bắt đầu "Test:" và commit code ngay sau làm test đó xanh
+   (theo BACKEND.md mục 5.5 và file test mà commit thêm/sửa).
+2. Với MỖI cặp: git worktree add ngoài repo (..\gradstudio-audit) tại commit test; chép server/.env.test của repo hiện tại vào
+   worktree (KHÔNG in nội dung; KHÔNG commit); npm ci --ignore-scripts trong server/ của worktree (dùng lại cache nếu được);
+   chạy node --env-file=.env.test --test --test-concurrency=1 test/<file test của cặp> → PHẢI có ít nhất một test đỏ; ghi lý do đỏ
+   (404 / thiếu export / giá trị). Rồi checkout worktree sang commit code → chạy lại file đó → PHẢI xanh hết. Ghi lại.
+   Lưu ý: ở commit cũ .env.test có thể thiếu biến mà code lúc đó chưa cần — không sao; nếu server không khởi động được vì THIẾU biến
+   thì ghi rõ, đó là đỏ SAI lý do.
+3. Xong: git worktree remove, xoá thư mục tạm; CSDL test seed lại. Repo chính vẫn ở HEAD, git status như trước.
+BÁO CÁO CUỐI (tiếng Việt, ngắn):
+A. Bảng: cặp | commit test | đỏ? lý do | commit code | xanh? — gồm cả cặp CONV 18b/18c và S2 VNPay (fab960f).
+B. Cặp nào KHÔNG đạt (test xanh ở commit test, đỏ sai lý do, hoặc code không làm xanh) — dẫn chứng.
+C. So với bảng 5.5 của BACKEND.md: khớp / chỗ lệch.
+D. Nháp AI-LOG.
+````
