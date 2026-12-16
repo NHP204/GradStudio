@@ -2272,3 +2272,20 @@
       542d693/1e8e83d không có test đỏ;
     - worktree đã gỡ, thư mục tạm đã xoá, repo chính vẫn ở HEAD, git status như trước;
   - tôi tự bấm thử luồng rút gọn trên bản sạch như mục Tự làm.
+
+## 2026-12-07 — Kiểm yêu cầu nộp; sửa đường dẫn, link PO, tiêu đề AI-LOG (Prompt 45, 46)
+
+- Công cụ: Claude CLI.
+- Yêu cầu: Prompt 45 — đối chiếu từng yêu cầu của rubric/đề PA#4 với repo, chép bảng điều chỉnh trung thực, tìm chỗ trống trong AI-LOG và
+  brief (không sửa file); Prompt 46 — sửa các mục Prompt 45 tìm ra.
+- Giữ lại (Kept): bảng 45 yêu cầu (đa số đạt; đạt một phần đúng như self-assessment đã tự trừ); bảng honesty adjustment.
+- Đã sửa (Changed): Prompt 45 tìm ra và Prompt 46 sửa:
+  - 61 đường dẫn docs/pa3, docs/pa4 sai hoa/thường so với git (docs/PA3, docs/PA4) — sẽ gãy trên máy Linux;
+  - BACKEND §9.1, §10 còn ghi "chưa có link PO PA#3" trong khi file đã có link;
+  - tiêu đề AI-LOG "# PA#4" thay vì "## PA#4" như rubric;
+  - câu lý do (b) tiêu chí 9 trong self-assessment đã cũ; một chỗ trống dạng […] ở AI-LOG (Prompt 8).
+  Trợ lý còn chỉ ra zip phải có .git — hướng dẫn nộp ban đầu dùng git archive (không có .git); đổi sang tar từ thư mục repo.
+- Loại bỏ (Rejected): không sửa brief.md (giữ đúng prompt đã gửi, kể cả chỗ trống ở Prompt 34).
+- Tự làm (By hand): bỏ dấu <> quanh link và ngày trong hai file po-decisions.md, commit; giữ tổng tự chấm 92 (trong ±10 theo bảng điều chỉnh);
+  đóng zip bằng tar, kiểm có .git, client/dist, không có node_modules, .env, uploads.
+- Đã kiểm tra: không còn "docs/pa3", "docs/pa4" chữ thường trong các file đã sửa; link trỏ đúng file; tổng điểm 92; zip kiểm bằng tar -tf.

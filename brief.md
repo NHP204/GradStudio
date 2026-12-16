@@ -1240,3 +1240,28 @@ B. Cặp nào KHÔNG đạt (test xanh ở commit test, đỏ sai lý do, hoặc
 C. So với bảng 5.5 của BACKEND.md: khớp / chỗ lệch.
 D. Nháp AI-LOG.
 ````
+
+## Prompt 44 — Kiểm: đối chiếu từng yêu cầu rubric PA#4 với repo, bảng honesty adjustment, chỗ trống trong AI-LOG và brief
+````text
+KHÔNG sửa file nào. Đọc docs/pa4/rubric.pdf và mọi tài liệu đề PA#4/brief GradStudio trong docs/ (kể cả danh sách kiểu "Fix these", "must",
+"bắt buộc", "Not done", bảng điều chỉnh trung thực). Lập bảng: MỖI yêu cầu → đạt / chưa đạt → dẫn chứng (file, test, commit) hoặc lý do.
+Không bỏ yêu cầu nào, kể cả yêu cầu về front end, tên file nộp, marking.env, BACKEND.md, commit. Thêm: chép nguyên bảng điều chỉnh trung
+thực (honesty adjustment) của rubric nếu có. Tìm '<[^>]+>' trong mục # PA#4 của AI-LOG.md và brief.md: liệt kê dòng nào là chỗ trống thật.
+Báo ngắn, tiếng Việt. Không commit.
+````
+
+## Prompt 45 — Docs: sửa đường dẫn hoa/thường, link PO PA#3, tiêu đề AI-LOG, câu cũ trong self-assessment
+````text
+Sửa các mục Prompt 44 tìm ra. KHÔNG sửa server/, client/, tools/, docs/api/ ví dụ.
+1. Đường dẫn hoa/thường: trong git thư mục là docs/PA3, docs/PA4. Thay "docs/pa3/" → "docs/PA3/" và "docs/pa4/" → "docs/PA4/" trong BACKEND.md,
+   SELF_ASSESSMENT_REPORT.md, FRONTEND.md, CLAUDE.md, README gốc (nếu có), docs/api/*.md (chỉ phần chữ/link, không đổi ví dụ request/answer).
+   KHÔNG sửa brief.md (là prompt đã gửi) và các mục cũ trong AI-LOG.md. Liệt kê số chỗ đã thay theo từng file.
+2. BACKEND.md §9.1: dẫn link và ngày bài PO PA#3 từ docs/PA3/po-decisions.md; §10: bỏ dòng "link PO PA#3 chưa có".
+3. AI-LOG.md: đổi tiêu đề "# PA#4" thành "## PA#4" (các tiêu đề con của từng mục nếu đang là "##" thì hạ thành "###" cho đúng cấp; chỉ trong
+   phần PA#4). Dòng 996 (Prompt 8, 8b) "Tự làm: [copy .env.example → .env … npm test — ghi kết quả]" → "Tự làm: tạo server/.env từ
+   .env.example, chạy seed hai lần, start, thử thiếu JWT_SECRET, npm test trên gradstudio_test (kết quả lúc đó không ghi lại).".
+4. SELF_ASSESSMENT_REPORT.md tiêu chí 9: thay lý do (b) "còn chỗ trống <…>" bằng "(b) vài mục được điền muộn, sau lượt làm, và một dòng 'Tự làm'
+   của Prompt 8 không ghi lại kết quả". GIỮ I claim 8 và tổng 92 (tên file 22120269_92.zip không đổi).
+TỰ KIỂM: tìm lại "docs/pa3", "docs/pa4" (chữ thường) trong các file đã sửa → 0; mọi link docs/PA3, docs/PA4 trỏ tới file có thật; tổng điểm vẫn
+92. git diff --stat. Không commit. Báo ngắn.
+````

@@ -106,8 +106,8 @@ Route của vai trò: chưa đăng nhập → `/login?next=<đường dẫn>`, �
 
 ## 5. Product owner decisions
 
-PA#3: [GradStudio — questions for the product owners](<link bài đăng>), trả lời ngày <dd/mm/2026>; nguyên văn `docs/pa3/po-decisions.md`.
-PA#4 (A1–A5, B1–B3, C1–C13): nguyên văn và link ở `docs/pa4/po-decisions.md`; front end áp dụng ở các route trên (ví dụ B3 `Đã thay thế`, C4 giờ mở cửa ngày thường / cuối tuần, C8 "Booking đã hủy", C13 `Gửi lỗi`).
+PA#3: [GradStudio — questions for the product owners](<link bài đăng>), trả lời ngày <dd/mm/2026>; nguyên văn `docs/PA3/po-decisions.md`.
+PA#4 (A1–A5, B1–B3, C1–C13): nguyên văn và link ở `docs/PA4/po-decisions.md`; front end áp dụng ở các route trên (ví dụ B3 `Đã thay thế`, C4 giờ mở cửa ngày thường / cuối tuần, C8 "Booking đã hủy", C13 `Gửi lỗi`).
 
 | # | Quyết định | Áp dụng ở |
 |---|---|---|
@@ -147,4 +147,4 @@ Công cụ phát triển (devDependencies của template Vite, không vào bản
 ## Changes
 
 - 2026-12-05 — Mục 3 *Demo accounts*: tên trong ví dụ `bao` → `customer2` (vẫn Hồ Gia Bảo, cùng email và mật khẩu); thêm `staff3` = thợ chụp Hà, không được giao GS-1024. Lý do: rubric PA#4 mục *Demo accounts* (tên `customer2`, `staff3` dùng trong ví dụ của docs/api và trong kiểm tra S4); không có mã PO nào quy định.
-- 2026-12-06 — Mục 2 *How to run it*: chạy với server Express thật thay mock (seed, start, `vite preview` cổng cố định 4173, `CORS_ORIGIN` trống vì dùng proxy, `VNP_RETURN_URL` = `http://localhost:4173/thanh-toan/ket-qua`, contract-check seed lại trước mỗi file); mock PA#3 chỉ giữ cho lịch sử. Mục 4 *Routes*: bỏ `/test-payment/:id` và `?payment=`; thêm `/thanh-toan/ket-qua`, `/chat/:id`, `POST /api/messages` ở `/`, file ảnh qua blob, 401 về đăng nhập kèm thông báo; "bao" → customer2. Mục 5 trỏ thêm `docs/pa4/po-decisions.md`; mục 6 sửa câu font; mục 7 thay bằng giới hạn hiện tại. Lý do: rubric PA#4 (front end trên API thật, R8 VNPay, 401 kèm thông báo); PO PA#4 A5, B3, C4, C6, C8, C13. Mục 3 *Demo accounts* giữ nguyên (contract-check đọc bảng này).
+- 2026-12-06 — Mục 2 *How to run it*: chạy với server Express thật thay mock (seed, start, `vite preview` cổng cố định 4173, `CORS_ORIGIN` trống vì dùng proxy, `VNP_RETURN_URL` = `http://localhost:4173/thanh-toan/ket-qua`, contract-check seed lại trước mỗi file); mock PA#3 chỉ giữ cho lịch sử. Mục 4 *Routes*: bỏ `/test-payment/:id` và `?payment=`; thêm `/thanh-toan/ket-qua`, `/chat/:id`, `POST /api/messages` ở `/`, file ảnh qua blob, 401 về đăng nhập kèm thông báo; "bao" → customer2. Mục 5 trỏ thêm `docs/PA4/po-decisions.md`; mục 6 sửa câu font; mục 7 thay bằng giới hạn hiện tại. Lý do: rubric PA#4 (front end trên API thật, R8 VNPay, 401 kèm thông báo); PO PA#4 A5, B3, C4, C6, C8, C13. Mục 3 *Demo accounts* giữ nguyên (contract-check đọc bảng này).

@@ -823,8 +823,8 @@ Front end: `<img src>` không gửi được header `Authorization`, nên client
 
 ### 9.1 Câu trả lời của PO
 
-- **PA#4** — bài "GradStudio - Giải đáp thắc mắc về dự án" trên nhóm Facebook #WAD2431: https://www.facebook.com/share/p/1CMw4DGxHP/ (ngày 5/11/2026). Nguyên văn và mã A1–A5, B1–B3, C1–C13: `docs/pa4/po-decisions.md`.
-- **PA#3** ("bài 1", câu 1–10): nguyên văn ở `docs/pa3/po-decisions.md`; link bài đăng chưa được ghi trong file đó (xem mục 10).
+- **PA#4** — bài "GradStudio - Giải đáp thắc mắc về dự án" trên nhóm Facebook #WAD2431: https://www.facebook.com/share/p/1CMw4DGxHP/ (ngày 5/11/2026). Nguyên văn và mã A1–A5, B1–B3, C1–C13: `docs/PA4/po-decisions.md`.
+- **PA#3** ("bài 1", câu 1–10) — bài "GradStudio - Giải đáp thắc mắc về dự án" trên nhóm Facebook #WAD2431: https://www.facebook.com/share/p/1CMw4DGxHP/ (ngày 5/11/2026). Nguyên văn: `docs/PA3/po-decisions.md`.
 
 | PO | Đã quyết | Server làm ở |
 |---|---|---|
@@ -843,7 +843,7 @@ Front end: `<img src>` không gửi được header `Authorization`, nên client
 | A3 | Từ chối giờ: hội thoại `Đang tư vấn`, đề xuất tiếp không giới hạn | `services/proposals.js` |
 | A4 | Gói tự đặt; giá do server tính | `scripts/seed.js`, `services/bookings.js` |
 | A5, B2, C6 | Tin của khách nối vào hội thoại nào | `services/conversations.js` `targetConversation` |
-| B1 | Số người Kỷ yếu lớp | không áp dụng: nhóm giữ gói trọn gói (ghi chú cuối `docs/pa4/po-decisions.md`) |
+| B1 | Số người Kỷ yếu lớp | không áp dụng: nhóm giữ gói trọn gói (ghi chú cuối `docs/PA4/po-decisions.md`) |
 | B3 | Đề xuất mới thay đề xuất cũ | `db/proposals.js` `supersedeOpenProposals` |
 | C1 | Đổi giờ booking đã có cọc → `Đã đặt lịch` bằng cọc đã nhận | `services/bookings.js` `rescheduleBooking`, `services/hold.js` |
 | C2, C3 | Mỗi lần thanh toán có hạn = hạn gửi cổng; đang thanh toán thì không hủy, không đổi giờ | `services/bookings.js` `refuseWhilePaying`, `services/payments.js` |
@@ -880,7 +880,7 @@ Front end: `<img src>` không gửi được header `Authorization`, nên client
 | `requireAuth` đọc lại tài khoản mỗi request; vai trò lệch CSDL → 401; trường lạ (`role`) bị bỏ qua | vai trò chỉ tin từ token đã kiểm và CSDL | `middleware/auth.js`; AI-LOG Prompt 10, 30 |
 | Không CORS mặc định; `CORS_ORIGIN` đúng một origin, sai dạng → dừng; không `Allow-Credentials` | front end gọi qua proxy Vite; token trong header | `app.js`, `config.js`; AI-LOG Prompt 32 |
 | Khoá theo ngày (`pg_advisory_xact_lock`) khi giữ chỗ và đổi giờ | hai lần cọc song song cùng giờ | `db/schedule.js`; AI-LOG Prompt 22 |
-| Gói Kỷ yếu lớp giá trọn gói, không có trường số người | B1 để nhóm tự chọn | ghi chú cuối `docs/pa4/po-decisions.md`; `FRONTEND.md` mục 5 |
+| Gói Kỷ yếu lớp giá trọn gói, không có trường số người | B1 để nhóm tự chọn | ghi chú cuối `docs/PA4/po-decisions.md`; `FRONTEND.md` mục 5 |
 
 ## 10. Not done
 
@@ -889,6 +889,5 @@ Front end: `<img src>` không gửi được header `Authorization`, nên client
 - **Chưa bấm thử trên giao diện:** cọc thành công nhưng giờ đã bị chiếm (PA#3 #8, C1) và kết quả VNPay đến sau hạn; server có test (`r4-r8-payments.test.js` "R4 slot taken in the meantime"), trang kết quả hiện đúng `message`/`reason` (`FRONTEND.md` mục 7).
 - **Nhắc lịch không tự chạy:** không có bộ lập lịch; phải chạy `npm run reminders`.
 - **Hợp đồng không có tham số tìm kiếm, lọc, sắp xếp** (chỉ `date` của `GET /api/schedule`), nên không có danh sách cột cho phép; S1 được kiểm bằng tham số lạ bị bỏ qua ("S1 sweep").
-- **Link bài PO PA#3** chưa có trong `docs/pa3/po-decisions.md` (còn chỗ trống `<dán link…>`).
 - **Lịch sử commit:** hai commit code R1 (`542d693`) và R2 (`1e8e83d`) mang tiêu đề "CONV: booking requests accept any valid start time…", không nói đúng nội dung; test S2 cho bí mật VNPay vào cùng commit với code (`fab960f`). Xem 5.5.
 - Không làm (PO cho là không bắt buộc): khoá/mở khoá Admin (PA#3 #1), gửi lại nhắc `Gửi lỗi` (C13).
