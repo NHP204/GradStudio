@@ -1,8 +1,8 @@
 # Quyết định của product owner — GradStudio
 
 Nguồn: bài đăng "GradStudio — questions for the product owners" trên nhóm Facebook #WAD2431
-Link: <dán link bài đăng hoặc link từng bình luận>
-Ngày trả lời: <dd/mm/2026>
+Link: <[GradStudio - Giải đáp thắc mắc về dự án](https://www.facebook.com/share/p/1CMw4DGxHP/)>
+Ngày: <5/11/2026>
 
 Nguyên văn câu trả lời của product owner. Các mã R1–R9 là luật nghiệp vụ trong rubric PA#4.
 
