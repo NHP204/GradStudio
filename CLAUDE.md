@@ -40,6 +40,8 @@
   đặt vào file .js riêng như client/src/format.js, client/src/auth/context.js.
 - Không chạy trình định dạng trên AI-LOG.md, brief.md; không sửa mục AI-LOG cũ (kể cả chỗ trống) — đính chính là mục mới
   có ngày ở cuối file.
+- Không git commit, push, tag (tôi làm); không gửi email qua SMTP nào ngoài localhost:1025 (Mailpit); không gọi VNPay
+  ngoài sandbox (sandbox.vnpayment.vn), chỉ thẻ test.
 
 ## Server (PA#4)
 - server/: Express; PostgreSQL qua gói pg, chỉ tìm CSDL qua DATABASE_URL; zod để kiểm dữ liệu vào;
