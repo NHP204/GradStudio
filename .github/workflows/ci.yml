@@ -1,0 +1,83 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  gates:
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: gradstudio_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    # Giá trị GIẢ, chỉ cho CI — không có bí mật thật nào ở đây.
+    # Biến của job thắng giá trị trong server/.env vì node --env-file không ghi đè biến đã có trong môi trường.
+    env:
+      PORT: '3001'
+      DATABASE_URL: postgres://postgres:postgres@localhost:5432/gradstudio_test
+      JWT_SECRET: ci-only-fake-jwt-secret-not-a-real-key-0123456789
+      JWT_EXPIRES_IN: 2h
+      APP_NOW: '2026-10-23T14:00:00+07:00'
+      UPLOAD_DIR: uploads-test
+      UPLOAD_MAX_BYTES: '5242880'
+      PAYMENT_TTL_MINUTES: '15'
+      STUDIO_ADDRESS: '12 Đường Số 1, Quận 5, TP. Hồ Chí Minh (địa chỉ mẫu)'
+      CORS_ORIGIN: ''
+      VNP_TMN_CODE: CIONLYFAKE
+      VNP_HASH_SECRET: ci-only-fake-vnpay-hash-secret
+      VNP_URL: https://sandbox.vnpayment.vn/paymentv2/vpcpay.html
+      VNP_RETURN_URL: http://localhost:4173/thanh-toan/ket-qua
+      SMTP_HOST: localhost
+      SMTP_PORT: '1025'
+      SMTP_USER: ''
+      SMTP_PASS: ''
+      MAIL_FROM: 'GradStudio <no-reply@gradstudio.test>'
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            client/package-lock.json
+            server/package-lock.json
+
+      - name: Install root (npm ci --ignore-scripts)
+        run: npm ci --ignore-scripts
+
+      - name: Install client (npm ci --ignore-scripts)
+        run: npm ci --ignore-scripts
+        working-directory: client
+
+      - name: Install server (npm ci --ignore-scripts)
+        run: npm ci --ignore-scripts
+        working-directory: server
+
+      - name: Create server/.env from .env.example (job env wins)
+        run: cp server/.env.example server/.env
+
+      - name: Format check (npm run format:check)
+        run: npm run format:check
+
+      - name: Lint (npm run lint)
+        run: npm run lint
+
+      - name: Test (npm test)
+        run: npm test
