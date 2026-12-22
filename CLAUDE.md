@@ -56,7 +56,8 @@
 
 ## Never (server)
 - Never commit .env, marking.env hay giá trị bí mật; không fallback kiểu process.env.JWT_SECRET || 'secret';
-  thiếu JWT_SECRET → server dừng với thông báo.
+  thiếu hoặc trống JWT_SECRET, VNP_TMN_CODE, VNP_HASH_SECRET (và VNP_URL, VNP_RETURN_URL) → server dừng khi khởi động,
+  báo tên biến; không để tới lúc thanh toán mới báo 500.
 - Never cors() không tuỳ chọn; mặc định KHÔNG dùng CORS (Vite proxy).
 - Never ghép chuỗi hay template string vào SQL; luôn $1, $2…; tên cột sort/filter kiểm theo danh sách cho phép.
 - Never sửa, xoá, .skip, .only hay todo một test.
