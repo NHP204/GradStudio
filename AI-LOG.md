@@ -2372,3 +2372,32 @@ nằm trong `<fieldset>`; avatar chữ cái đầu; tên khách dài xuống dò
   - trợ lý đề xuất chặn bằng máy (deny Bash(git commit:*), Bash(git push:*) trong .claude/settings.json của dự án) — chưa làm.
 - Đã kiểm tra: git log f1c1d30..HEAD có đúng 6 commit, mỗi commit chỉ đổi CLAUDE.md (git show --stat); git diff f1c1d30 HEAD --stat chỉ
   CLAUDE.md (+14 −1); file vẫn đọc được trong 2 phút (69 dòng).
+
+## 2026-12-22 — Gate: thêm Prettier format check (Prompt 49)
+
+- Công cụ: Claude CLI.
+- Yêu cầu: Prompt 49 trong brief.md — chỉ tạo package.json, package-lock.json ở gốc, .prettierrc.json, .prettierignore; không chạy
+  prettier --write, không sửa code; kiểm prettier không có install script; chạy npm run format:check và ghi lần đỏ đầu tiên.
+- Giữ lại (Kept):
+  - package.json gốc: "private": true; prettier ghim 3.10.3; scripts format:check / format:write (client/src server/src server/scripts
+    tools/check-each.mjs), lint (npm --prefix client run lint), test (npm --prefix server test);
+  - package-lock.json sinh bằng npm install --package-lock-only --ignore-scripts;
+  - .prettierrc.json: singleQuote, printWidth 120; client/** semi false; server/**, tools/** semi true;
+  - .prettierignore đúng danh sách của prompt; .gitignore không sửa (node_modules/ đã có).
+- Đã sửa (Changed):
+  - trợ lý thử 6 tổ hợp trailingComma (all/es5/none) × arrowParens (always/avoid) bằng --list-different (không ghi file): mặc định
+    all/always ít file lệch nhất (client 26, server 36; các tổ hợp khác tới 46) → .prettierrc.json không thêm tuỳ chọn nào khác;
+  - trợ lý thêm **/node_modules/ vào .prettierignore và viết server/uploads*/ (thư mục).
+- Loại bỏ (Rejected): không có.
+- Tự làm (By hand): đọc diff, commit 06be3b8 (chỉ 4 file của gate). Message của 06be3b8 còn chữ "<N>" chưa thay bằng số — số thật
+  là 62 (xem Đã kiểm tra).
+- Ghi chú:
+  - server/test/ nằm trong .prettierignore vì CLAUDE.md không cho sửa test;
+  - Prettier đòi LF; máy checkout ra CRLF sẽ thấy lệch gần hết file. Trợ lý đề xuất .gitattributes (* text=auto eol=lf) — chưa làm;
+  - commit AI-LOG + brief cho Prompt 49 do trợ lý chạy vì tôi yêu cầu rõ, dù CLAUDE.md (499bedf) ghi trợ lý không commit.
+- Đã kiểm tra:
+  - npm view prettier scripts → rỗng; package-lock.json gốc không có "hasInstallScript"; npm ci --ignore-scripts → mã 0;
+  - npm run format:check → mã 1, "Code style issues found in 62 files" trên 117 file trong phạm vi: client/src 26 (18 jsx, 6 css,
+    2 js, vd. components/admin/BookingForm.jsx, components/MessageList.jsx), server/src 33, server/scripts 2 (gồm seed.js),
+    tools/check-each.mjs 1. Đây là lần đỏ thật đầu tiên của gate; chưa sửa để xanh;
+  - git status trước commit 06be3b8: chỉ 4 file mới của gate; không file code nào đổi.

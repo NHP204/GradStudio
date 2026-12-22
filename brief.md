@@ -1328,3 +1328,22 @@ CHỈ sửa CLAUDE.md. Làm TỪNG luật dưới đây, mỗi luật xong thì 
 6. Never (server): thiếu biến bí mật nào (JWT_SECRET, VNP_TMN_CODE, VNP_HASH_SECRET) thì server phải dừng (sự cố I, fab960f).
 Giữ file ngắn (đọc được trong 2 phút). Không thêm luật chung chung.
 ````
+
+## Prompt 49 — Gate: thêm Prettier format check
+````text
+CHỈ tạo/sửa: package.json ở gốc (mới), package-lock.json ở gốc, .prettierrc.json, .prettierignore, .gitignore (nếu cần cho node_modules gốc).
+KHÔNG chạy prettier --write. KHÔNG sửa code nào.
+1. package.json gốc: "private": true; devDependencies: prettier (ghim đúng phiên bản); scripts:
+   - "format:check": "prettier --check client/src server/src server/scripts tools/check-each.mjs"
+   - "format:write": cùng phạm vi với --write
+   - "lint": "npm --prefix client run lint"   (server thêm sau)
+   - "test": "npm --prefix server test"
+2. .prettierrc.json: singleQuote true, printWidth 120; overrides cho client/** semi false, server/** và tools/** semi true — chọn để khớp phong cách
+   hiện có, ít thay đổi nhất. .prettierignore: client/dist, **/package-lock.json, docs/, mock/, *.md, *.html, css/, server/test/,
+   tools/contract-check.mjs, server/uploads*.
+3. Kiểm gói không có install script: npm view prettier scripts; tìm "hasInstallScript" trong package-lock.json gốc → không có.
+4. Ở gốc: npm ci --ignore-scripts; npm run format:check → ghi lại mã thoát và SỐ file bị báo (đây là lần đỏ thật đầu tiên). Không sửa để xanh.
+TỰ KIỂM: git diff --stat / git status chỉ các file ở mục "CHỈ"; không file code nào đổi. Không commit.
+BÁO CÁO: lệnh → mã thoát, số file chưa đúng định dạng (vài tên file ví dụ); message commit đề xuất "Gate: add Prettier format check (red: <N> files
+not yet formatted)".
+````
