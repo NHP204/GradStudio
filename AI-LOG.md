@@ -2337,3 +2337,38 @@ nằm trong `<fieldset>`; avatar chữ cái đầu; tên khách dài xuống dò
 - Đã kiểm tra: script so byte — phần đầu file đến hết phần PA#3 bằng đúng `git show pa3-submitted:AI-LOG.md`, trong đó phần PA#2
   bằng đúng `git show pa2-submitted:AI-LOG.md`; phần PA#4 so với HEAD chỉ khác 15 dòng tiêu đề (2 dấu cách đầu dòng), dòng
   "## PA#4" và mục này; git diff --stat chỉ AI-LOG.md (ngoài brief.md đã sửa sẵn từ trước, không đụng).
+
+## 2026-12-22 — Luật mới cho CLAUDE.md rút từ sự cố, mỗi luật một commit (Prompt 48)
+
+- Công cụ: Claude CLI.
+- Yêu cầu: Prompt 48 trong brief.md — thêm 6 luật vào CLAUDE.md, mỗi luật 1–2 dòng, cụ thể cho GradStudio; làm từng luật, dừng sau mỗi luật
+  để tôi đọc diff và commit riêng.
+- Giữ lại (Kept): 6 luật, mỗi luật một commit:
+  - a87c2d1 — mục "Lệnh" ở đầu file: format:check, lint, test (trùng với HARNESS.md);
+  - 595e6c2 — Never: không export hằng/hàm/hook khác component từ file .jsx có component (sự cố A: luật react-refresh/only-export-components
+    của ESLint bắt lặp lại ở Prompt 10, 14, 15, 34 — ee0db5c, 549c440, bfbc026, fefaebb);
+  - 7e8d209 — Never (server): chỉ chạy test với --env-file=.env.test; không npm test (đọc .env), không --env-file=.env --env-file=.env.test;
+    không chạy seed hay test trên CSDL app, seed CSDL app là việc của tôi (sự cố G: Prompt 17–28c test chạy nhầm trên CSDL app; 0a01db2);
+  - 1f385d7 — Never: không chạy trình định dạng trên AI-LOG.md, brief.md; không sửa mục AI-LOG cũ (kể cả chỗ trống), đính chính là mục
+    mới có ngày ở cuối file (sự cố H: 720a415, khôi phục ở f1c1d30);
+  - 499bedf — Never: không git commit, push, tag; không gửi email qua SMTP ngoài localhost:1025 (Mailpit); không gọi VNPay ngoài sandbox
+    (sandbox.vnpayment.vn), chỉ thẻ test (cổng người);
+  - f92d568 — Never (server): thiếu hoặc trống JWT_SECRET, VNP_TMN_CODE, VNP_HASH_SECRET (và VNP_URL, VNP_RETURN_URL) thì server dừng
+    khi khởi động, báo tên biến (sự cố I: fab960f).
+- Đã sửa (Changed): trợ lý viết khác yêu cầu ở vài chỗ, tôi đồng ý và commit nguyên văn:
+  - luật 1: chưa có script ở gốc repo nên ghi lệnh hiện tại theo thư mục (lint `cd client && npm run lint`; test `cd server && node
+    --env-file=.env.test …`), đánh dấu format:check "chưa có" và "sẽ đổi thành npm run … từ gốc"; thêm lệnh hợp đồng `node tools/check-each.mjs`
+    (ngoài yêu cầu, là gate bắt sự cố B);
+  - luật 2: thêm "hook" (Prompt 10: AuthContext.jsx export cả hook) và hai file .js có thật để đặt code (format.js, auth/context.js);
+  - luật 3: nêu rõ hai cách đã chạy nhầm trên CSDL app (npm test; --env-file=.env --env-file=.env.test);
+  - luật 4: "không chạy trình định dạng" thay cho "không định dạng lại" để gồm cả Prettier sắp thêm; thêm "kể cả chỗ trống";
+  - luật 6: sửa dòng JWT_SECRET có sẵn trong Never (server) thay vì thêm dòng trùng ý; thêm VNP_URL, VNP_RETURN_URL vì config.js bắt buộc cả
+    hai (đối chiếu server/src/config.js: required() dừng khi biến thiếu hoặc chỉ có khoảng trắng).
+- Loại bỏ (Rejected): không có.
+- Tự làm (By hand): chọn 6 luật từ danh sách sự cố của Prompt 46; đọc diff từng luật; tự commit 6 lần (chưa push — repo chưa có remote).
+- Ghi chú:
+  - lúc commit luật 1 chưa có script gốc: mục "Lệnh" ghi lệnh theo thư mục và ghi rõ sẽ đổi khi thêm script gốc.
+  - commit f1c1d30 (brief + AI-LOG, Prompt 47) do trợ lý chạy theo yêu cầu của tôi, trước luật không commit ở 499bedf.
+  - trợ lý đề xuất chặn bằng máy (deny Bash(git commit:*), Bash(git push:*) trong .claude/settings.json của dự án) — chưa làm.
+- Đã kiểm tra: git log f1c1d30..HEAD có đúng 6 commit, mỗi commit chỉ đổi CLAUDE.md (git show --stat); git diff f1c1d30 HEAD --stat chỉ
+  CLAUDE.md (+14 −1); file vẫn đọc được trong 2 phút (69 dòng).

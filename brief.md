@@ -1313,3 +1313,18 @@ Không commit.
 TỰ KIỂM: phần PA#2 khớp từng byte với pa2-submitted, phần PA#3 khớp với pa3-submitted (so bằng script, báo kết quả); phần PA#4 chỉ khác bản HEAD
 ở khoảng trắng đầu dòng tiêu đề, cấp tiêu đề và mục mới (git diff -w); git diff --stat chỉ AI-LOG.md. Không commit. Báo ngắn.
 ````
+
+## Prompt 48 — Rules: luật mới rút từ sự cố, mỗi luật một commit
+````text
+CHỈ sửa CLAUDE.md. Làm TỪNG luật dưới đây, mỗi luật xong thì DỪNG, in git diff CLAUDE.md và message commit đề xuất
+("Rules: <luật> (incident <X>: <commit>)"), chờ tôi commit và gõ "tiếp". Mỗi luật 1–2 dòng, cụ thể cho GradStudio, đặt đúng mục.
+1. Mục mới "Lệnh" (đặt đầu file): format:check, lint, test, chạy từ gốc repo — chính xác như sẽ ghi trong HARNESS.md (nếu script gốc chưa có
+   thì ghi lệnh hiện tại theo thư mục và đánh dấu sẽ cập nhật).
+2. Never: không export hằng/hàm khác component từ file .jsx có component (sự cố A — react-refresh/only-export-components, lặp ở Prompt 10, 14,
+   15, 34).
+3. Never: chỉ chạy test với --env-file=.env.test; không chạy npm run seed hay test trên CSDL app (sự cố G; seed xoá schema).
+4. Never: không định dạng lại AI-LOG.md, brief.md; không sửa mục AI-LOG cũ — đính chính là dòng mới có ngày (sự cố H, 720a415).
+5. Never: không commit, push, tag, không gửi email qua SMTP ngoài localhost:1025, không gọi VNPay ngoài sandbox (cổng người).
+6. Never (server): thiếu biến bí mật nào (JWT_SECRET, VNP_TMN_CODE, VNP_HASH_SECRET) thì server phải dừng (sự cố I, fab960f).
+Giữ file ngắn (đọc được trong 2 phút). Không thêm luật chung chung.
+````
