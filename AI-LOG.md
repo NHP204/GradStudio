@@ -2401,3 +2401,31 @@ nằm trong `<fieldset>`; avatar chữ cái đầu; tên khách dài xuống dò
     2 js, vd. components/admin/BookingForm.jsx, components/MessageList.jsx), server/src 33, server/scripts 2 (gồm seed.js),
     tools/check-each.mjs 1. Đây là lần đỏ thật đầu tiên của gate; chưa sửa để xanh;
   - git status trước commit 06be3b8: chỉ 4 file mới của gate; không file code nào đổi.
+
+## 2026-12-22 — Gate: CI chạy format check, lint, test trên mỗi lần push (Prompt 50)
+
+- Công cụ: Claude CLI.
+- Yêu cầu: Prompt 50 trong brief.md — chỉ tạo .github/workflows/ci.yml: on push và pull_request; PostgreSQL 17 làm service; biến môi
+  trường giả; npm ci --ignore-scripts ở gốc, client/, server/; cp server/.env.example server/.env; rồi đúng các lệnh từ gốc
+  npm run format:check, npm run lint, npm test, mỗi lệnh một step; không continue-on-error, không || true.
+- Giữ lại (Kept):
+  - job gates trên ubuntu-latest; service postgres:17 (POSTGRES_DB=gradstudio_test, cổng 5432, health check pg_isready);
+  - setup-node 22, cache npm theo cả ba package-lock.json; 3 step npm ci --ignore-scripts; step tạo server/.env; 3 step gate;
+  - env của job, đều là giá trị giả: DATABASE_URL tới service postgres, JWT_SECRET "ci-only-fake-…" (49 ký tự), VNP_TMN_CODE,
+    VNP_HASH_SECRET giả, VNP_URL sandbox, VNP_RETURN_URL http://localhost:4173/thanh-toan/ket-qua, UPLOAD_DIR=uploads-test,
+    SMTP localhost:1025; APP_NOW, MAIL_FROM, PORT, JWT_EXPIRES_IN, UPLOAD_MAX_BYTES, PAYMENT_TTL_MINUTES như .env.example.
+- Đã sửa (Changed): trợ lý đặt thêm, ngoài danh sách của prompt:
+  - STUDIO_ADDRESS như .env.example, vì r9-reminders.test.js kiểm APP_NOW và STUDIO_ADDRESS đúng giá trị của .env.example;
+  - CORS_ORIGIN rỗng, vì test S3 cần app mặc định không có header CORS; SMTP_USER, SMTP_PASS rỗng.
+- Loại bỏ (Rejected): thêm `if: ${{ !cancelled() }}` cho step Lint và Test để cả ba gate cùng báo khi format đỏ (trợ lý đề xuất, ngoài
+  yêu cầu) — chưa làm.
+- Tự làm (By hand): commit e7cf8c5 (chỉ .github/workflows/ci.yml, message "CI: run format check, lint and tests on every push"); tạo repo
+  GitHub, thêm remote origin, push master.
+- Ghi chú:
+  - hai test S2 tự chạy src/index.js với {...process.env}, không --env-file, nên trong CI thấy đúng biến của job;
+  - lần chạy Actions đầu tiên (run 51089344356, commit e7cf8c5, 2026-12-22) đỏ đúng như dự kiến: step "Format check (npm run
+    format:check)" failure vì 62 file chưa định dạng (Prompt 49); step Lint và Test bị bỏ qua (skipped) nên lần này chưa biết test
+    có xanh trên CI không.
+- Đã kiểm tra: parse ci.yml bằng gói yaml (cài tạm ngoài repo) — hợp lệ, on push và pull_request, 9 step đúng tên; config.js đọc 19
+  biến, env của job có đủ 19, không thiếu, không thừa; không có continue-on-error hay || true; trạng thái run và từng step đọc từ
+  GitHub API (actions/runs, jobs).

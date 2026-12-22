@@ -1347,3 +1347,20 @@ TỰ KIỂM: git diff --stat / git status chỉ các file ở mục "CHỈ"; kh�
 BÁO CÁO: lệnh → mã thoát, số file chưa đúng định dạng (vài tên file ví dụ); message commit đề xuất "Gate: add Prettier format check (red: <N> files
 not yet formatted)".
 ````
+
+## Prompt 50 — Gate: CI chạy format check, lint, test trên mỗi lần push
+````text
+CHỈ tạo .github/workflows/ci.yml. KHÔNG sửa code, test, cấu hình khác.
+Workflow "CI": on push và pull_request; một job ubuntu-latest:
+- services.postgres: image postgres:17, POSTGRES_PASSWORD=postgres, POSTGRES_DB=gradstudio_test, cổng 5432, health check pg_isready.
+- env (giá trị GIẢ, không bí mật thật): DATABASE_URL=postgres://postgres:postgres@localhost:5432/gradstudio_test, JWT_SECRET (chuỗi giả ≥ 32 ký
+  tự, ghi rõ "ci-only"), VNP_TMN_CODE, VNP_HASH_SECRET giả, VNP_URL sandbox, VNP_RETURN_URL http://localhost:4173/thanh-toan/ket-qua, APP_NOW
+  như .env.example, UPLOAD_DIR=uploads-test, SMTP_HOST=localhost, SMTP_PORT=1025, MAIL_FROM như .env.example, và mọi biến bắt buộc khác của
+  config.js.
+- steps: checkout; setup-node 22 có cache npm (cache-dependency-path cả ba package-lock); npm ci --ignore-scripts ở gốc, client/, server/;
+  cp server/.env.example server/.env (script test cần file; biến của job thắng vì --env-file không ghi đè biến có sẵn); rồi ĐÚNG các lệnh
+  từ gốc: npm run format:check; npm run lint; npm test. Mỗi lệnh một step có tên.
+Không dùng continue-on-error, không || true — mọi step phải có thể đỏ.
+TỰ KIỂM: kiểm cú pháp YAML (đọc lại, hoặc npx --yes yaml-lint nếu có mạng); liệt kê biến config.js đọc và đối chiếu đủ trong env. Không commit,
+không push. Báo: file, các step, biến đã đặt; message commit đề xuất.
+````
