@@ -1,0 +1,13 @@
+{
+  "name": "gradstudio",
+  "private": true,
+  "scripts": {
+    "format:check": "prettier --check client/src server/src server/scripts tools/check-each.mjs",
+    "format:write": "prettier --write client/src server/src server/scripts tools/check-each.mjs",
+    "lint": "npm --prefix client run lint",
+    "test": "npm --prefix server test"
+  },
+  "devDependencies": {
+    "prettier": "3.10.3"
+  }
+}

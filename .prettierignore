@@ -1,0 +1,11 @@
+client/dist/
+**/node_modules/
+**/package-lock.json
+docs/
+mock/
+*.md
+*.html
+css/
+server/test/
+tools/contract-check.mjs
+server/uploads*/

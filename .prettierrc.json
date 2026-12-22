@@ -1,0 +1,8 @@
+{
+  "singleQuote": true,
+  "printWidth": 120,
+  "overrides": [
+    { "files": "client/**", "options": { "semi": false } },
+    { "files": ["server/**", "tools/**"], "options": { "semi": true } }
+  ]
+}
