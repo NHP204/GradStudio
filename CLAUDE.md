@@ -36,6 +36,8 @@
 - Không width cố định cho khối bố cục, không overflow-x: hidden, không !important.
 - Không ô nhập giá trong form booking (giá do máy chủ tính).
 - Không đọc trọn docs/PA4/rubric.pdf; tìm (grep) hoặc chỉ đọc đúng phần cần.
+- Không export hằng/hàm/hook khác component từ file .jsx có component (ESLint react-refresh/only-export-components);
+  đặt vào file .js riêng như client/src/format.js, client/src/auth/context.js.
 
 ## Server (PA#4)
 - server/: Express; PostgreSQL qua gói pg, chỉ tìm CSDL qua DATABASE_URL; zod để kiểm dữ liệu vào;
