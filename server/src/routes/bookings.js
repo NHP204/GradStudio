@@ -6,9 +6,14 @@ import { cancelBooking, createBooking, getBookingFor, listBookings, rescheduleBo
 
 const router = Router();
 
-router.post('/bookings', requireAuth, requireRoleWithMessage(['admin'], 'Chỉ Admin được tạo booking.'), async (req, res) => {
-  res.status(201).json(await createBooking(req.user, req.body));
-});
+router.post(
+  '/bookings',
+  requireAuth,
+  requireRoleWithMessage(['admin'], 'Chỉ Admin được tạo booking.'),
+  async (req, res) => {
+    res.status(201).json(await createBooking(req.user, req.body));
+  },
+);
 
 router.get('/bookings', requireAuth, requireRole('customer', 'admin'), async (req, res) => {
   res.json({ bookings: await listBookings(req.user) });

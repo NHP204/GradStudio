@@ -44,7 +44,11 @@ const openingHours = z
 const HOURS_MESSAGE = 'Nhập số giờ từ 1 đến 168.';
 const settingsBody = z.object({
   openingHours,
-  reminderHoursBefore: z.number({ error: HOURS_MESSAGE }).int(HOURS_MESSAGE).min(1, HOURS_MESSAGE).max(168, HOURS_MESSAGE),
+  reminderHoursBefore: z
+    .number({ error: HOURS_MESSAGE })
+    .int(HOURS_MESSAGE)
+    .min(1, HOURS_MESSAGE)
+    .max(168, HOURS_MESSAGE),
 });
 
 const onlySuperadmin = requireRoleWithMessage(['superadmin'], 'Chỉ Superadmin xem và đổi cài đặt hệ thống.');

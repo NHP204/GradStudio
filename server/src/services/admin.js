@@ -36,7 +36,9 @@ export async function createAdmin({ name, email, password }) {
   } catch (err) {
     // Hai lần tạo cùng lúc: ràng buộc UNIQUE / PRIMARY KEY của CSDL quyết định.
     if (err?.code === UNIQUE_VIOLATION) {
-      throw err.constraint === 'users_email_key' ? emailTaken(email) : conflict(`Đã có tài khoản mã ${id}, hãy dùng email khác.`);
+      throw err.constraint === 'users_email_key'
+        ? emailTaken(email)
+        : conflict(`Đã có tài khoản mã ${id}, hãy dùng email khác.`);
     }
     throw err;
   }

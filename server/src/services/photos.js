@@ -13,8 +13,17 @@ import config, { realNow } from '../config.js';
 import { query, transaction } from '../db/pool.js';
 import { bookingExists, findVisibleBooking, getBooking, lockBooking, setBookingStatus } from '../db/bookings.js';
 import {
-  completeConversation, editJobStatus, findBookingPhoto, galleryInfo, insertPhoto, listPhotos, listSelection, lockGallery,
-  photoIdsOfBooking, replaceSelection, setFinalLink,
+  completeConversation,
+  editJobStatus,
+  findBookingPhoto,
+  galleryInfo,
+  insertPhoto,
+  listPhotos,
+  listSelection,
+  lockGallery,
+  photoIdsOfBooking,
+  replaceSelection,
+  setFinalLink,
 } from '../db/photos.js';
 import { conflict, forbidden, notFound, validationError } from '../errors.js';
 import { toStudioIso } from '../time.js';
@@ -59,7 +68,11 @@ export async function checkUploadAccess(staff, code) {
   await visibleBooking(db, staff, code, 'Bạn không được giao trong booking này.');
 }
 
-const altSchema = z.string({ error: 'Mô tả ảnh phải là chuỗi.' }).trim().max(200, 'Mô tả ảnh tối đa 200 ký tự.').optional();
+const altSchema = z
+  .string({ error: 'Mô tả ảnh phải là chuỗi.' })
+  .trim()
+  .max(200, 'Mô tả ảnh tối đa 200 ký tự.')
+  .optional();
 
 /**
  * POST /api/bookings/:code/photos — file đã được multer đọc vào bộ nhớ (giới hạn UPLOAD_MAX_BYTES).
@@ -91,8 +104,15 @@ export async function uploadPhoto(staff, code, file, body) {
     try {
       const photo = { id, alt: alt.data ?? `Ảnh xem trước ${id}` };
       await insertPhoto(tx, {
-        bookingCode: code, id, seq, fileName, mime: type.mime, sizeBytes: file.buffer.length, alt: photo.alt,
-        uploadedBy: staff.id, now: realNow(),
+        bookingCode: code,
+        id,
+        seq,
+        fileName,
+        mime: type.mime,
+        sizeBytes: file.buffer.length,
+        alt: photo.alt,
+        uploadedBy: staff.id,
+        now: realNow(),
       });
       return { photo: photoView(code, photo) };
     } catch (err) {
@@ -108,7 +128,9 @@ export async function uploadPhoto(staff, code, file, body) {
 export async function galleryFor(user, code) {
   await visibleBooking(db, user, code, 'Bạn không có quyền xem ảnh của booking này.');
   const [info, photos, selected] = await Promise.all([
-    galleryInfo(db, code), listPhotos(db, code), listSelection(db, code),
+    galleryInfo(db, code),
+    listPhotos(db, code),
+    listSelection(db, code),
   ]);
   return { limit: info.limit, selected, locked: info.locked, photos: photos.map((p) => photoView(code, p)) };
 }
@@ -215,7 +237,11 @@ export async function receivePhotos(customer, code) {
     const conversation = await completeConversation(tx, current.conversationId);
     return {
       booking: current,
-      conversation: { id: conversation.id, status: conversation.status, updatedAt: toStudioIso(conversation.updatedAt) },
+      conversation: {
+        id: conversation.id,
+        status: conversation.status,
+        updatedAt: toStudioIso(conversation.updatedAt),
+      },
     };
   });
 }

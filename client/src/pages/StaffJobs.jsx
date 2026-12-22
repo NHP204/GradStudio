@@ -44,14 +44,16 @@ function useJobBookings(jobs) {
   useEffect(() => {
     if (!key) return undefined
     let alive = true
-    Promise.allSettled(key.split(',').map((c) => apiFetch(`/api/bookings/${encodeURIComponent(c)}`))).then((results) => {
-      if (!alive) return
-      const byCode = {}
-      results.forEach((r) => {
-        if (r.status === 'fulfilled' && r.value?.booking) byCode[r.value.booking.code] = r.value.booking
-      })
-      setState({ key, byCode })
-    })
+    Promise.allSettled(key.split(',').map((c) => apiFetch(`/api/bookings/${encodeURIComponent(c)}`))).then(
+      (results) => {
+        if (!alive) return
+        const byCode = {}
+        results.forEach((r) => {
+          if (r.status === 'fulfilled' && r.value?.booking) byCode[r.value.booking.code] = r.value.booking
+        })
+        setState({ key, byCode })
+      },
+    )
     return () => {
       alive = false
     }
@@ -96,7 +98,9 @@ function groupByDate(jobs) {
     .sort(([a], [b]) => (a === '' ? 1 : b === '' ? -1 : a.localeCompare(b)))
     .map(([date, list]) => [
       date,
-      [...list].sort((x, y) => (x.start || '99:99').localeCompare(y.start || '99:99') || x.bookingCode.localeCompare(y.bookingCode)),
+      [...list].sort(
+        (x, y) => (x.start || '99:99').localeCompare(y.start || '99:99') || x.bookingCode.localeCompare(y.bookingCode),
+      ),
     ])
 }
 
@@ -231,14 +235,12 @@ function JobCard({ job, lock, onSaved }) {
               setNotice('')
             }}
             aria-invalid={error ? 'true' : undefined}
-            aria-describedby={[error && errorId, (lockAll || lock.start) && lockId].filter(Boolean).join(' ') || undefined}
+            aria-describedby={
+              [error && errorId, (lockAll || lock.start) && lockId].filter(Boolean).join(' ') || undefined
+            }
           >
             {JOB_STATUSES.map((s) => (
-              <option
-                key={s}
-                value={s}
-                disabled={Boolean(lock.start) && s !== 'Chưa bắt đầu' && s !== job.status}
-              >
+              <option key={s} value={s} disabled={Boolean(lock.start) && s !== 'Chưa bắt đầu' && s !== job.status}>
                 {s}
               </option>
             ))}

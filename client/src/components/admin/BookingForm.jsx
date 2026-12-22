@@ -32,7 +32,11 @@ export default function BookingForm({ conversation, catalogue, extraNames, resou
 
   // Mặc định theo đề xuất đã đồng ý; người chỉnh ảnh mặc định là thợ chụp của đề xuất (C11, GS-1024: Tuấn).
   const defaults = {
-    shootType: shootTypes.includes(request?.shootType) ? request.shootType : shootTypes.length === 1 ? shootTypes[0] : '',
+    shootType: shootTypes.includes(request?.shootType)
+      ? request.shootType
+      : shootTypes.length === 1
+        ? shootTypes[0]
+        : '',
     editStaffId: agreed?.shoot?.staff?.id || '',
   }
   // Giá trị Admin đã đổi, theo id đề xuất (đề xuất mới → về mặc định của đề xuất đó).
@@ -151,7 +155,8 @@ export default function BookingForm({ conversation, catalogue, extraNames, resou
 
   function staffSelect(name, label, list, hint) {
     const id = `bk-${name}`
-    const describedBy = [fieldErrors[name] && `${id}-error`, hint && `${id}-hint`].filter(Boolean).join(' ') || undefined
+    const describedBy =
+      [fieldErrors[name] && `${id}-error`, hint && `${id}-hint`].filter(Boolean).join(' ') || undefined
     return (
       <div className="field">
         <label className="field__label" htmlFor={id}>
@@ -222,7 +227,9 @@ export default function BookingForm({ conversation, catalogue, extraNames, resou
         {agreed?.makeup && (
           <div>
             <dt>Makeup</dt>
-            <dd>{agreed.makeup.start}–{agreed.makeup.end}</dd>
+            <dd>
+              {agreed.makeup.start}–{agreed.makeup.end}
+            </dd>
           </div>
         )}
         {agreed?.makeup && (

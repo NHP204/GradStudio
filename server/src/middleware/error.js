@@ -73,7 +73,10 @@ export function errorHandler(err, req, res, next) {
   }
 
   // multipart hỏng (busboy) — lỗi của request, không phải của máy chủ.
-  if (typeof err?.message === 'string' && /^(Multipart|Unexpected end of form|Malformed part header)/.test(err.message)) {
+  if (
+    typeof err?.message === 'string' &&
+    /^(Multipart|Unexpected end of form|Malformed part header)/.test(err.message)
+  ) {
     res.status(400).json(body('VALIDATION', MESSAGES.VALIDATION, { file: 'File tải lên không hợp lệ.' }));
     return;
   }

@@ -86,16 +86,16 @@ export async function claimDueReminder(tx, now) {
 
 /** Email đã gửi đi: Đã gửi, mỗi nhắc đúng một lần (R9). */
 export async function markReminderSent(tx, id, sentAt) {
-  await tx.query(
-    `UPDATE reminders SET email_status = 'Đã gửi', sent_at = $2, last_error = NULL WHERE id = $1`,
-    [id, sentAt],
-  );
+  await tx.query(`UPDATE reminders SET email_status = 'Đã gửi', sent_at = $2, last_error = NULL WHERE id = $1`, [
+    id,
+    sentAt,
+  ]);
 }
 
 /** Gửi không thành công: Gửi lỗi — trạng thái cuối, không tự gửi lại (C13). */
 export async function markReminderFailed(tx, id, error) {
-  await tx.query(
-    `UPDATE reminders SET email_status = 'Gửi lỗi', last_error = $2 WHERE id = $1`,
-    [id, String(error).slice(0, 500)],
-  );
+  await tx.query(`UPDATE reminders SET email_status = 'Gửi lỗi', last_error = $2 WHERE id = $1`, [
+    id,
+    String(error).slice(0, 500),
+  ]);
 }

@@ -78,7 +78,7 @@ export async function parseSlot(body, dbOrTx = db) {
     if (!pkg) fields.packageId = 'Chọn một gói có trong catalogue.';
   }
 
-  const room = fields.roomId ? null : rooms.find((r) => r.id === raw.roomId) ?? null;
+  const room = fields.roomId ? null : (rooms.find((r) => r.id === raw.roomId) ?? null);
   if (!fields.roomId && !room) fields.roomId = 'Chọn một phòng có thật.';
 
   let photographer = null;
@@ -136,8 +136,15 @@ function spansAt(slot, start) {
 export function windowsAt(slot, shootStart) {
   const spans = spansAt(slot, minutes(shootStart));
   return {
-    makeup: spans.makeup ? { start: toHhmm(spans.makeup.start), end: toHhmm(spans.makeup.end), staff: spans.makeup.staff } : null,
-    shoot: { start: toHhmm(spans.shoot.start), end: toHhmm(spans.shoot.end), staff: spans.shoot.staff, room: spans.shoot.room },
+    makeup: spans.makeup
+      ? { start: toHhmm(spans.makeup.start), end: toHhmm(spans.makeup.end), staff: spans.makeup.staff }
+      : null,
+    shoot: {
+      start: toHhmm(spans.shoot.start),
+      end: toHhmm(spans.shoot.end),
+      staff: spans.shoot.staff,
+      room: spans.shoot.room,
+    },
   };
 }
 
@@ -172,7 +179,9 @@ function busyReasons(spans, busy) {
     for (const b of busy.filter(matches)) {
       // Nửa mở [start, end): chạm nhau không trùng (C4).
       if (span.start < minutes(b.end) && minutes(b.start) < span.end) {
-        reasons.push(`${name} bận ${b.start}–${b.end} (${b.bookingId ?? b.label}) — trùng khung ${what} ${spanText(span)}.`);
+        reasons.push(
+          `${name} bận ${b.start}–${b.end} (${b.bookingId ?? b.label}) — trùng khung ${what} ${spanText(span)}.`,
+        );
       }
     }
   };
@@ -193,13 +202,17 @@ function busyReasons(spans, busy) {
  * @returns {Promise<{clash: boolean, reasons: string[], suggestions: object[], busy: boolean}>}
  *   busy: có ít nhất một người/phòng bận (khác với chỉ ngoài giờ mở cửa) — để chọn câu message của 409.
  */
-export async function checkSlot(slot, {
-  db: dbOrTx = db, ignoreBookingCode = null, checkOpeningHours = true, checkPeopleAndRooms = true, withSuggestions = true,
-} = {}) {
-  const [busy, opening] = await Promise.all([
-    listBusy(dbOrTx, slot.date, ignoreBookingCode),
-    getOpeningHours(dbOrTx),
-  ]);
+export async function checkSlot(
+  slot,
+  {
+    db: dbOrTx = db,
+    ignoreBookingCode = null,
+    checkOpeningHours = true,
+    checkPeopleAndRooms = true,
+    withSuggestions = true,
+  } = {},
+) {
+  const [busy, opening] = await Promise.all([listBusy(dbOrTx, slot.date, ignoreBookingCode), getOpeningHours(dbOrTx)]);
   const hours = hoursOf(opening, slot.date);
 
   const reasonsOf = (start) => {
@@ -252,14 +265,30 @@ function suggest(slot, hours, isFree) {
 /** GET /api/schedule — lịch bận của từng nhân viên và phòng, sớm nhất trước. */
 export async function scheduleOf(date) {
   const [busy, opening, staff, rooms] = await Promise.all([
-    listBusy(db, date), getOpeningHours(db), listStaff(db), listRooms(db),
+    listBusy(db, date),
+    getOpeningHours(db),
+    listStaff(db),
+    listRooms(db),
   ]);
   const byStart = (a, b) => minutes(a.start) - minutes(b.start) || minutes(a.end) - minutes(b.end);
   const view = ({ start, end, label, bookingId }) => ({ start, end, label, bookingId });
   return {
     date,
     openingHours: hoursOf(opening, date),
-    staff: staff.map((s) => ({ ...s, busy: busy.filter((b) => b.staffId === s.id).sort(byStart).map(view) })),
-    rooms: rooms.map((r) => ({ id: r.id, name: r.name, busy: busy.filter((b) => b.roomId === r.id).sort(byStart).map(view) })),
+    staff: staff.map((s) => ({
+      ...s,
+      busy: busy
+        .filter((b) => b.staffId === s.id)
+        .sort(byStart)
+        .map(view),
+    })),
+    rooms: rooms.map((r) => ({
+      id: r.id,
+      name: r.name,
+      busy: busy
+        .filter((b) => b.roomId === r.id)
+        .sort(byStart)
+        .map(view),
+    })),
   };
 }

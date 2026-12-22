@@ -5,9 +5,14 @@ import { jobsOf, updateJobStatus } from '../services/jobs.js';
 
 const router = Router();
 
-router.get('/jobs', requireAuth, requireRoleWithMessage(['staff'], 'Chỉ nhân viên xem được việc được giao.'), async (req, res) => {
-  res.json({ jobs: await jobsOf(req.user.id) });
-});
+router.get(
+  '/jobs',
+  requireAuth,
+  requireRoleWithMessage(['staff'], 'Chỉ nhân viên xem được việc được giao.'),
+  async (req, res) => {
+    res.json({ jobs: await jobsOf(req.user.id) });
+  },
+);
 
 router.patch(
   '/jobs/:id',

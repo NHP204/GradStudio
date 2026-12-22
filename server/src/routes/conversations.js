@@ -3,7 +3,12 @@
 import { Router } from 'express';
 import { requireAuth, requireRole, requireRoleWithMessage } from '../middleware/auth.js';
 import {
-  MESSAGES, listConversations, getConversation, postToConversation, postFromServicePage, postBookingRequest,
+  MESSAGES,
+  listConversations,
+  getConversation,
+  postToConversation,
+  postFromServicePage,
+  postBookingRequest,
 } from '../services/conversations.js';
 
 const router = Router();
@@ -21,9 +26,14 @@ router.post('/conversations/:id/messages', ...customerOrAdmin, async (req, res) 
   res.status(201).json(await postToConversation(req.user, req.params.id, req.body));
 });
 
-router.post('/messages', requireAuth, requireRoleWithMessage(['customer'], MESSAGES.adminUsesConversation), async (req, res) => {
-  res.status(201).json(await postFromServicePage(req.user, req.body));
-});
+router.post(
+  '/messages',
+  requireAuth,
+  requireRoleWithMessage(['customer'], MESSAGES.adminUsesConversation),
+  async (req, res) => {
+    res.status(201).json(await postFromServicePage(req.user, req.body));
+  },
+);
 
 router.post('/booking-requests', requireAuth, requireRole('customer'), async (req, res) => {
   res.status(201).json(await postBookingRequest(req.user, req.body));

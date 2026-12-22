@@ -6,7 +6,8 @@ export const HHMM = /^([01][0-9]|2[0-3]):[0-5][0-9]$/;
 export const minutes = (hhmm) => Number(hhmm.slice(0, 2)) * 60 + Number(hhmm.slice(3, 5));
 
 /** số phút từ 00:00 → 'HH:MM'. */
-export const toHhmm = (total) => `${String(Math.floor(total / 60)).padStart(2, '0')}:${String(total % 60).padStart(2, '0')}`;
+export const toHhmm = (total) =>
+  `${String(Math.floor(total / 60)).padStart(2, '0')}:${String(total % 60).padStart(2, '0')}`;
 
 /** 'YYYY-MM-DD' và là ngày có thật trên lịch (không có 2026-02-30). */
 export function isCalendarDate(value) {
@@ -25,4 +26,3 @@ export function isWeekend(date) {
   const day = new Date(`${date}T00:00:00Z`).getUTCDay();
   return day === 0 || day === 6;
 }
-

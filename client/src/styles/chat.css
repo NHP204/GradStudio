@@ -149,7 +149,7 @@
 }
 
 .request-card__list dt::after {
-  content: ":";
+  content: ':';
 }
 
 .request-card__list dd {
@@ -283,8 +283,8 @@ select.input {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
   grid-template-areas:
-    "avatar main"
-    "avatar side";
+    'avatar main'
+    'avatar side';
   gap: var(--s-2) var(--s-3);
   min-height: var(--tap);
   padding: var(--s-4);
@@ -371,7 +371,7 @@ select.input {
 
   .conv {
     grid-template-columns: auto minmax(0, 1fr) auto;
-    grid-template-areas: "avatar main side";
+    grid-template-areas: 'avatar main side';
     align-items: center;
   }
 
@@ -591,9 +591,9 @@ select.input {
   .workspace {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     grid-template-areas:
-      "chat check"
-      "chat booking"
-      "calendar calendar";
+      'chat check'
+      'chat booking'
+      'calendar calendar';
     align-items: start;
   }
 

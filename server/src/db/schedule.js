@@ -46,22 +46,40 @@ export async function listBusy(db, date, ignoreBookingCode = null) {
   ]);
 
   const busy = blocks.rows.map((b) => ({
-    staffId: b.staff_id, roomId: b.room_id, start: b.start_time, end: b.end_time, label: b.label, bookingId: null,
+    staffId: b.staff_id,
+    roomId: b.room_id,
+    start: b.start_time,
+    end: b.end_time,
+    label: b.label,
+    bookingId: null,
   }));
   for (const b of bookings.rows) {
     const what = b.title ?? b.shoot_type;
     if (b.makeup_staff_id !== null) {
       busy.push({
-        staffId: b.makeup_staff_id, roomId: null, start: b.makeup_start, end: b.makeup_end,
-        label: `Makeup ${what} · ${b.code}`, bookingId: b.code,
+        staffId: b.makeup_staff_id,
+        roomId: null,
+        start: b.makeup_start,
+        end: b.makeup_end,
+        label: `Makeup ${what} · ${b.code}`,
+        bookingId: b.code,
       });
     }
     busy.push({
-      staffId: b.shoot_staff_id, roomId: null, start: b.shoot_start, end: b.shoot_end,
-      label: `Chụp ${what} · ${b.code}`, bookingId: b.code,
+      staffId: b.shoot_staff_id,
+      roomId: null,
+      start: b.shoot_start,
+      end: b.shoot_end,
+      label: `Chụp ${what} · ${b.code}`,
+      bookingId: b.code,
     });
     busy.push({
-      staffId: null, roomId: b.room_id, start: b.shoot_start, end: b.shoot_end, label: b.code, bookingId: b.code,
+      staffId: null,
+      roomId: b.room_id,
+      start: b.shoot_start,
+      end: b.shoot_end,
+      label: b.code,
+      bookingId: b.code,
     });
   }
   return busy;

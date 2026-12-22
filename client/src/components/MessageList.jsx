@@ -14,10 +14,7 @@ export default function MessageList({ messages, viewerId, extraNames = {}, propo
         const mine = m.from?.id === viewerId
         const fromStudio = m.from?.role === 'admin'
         return (
-          <li
-            key={m.id}
-            className={`message${mine ? ' message--mine' : ''}${fromStudio ? ' message--studio' : ''}`}
-          >
+          <li key={m.id} className={`message${mine ? ' message--mine' : ''}${fromStudio ? ' message--studio' : ''}`}>
             <p className="message__meta">
               <span className="message__avatar" aria-hidden="true">
                 {initialOf(m.from?.name)}

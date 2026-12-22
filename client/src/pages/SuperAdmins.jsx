@@ -14,7 +14,9 @@ export default function SuperAdmins() {
   return (
     <section className="page" aria-labelledby="sa-title">
       <h1 id="sa-title">Tài khoản Admin</h1>
-      <p className="page__lead">Superadmin chỉ xem danh sách và tạo tài khoản Admin; không sửa, xoá hay khoá tài khoản.</p>
+      <p className="page__lead">
+        Superadmin chỉ xem danh sách và tạo tài khoản Admin; không sửa, xoá hay khoá tài khoản.
+      </p>
 
       <div className="admin-layout">
         <section className="booking-section" aria-labelledby="sa-list">
@@ -46,11 +48,7 @@ export default function SuperAdmins() {
           </DataState>
         </section>
 
-        <CreateAdmin
-          onCreated={(admin) =>
-            admins.setData((d) => ({ admins: [...(d?.admins || []), admin] }))
-          }
-        />
+        <CreateAdmin onCreated={(admin) => admins.setData((d) => ({ admins: [...(d?.admins || []), admin] }))} />
       </div>
     </section>
   )
@@ -183,7 +181,12 @@ function CreateAdmin({ onCreated }) {
         )}
         {field('name', 'Họ tên', { type: 'text', autoComplete: 'off' }, `1–${NAME_MAX} ký tự.`)}
         {field('email', 'Email', { type: 'email', autoComplete: 'off', inputMode: 'email' })}
-        {field('password', 'Mật khẩu', { type: 'password', autoComplete: 'new-password' }, `Tối thiểu ${PW_MIN} ký tự.`)}
+        {field(
+          'password',
+          'Mật khẩu',
+          { type: 'password', autoComplete: 'new-password' },
+          `Tối thiểu ${PW_MIN} ký tự.`,
+        )}
         <div className="form__actions">
           <button type="submit" className="btn btn--primary" disabled={pending}>
             {pending ? 'Đang tạo…' : 'Tạo tài khoản Admin'}

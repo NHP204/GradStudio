@@ -24,17 +24,29 @@ export async function holdBooking(tx, code, editStaffId) {
 
   if (booking.makeup) {
     await insertJob(tx, {
-      id: `j-${number}-makeup`, bookingCode: code, kind: 'Makeup', staffId: booking.makeup.staff.id,
-      note: `Makeup chụp ${shootType}.`, now,
+      id: `j-${number}-makeup`,
+      bookingCode: code,
+      kind: 'Makeup',
+      staffId: booking.makeup.staff.id,
+      note: `Makeup chụp ${shootType}.`,
+      now,
     });
   }
   await insertJob(tx, {
-    id: `j-${number}-shoot`, bookingCode: code, kind: 'Chụp ảnh', staffId: booking.shoot.staff.id,
-    note: `Chụp ${shootType} — ${booking.package.name}.`, now,
+    id: `j-${number}-shoot`,
+    bookingCode: code,
+    kind: 'Chụp ảnh',
+    staffId: booking.shoot.staff.id,
+    note: `Chụp ${shootType} — ${booking.package.name}.`,
+    now,
   });
   await insertJob(tx, {
-    id: `j-${number}-edit`, bookingCode: code, kind: 'Chỉnh ảnh', staffId: editStaffId,
-    note: `Chỉnh ${booking.package.editedPhotos} ảnh khách chọn, sau khi khách chọn ảnh.`, now,
+    id: `j-${number}-edit`,
+    bookingCode: code,
+    kind: 'Chỉnh ảnh',
+    staffId: editStaffId,
+    note: `Chỉnh ${booking.package.editedPhotos} ảnh khách chọn, sau khi khách chọn ảnh.`,
+    now,
   });
 
   await scheduleReminder(tx, booking);

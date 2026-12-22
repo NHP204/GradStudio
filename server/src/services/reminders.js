@@ -6,8 +6,15 @@
 // Các hàm ghi chạy trong transaction của người gọi (tx); cặp R9 (gửi email) dùng lại reminderTiming.
 import { query, transaction } from '../db/pool.js';
 import {
-  claimDueReminder, deleteBookingReminders, insertReminder, listBookingReminders, listCustomerReminders,
-  markReminderFailed, markReminderSent, reminderHoursBefore, rescheduleReminder,
+  claimDueReminder,
+  deleteBookingReminders,
+  insertReminder,
+  listBookingReminders,
+  listCustomerReminders,
+  markReminderFailed,
+  markReminderSent,
+  reminderHoursBefore,
+  rescheduleReminder,
 } from '../db/reminders.js';
 import config, { appNow, realNow } from '../config.js';
 import { toStudioIso } from '../time.js';
@@ -91,7 +98,8 @@ function sendErrorText(err) {
  * @returns {Promise<{sent: number, failed: number}>}
  */
 export async function sendDueReminders({ transport }) {
-  if (!transport || typeof transport.sendMail !== 'function') throw new TypeError('sendDueReminders: thiếu transport.sendMail.');
+  if (!transport || typeof transport.sendMail !== 'function')
+    throw new TypeError('sendDueReminders: thiếu transport.sendMail.');
   const now = appNow();
   let sent = 0;
   let failed = 0;

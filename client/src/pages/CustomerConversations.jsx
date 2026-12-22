@@ -16,7 +16,8 @@ export default function CustomerConversations() {
     <section className="page" aria-labelledby="convs-title">
       <h1 id="convs-title">Chat với studio</h1>
       <p className="page__lead">
-        Mỗi buổi chụp có một hội thoại riêng. Hỏi nhanh thì nhắn ở trang dịch vụ; muốn đặt lịch thì gửi yêu cầu đặt chụp.
+        Mỗi buổi chụp có một hội thoại riêng. Hỏi nhanh thì nhắn ở trang dịch vụ; muốn đặt lịch thì gửi yêu cầu đặt
+        chụp.
       </p>
       <ul className="cta">
         <li>
@@ -49,9 +50,7 @@ export default function CustomerConversations() {
                 <li key={c.id}>
                   <Link to={`/chat/${encodeURIComponent(c.id)}`} className="conv">
                     <span className="conv__main">
-                      <span className="conv__name">
-                        {c.bookingId ? `Booking ${c.bookingId}` : 'Chưa có booking'}
-                      </span>
+                      <span className="conv__name">{c.bookingId ? `Booking ${c.bookingId}` : 'Chưa có booking'}</span>
                       {c.lastMessage && <span className="conv__last">{c.lastMessage.text || 'Yêu cầu đặt chụp'}</span>}
                       <span className="conv__last">
                         <time dateTime={c.updatedAt}>{formatDateTime(c.updatedAt)}</time>

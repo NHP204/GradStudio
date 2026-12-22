@@ -16,8 +16,8 @@ export default function BookingRequest() {
     <section className="page page--form" aria-labelledby="request-title">
       <h1 id="request-title">Gửi yêu cầu đặt chụp</h1>
       <p className="page__lead">
-        Chọn loại buổi chụp, gói, ngày và giờ bạn muốn. Yêu cầu hiện trong chat để studio kiểm tra người, phòng
-        và trả lời bạn; lịch chỉ được giữ sau khi đặt cọc 30%.
+        Chọn loại buổi chụp, gói, ngày và giờ bạn muốn. Yêu cầu hiện trong chat để studio kiểm tra người, phòng và trả
+        lời bạn; lịch chỉ được giữ sau khi đặt cọc 30%.
       </p>
       <DataState
         {...catalogue}
@@ -61,10 +61,7 @@ function validate(values, services, extraIds) {
 }
 
 function focusField(name) {
-  const el =
-    name === 'extras'
-      ? document.querySelector('#req-extras input')
-      : document.getElementById(`req-${name}`)
+  const el = name === 'extras' ? document.querySelector('#req-extras input') : document.getElementById(`req-${name}`)
   el?.focus()
 }
 

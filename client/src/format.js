@@ -24,7 +24,12 @@ export function formatDate(isoDate) {
 
 /** "Phạm Hoàng Anh" → "P" (thay ảnh đại diện). */
 export function initialOf(name) {
-  return String(name || '?').trim().charAt(0).toUpperCase() || '?'
+  return (
+    String(name || '?')
+      .trim()
+      .charAt(0)
+      .toUpperCase() || '?'
+  )
 }
 
 /** "2026-10-22T17:20:00+07:00" → "17:20, 22/10/2026" (giờ của studio, đọc thẳng chuỗi, không đổi múi giờ). */

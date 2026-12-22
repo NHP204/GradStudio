@@ -2,10 +2,7 @@
 
 /** Ảnh của booking theo thứ tự id (seq). */
 export async function listPhotos(db, bookingCode) {
-  const { rows } = await db.query(
-    'SELECT id, alt FROM photos WHERE booking_code = $1 ORDER BY seq',
-    [bookingCode],
-  );
+  const { rows } = await db.query('SELECT id, alt FROM photos WHERE booking_code = $1 ORDER BY seq', [bookingCode]);
   return rows;
 }
 
@@ -20,10 +17,10 @@ export async function findBookingPhoto(db, bookingCode, photoId) {
 
 /** Các id trong danh sách thuộc booking này. */
 export async function photoIdsOfBooking(db, bookingCode, photoIds) {
-  const { rows } = await db.query(
-    'SELECT id FROM photos WHERE booking_code = $1 AND id = ANY($2::text[])',
-    [bookingCode, photoIds],
-  );
+  const { rows } = await db.query('SELECT id FROM photos WHERE booking_code = $1 AND id = ANY($2::text[])', [
+    bookingCode,
+    photoIds,
+  ]);
   return new Set(rows.map((r) => r.id));
 }
 
@@ -54,10 +51,9 @@ export async function galleryInfo(db, bookingCode) {
 
 /** Danh sách đã chọn, theo thứ tự khách gửi. */
 export async function listSelection(db, bookingCode) {
-  const { rows } = await db.query(
-    'SELECT photo_id FROM photo_selections WHERE booking_code = $1 ORDER BY position',
-    [bookingCode],
-  );
+  const { rows } = await db.query('SELECT photo_id FROM photo_selections WHERE booking_code = $1 ORDER BY position', [
+    bookingCode,
+  ]);
   return rows.map((r) => r.photo_id);
 }
 
@@ -65,10 +61,11 @@ export async function listSelection(db, bookingCode) {
 export async function replaceSelection(db, bookingCode, photoIds) {
   await db.query('DELETE FROM photo_selections WHERE booking_code = $1', [bookingCode]);
   for (const [i, photoId] of photoIds.entries()) {
-    await db.query(
-      'INSERT INTO photo_selections (booking_code, photo_id, position) VALUES ($1, $2, $3)',
-      [bookingCode, photoId, i + 1],
-    );
+    await db.query('INSERT INTO photo_selections (booking_code, photo_id, position) VALUES ($1, $2, $3)', [
+      bookingCode,
+      photoId,
+      i + 1,
+    ]);
   }
 }
 
@@ -93,10 +90,9 @@ export async function setFinalLink(db, bookingCode, url) {
 
 /** Trạng thái việc Chỉnh ảnh của booking; null nếu chưa có việc. */
 export async function editJobStatus(db, bookingCode) {
-  const { rows } = await db.query(
-    "SELECT status FROM jobs WHERE booking_code = $1 AND kind = 'Chỉnh ảnh'",
-    [bookingCode],
-  );
+  const { rows } = await db.query("SELECT status FROM jobs WHERE booking_code = $1 AND kind = 'Chỉnh ảnh'", [
+    bookingCode,
+  ]);
   return rows[0]?.status ?? null;
 }
 

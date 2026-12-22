@@ -87,7 +87,7 @@
   border-color: var(--c-accent);
 }
 
-.input[aria-invalid="true"] {
+.input[aria-invalid='true'] {
   border: 2px solid var(--c-danger);
 }
 

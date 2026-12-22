@@ -155,7 +155,9 @@ export default function ScheduleCheck({
         method: 'POST',
         body: slot,
       })
-      setProposedNotice(`Đã gửi đề xuất ${res.proposal.shootStart} ngày ${formatDate(res.proposal.date)} vào chat. Chờ khách trả lời.`)
+      setProposedNotice(
+        `Đã gửi đề xuất ${res.proposal.shootStart} ngày ${formatDate(res.proposal.date)} vào chat. Chờ khách trả lời.`,
+      )
       onProposed?.(res)
     } catch (err) {
       setProposeError({
@@ -219,7 +221,9 @@ export default function ScheduleCheck({
     const start = toMinutes(slot.shootStart)
     const parts = []
     if (slot.extras.includes('makeup'))
-      parts.push(`makeup ${fromMinutes(start - 60)}–${slot.shootStart} · ${staffName[slot.staffIds[0]] || slot.staffIds[0]}`)
+      parts.push(
+        `makeup ${fromMinutes(start - 60)}–${slot.shootStart} · ${staffName[slot.staffIds[0]] || slot.staffIds[0]}`,
+      )
     parts.push(
       `chụp ${slot.shootStart}–${pkg ? fromMinutes(start + pkg.durationMinutes) : '?'} · ${staffName[slot.staffIds[slot.staffIds.length - 1]]} · ${roomName[slot.roomId] || slot.roomId}`,
     )
@@ -238,7 +242,11 @@ export default function ScheduleCheck({
               {'; '}chụp {windowText(s.shoot)}
             </p>
             <p>
-              <button type="button" className="btn btn--outline" onClick={() => applySuggestion(baseSlot, s.shootStart)}>
+              <button
+                type="button"
+                className="btn btn--outline"
+                onClick={() => applySuggestion(baseSlot, s.shootStart)}
+              >
                 Điền giờ {s.shootStart} vào form
               </button>
             </p>

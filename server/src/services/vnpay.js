@@ -19,7 +19,10 @@ function signData(params) {
 }
 
 function hmac(params) {
-  return crypto.createHmac('sha512', config.vnpay.hashSecret).update(Buffer.from(signData(params), 'utf8')).digest('hex');
+  return crypto
+    .createHmac('sha512', config.vnpay.hashSecret)
+    .update(Buffer.from(signData(params), 'utf8'))
+    .digest('hex');
 }
 
 /** Thời điểm theo giờ Việt Nam (GMT+7), dạng yyyyMMddHHmmss của VNPay. */

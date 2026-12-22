@@ -37,7 +37,13 @@ let current = null; // { child, pid } của server đang chạy
 let stopping = false;
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const tail = (text, n = 15) => text.trimEnd().split(/\r?\n/).slice(-n).map((l) => `    | ${l}`).join('\n');
+const tail = (text, n = 15) =>
+  text
+    .trimEnd()
+    .split(/\r?\n/)
+    .slice(-n)
+    .map((l) => `    | ${l}`)
+    .join('\n');
 
 // ------------------------------------------------------------------ tham số
 
@@ -63,7 +69,10 @@ function parseArgs() {
 function readPort() {
   if (!fs.existsSync(ENV_FILE)) throw new EnvError('không thấy server/.env (chép từ server/.env.example rồi điền)');
   // chỉ lấy đúng dòng PORT=; không in gì khác của file
-  const line = fs.readFileSync(ENV_FILE, 'utf8').split(/\r?\n/).find((l) => /^\s*PORT\s*=/.test(l));
+  const line = fs
+    .readFileSync(ENV_FILE, 'utf8')
+    .split(/\r?\n/)
+    .find((l) => /^\s*PORT\s*=/.test(l));
   const m = line && line.match(/^\s*PORT\s*=\s*["']?(\d{1,5})["']?\s*$/);
   if (!m) throw new EnvError('server/.env không có dòng PORT=<số>');
   const port = Number(m[1]);
@@ -75,8 +84,14 @@ function listFiles(only) {
   if (!fs.existsSync(DOCS)) throw new EnvError('không thấy docs/api/ — chạy script từ gốc repo');
   if (!fs.existsSync(CHECK)) throw new EnvError('không thấy tools/contract-check.mjs');
   if (!fs.existsSync(path.join(SERVER, 'package.json'))) throw new EnvError('không thấy server/package.json');
-  const all = fs.readdirSync(DOCS).filter((f) => f.endsWith('.md')).sort();
-  const files = [...all.filter((f) => f.toLowerCase() === 'readme.md'), ...all.filter((f) => f.toLowerCase() !== 'readme.md')];
+  const all = fs
+    .readdirSync(DOCS)
+    .filter((f) => f.endsWith('.md'))
+    .sort();
+  const files = [
+    ...all.filter((f) => f.toLowerCase() === 'readme.md'),
+    ...all.filter((f) => f.toLowerCase() !== 'readme.md'),
+  ];
   if (!only) return files;
   const hit = files.find((f) => f === only) || files.find((f) => f.toLowerCase() === only.toLowerCase());
   if (!hit) throw new EnvError(`docs/api/ không có file "${only}" (có: ${files.join(', ')})`);
@@ -85,14 +100,21 @@ function listFiles(only) {
 
 /** Có ai đang giữ cổng không: thử nối tới, rồi thử tự mở cổng (đóng ngay). */
 async function portBusy(port) {
-  const connects = (host) => new Promise((resolve) => {
-    const s = net.connect({ port, host });
-    s.setTimeout(1000);
-    s.once('connect', () => { s.destroy(); resolve(true); });
-    s.once('timeout', () => { s.destroy(); resolve(false); });
-    s.once('error', () => resolve(false));
-  });
-  if (await connects('127.0.0.1') || await connects('::1')) return true;
+  const connects = (host) =>
+    new Promise((resolve) => {
+      const s = net.connect({ port, host });
+      s.setTimeout(1000);
+      s.once('connect', () => {
+        s.destroy();
+        resolve(true);
+      });
+      s.once('timeout', () => {
+        s.destroy();
+        resolve(false);
+      });
+      s.once('error', () => resolve(false));
+    });
+  if ((await connects('127.0.0.1')) || (await connects('::1'))) return true;
   return new Promise((resolve) => {
     const srv = net.createServer();
     srv.once('error', (e) => resolve(e.code === 'EADDRINUSE' || e.code === 'EACCES'));
@@ -135,12 +157,21 @@ async function seed() {
 }
 
 async function startServer(port) {
-  const child = spawn(process.execPath, ['--env-file=.env', 'src/index.js'], { cwd: SERVER, stdio: ['ignore', 'pipe', 'pipe'] });
+  const child = spawn(process.execPath, ['--env-file=.env', 'src/index.js'], {
+    cwd: SERVER,
+    stdio: ['ignore', 'pipe', 'pipe'],
+  });
   current = { child, pid: child.pid, log: '', exited: false };
   const me = current;
-  child.stdout.on('data', (d) => { me.log += d; });
-  child.stderr.on('data', (d) => { me.log += d; });
-  child.once('exit', () => { me.exited = true; });
+  child.stdout.on('data', (d) => {
+    me.log += d;
+  });
+  child.stderr.on('data', (d) => {
+    me.log += d;
+  });
+  child.once('exit', () => {
+    me.exited = true;
+  });
   await new Promise((resolve, reject) => {
     child.once('spawn', resolve);
     child.once('error', (e) => reject(new EnvError(`không khởi động được server: ${e.message}`)));
@@ -153,10 +184,14 @@ async function startServer(port) {
       const res = await fetch(`http://localhost:${port}/api/health`, { signal: AbortSignal.timeout(2000) });
       await res.arrayBuffer();
       if (res.status === 200) return me.pid;
-    } catch { /* chưa lên */ }
+    } catch {
+      /* chưa lên */
+    }
     await sleep(250);
   }
-  throw new EnvError(`GET /api/health không trả 200 trong ${HEALTH_TIMEOUT_MS / 1000} giây (PID ${me.pid}):\n${tail(me.log)}`);
+  throw new EnvError(
+    `GET /api/health không trả 200 trong ${HEALTH_TIMEOUT_MS / 1000} giây (PID ${me.pid}):\n${tail(me.log)}`,
+  );
 }
 
 /** Dừng đúng server do script này mở (theo PID), rồi chờ tiến trình thoát. */
@@ -167,10 +202,20 @@ async function stopServer() {
     if (IS_WIN) {
       await run('taskkill', ['/PID', String(me.pid), '/T', '/F']);
     } else {
-      try { process.kill(me.pid, 'SIGTERM'); } catch { /* đã thoát */ }
+      try {
+        process.kill(me.pid, 'SIGTERM');
+      } catch {
+        /* đã thoát */
+      }
       const end = Date.now() + 6000;
       while (!me.exited && Date.now() < end) await sleep(100);
-      if (!me.exited) { try { process.kill(me.pid, 'SIGKILL'); } catch { /* đã thoát */ } }
+      if (!me.exited) {
+        try {
+          process.kill(me.pid, 'SIGKILL');
+        } catch {
+          /* đã thoát */
+        }
+      }
     }
     const end = Date.now() + 10000;
     while (!me.exited && Date.now() < end) await sleep(100);
@@ -180,7 +225,10 @@ async function stopServer() {
 }
 
 async function contractCheck(file, port) {
-  const r = await run(process.execPath, [CHECK, '--only', file, '--base', `http://localhost:${port}`], { cwd: ROOT, echo: true });
+  const r = await run(process.execPath, [CHECK, '--only', file, '--base', `http://localhost:${port}`], {
+    cwd: ROOT,
+    echo: true,
+  });
   if (r.code === 2) throw new EnvError(`contract-check không chạy được cho ${file} (mã 2)`);
   const m = r.out.match(/(\d+)\/(\d+) examples answered as written; (\d+) FAIL line\(s\)/);
   if (!m) throw new EnvError(`không đọc được dòng tổng kết của contract-check cho ${file}`);
@@ -193,7 +241,11 @@ async function onSignal(sig) {
   if (stopping) return;
   stopping = true;
   console.log(`\n${sig}: dừng server đang chạy rồi thoát…`);
-  try { await stopServer(); } catch (e) { console.log(e.message); }
+  try {
+    await stopServer();
+  } catch (e) {
+    console.log(e.message);
+  }
   process.exit(130);
 }
 process.on('SIGINT', () => onSignal('SIGINT'));
@@ -207,11 +259,16 @@ function printSummary(rows) {
   const w = Math.max(...rows.map((r) => r.file.length), 'Tổng'.length);
   console.log('\n=== Tóm tắt (mỗi file trên seed mới) ===');
   console.log(`${'File'.padEnd(w)}  Kết quả  Ví dụ đạt`);
-  for (const r of rows) console.log(`${r.file.padEnd(w)}  ${(r.failLines ? 'FAIL' : 'PASS').padEnd(7)}  ${r.passed}/${r.total}${r.failLines ? ` (${r.failLines} dòng FAIL)` : ''}`);
+  for (const r of rows)
+    console.log(
+      `${r.file.padEnd(w)}  ${(r.failLines ? 'FAIL' : 'PASS').padEnd(7)}  ${r.passed}/${r.total}${r.failLines ? ` (${r.failLines} dòng FAIL)` : ''}`,
+    );
   const passed = rows.reduce((s, r) => s + r.passed, 0);
   const total = rows.reduce((s, r) => s + r.total, 0);
   const failFiles = rows.filter((r) => r.failLines).length;
-  console.log(`${'Tổng'.padEnd(w)}  ${(failFiles ? 'FAIL' : 'PASS').padEnd(7)}  ${passed}/${total}; ${rows.length - failFiles}/${rows.length} file PASS`);
+  console.log(
+    `${'Tổng'.padEnd(w)}  ${(failFiles ? 'FAIL' : 'PASS').padEnd(7)}  ${passed}/${total}; ${rows.length - failFiles}/${rows.length} file PASS`,
+  );
 }
 
 async function main() {
@@ -220,8 +277,10 @@ async function main() {
   const port = readPort();
 
   if (await portBusy(port)) {
-    throw new EnvError(`cổng ${port} (PORT trong server/.env) đã có tiến trình khác giữ. ` +
-      'Script không dừng tiến trình của người khác: hãy tự tắt nó (mock, server khác…) rồi chạy lại.');
+    throw new EnvError(
+      `cổng ${port} (PORT trong server/.env) đã có tiến trình khác giữ. ` +
+        'Script không dừng tiến trình của người khác: hãy tự tắt nó (mock, server khác…) rồi chạy lại.',
+    );
   }
 
   const rows = [];
@@ -251,7 +310,9 @@ async function main() {
 }
 
 main().then(
-  (code) => { if (!stopping) process.exit(code); },
+  (code) => {
+    if (!stopping) process.exit(code);
+  },
   (e) => {
     if (stopping) return;
     console.log(`\ncheck-each dừng (lỗi môi trường): ${e instanceof EnvError ? e.message : e.stack || e}`);

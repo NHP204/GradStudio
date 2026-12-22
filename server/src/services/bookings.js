@@ -7,8 +7,17 @@ import { z } from 'zod';
 import { query, transaction, nextCounter } from '../db/pool.js';
 import { findConversation } from '../db/conversations.js';
 import {
-  bookingCodeOfConversation, bookingExists, findPackageForBooking, findVisibleBooking, getBooking, insertBooking,
-  listVisibleBookings, lockBooking, pendingPaymentUntil, shootJobStatus, updateBookingSlot,
+  bookingCodeOfConversation,
+  bookingExists,
+  findPackageForBooking,
+  findVisibleBooking,
+  getBooking,
+  insertBooking,
+  listVisibleBookings,
+  lockBooking,
+  pendingPaymentUntil,
+  shootJobStatus,
+  updateBookingSlot,
 } from '../db/bookings.js';
 import { findProposalForUpdate, proposalUsedByBooking } from '../db/proposals.js';
 import { listRooms, listStaff, lockScheduleDay } from '../db/schedule.js';
@@ -78,8 +87,10 @@ async function parseCreateBody(body) {
   const wantsMakeup = Array.isArray(raw.extras) && raw.extras.includes('makeup');
   if (!fields.makeupStaffId && !fields.extras) {
     if (wantsMakeup && raw.makeupStaffId === undefined) fields.makeupStaffId = 'Có makeup thì chọn nhân viên makeup.';
-    else if (!wantsMakeup && raw.makeupStaffId !== undefined) fields.makeupStaffId = 'Không có makeup thì không chọn nhân viên makeup.';
-    else if (wantsMakeup && !staffWith(raw.makeupStaffId, 'makeup')) fields.makeupStaffId = 'Nhân viên makeup không có trong danh sách.';
+    else if (!wantsMakeup && raw.makeupStaffId !== undefined)
+      fields.makeupStaffId = 'Không có makeup thì không chọn nhân viên makeup.';
+    else if (wantsMakeup && !staffWith(raw.makeupStaffId, 'makeup'))
+      fields.makeupStaffId = 'Nhân viên makeup không có trong danh sách.';
   }
   if (!fields.shootStaffId && !staffWith(raw.shootStaffId, 'photographer')) {
     fields.shootStaffId = 'Thợ chụp không có trong danh sách.';
@@ -141,7 +152,10 @@ export async function createBooking(admin, body) {
     };
     const hours = await checkSlot(slot, { db: tx, checkPeopleAndRooms: false, withSuggestions: false });
     if (hours.clash) {
-      throw conflict('Giờ của đề xuất nằm ngoài giờ mở cửa hiện tại. Hãy gửi đề xuất mới.', { reasons: hours.reasons, suggestions: [] });
+      throw conflict('Giờ của đề xuất nằm ngoài giờ mở cửa hiện tại. Hãy gửi đề xuất mới.', {
+        reasons: hours.reasons,
+        suggestions: [],
+      });
     }
 
     const number = await nextCounter(tx, 'booking');
@@ -155,7 +169,11 @@ export async function createBooking(admin, body) {
       packageId: input.pkg.id,
       shootType: input.shootType,
       date: proposal.date,
-      makeup: proposal.makeup && { start: proposal.makeup.start, end: proposal.makeup.end, staffId: proposal.makeup.staff.id },
+      makeup: proposal.makeup && {
+        start: proposal.makeup.start,
+        end: proposal.makeup.end,
+        staffId: proposal.makeup.staff.id,
+      },
       shoot: { start: proposal.shoot.start, end: proposal.shoot.end, staffId: proposal.shoot.staff.id },
       roomId: proposal.shoot.room.id,
       editStaffId: input.editStaffId,
@@ -215,14 +233,17 @@ async function parseReschedule(tx, booking, body) {
   let slot = null;
   try {
     // Gói và dịch vụ thêm không đổi ở đây (C7): lấy từ booking, không từ body.
-    slot = await parseSlot({
-      date: raw.date,
-      shootStart: raw.shootStart,
-      packageId: booking.packageId,
-      extras: booking.extras,
-      staffIds: raw.staffIds === undefined ? currentStaff : raw.staffIds,
-      roomId: raw.roomId === undefined ? booking.roomId : raw.roomId,
-    }, tx);
+    slot = await parseSlot(
+      {
+        date: raw.date,
+        shootStart: raw.shootStart,
+        packageId: booking.packageId,
+        extras: booking.extras,
+        staffIds: raw.staffIds === undefined ? currentStaff : raw.staffIds,
+        roomId: raw.roomId === undefined ? booking.roomId : raw.roomId,
+      },
+      tx,
+    );
   } catch (err) {
     if (!(err instanceof AppError) || err.code !== 'VALIDATION') throw err;
     Object.assign(fields, err.fields);
@@ -262,7 +283,11 @@ export async function rescheduleBooking(code, body) {
     const windows = windowsAt(slot, slot.shootStart);
     await updateBookingSlot(tx, code, {
       date: slot.date,
-      makeup: windows.makeup && { start: windows.makeup.start, end: windows.makeup.end, staffId: windows.makeup.staff.id },
+      makeup: windows.makeup && {
+        start: windows.makeup.start,
+        end: windows.makeup.end,
+        staffId: windows.makeup.staff.id,
+      },
       shoot: { start: windows.shoot.start, end: windows.shoot.end, staffId: windows.shoot.staff.id },
       roomId: slot.room.id,
     });

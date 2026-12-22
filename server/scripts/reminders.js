@@ -6,12 +6,15 @@ import { closePool } from '../src/db/pool.js';
 import { sendDueReminders } from '../src/services/reminders.js';
 
 const { host, port, user, pass, from } = config.smtp;
-const transport = nodemailer.createTransport({
-  host,
-  port,
-  secure: port === 465,
-  ...(user ? { auth: { user, pass: pass ?? '' } } : {}),
-}, { from });
+const transport = nodemailer.createTransport(
+  {
+    host,
+    port,
+    secure: port === 465,
+    ...(user ? { auth: { user, pass: pass ?? '' } } : {}),
+  },
+  { from },
+);
 
 try {
   const { sent, failed } = await sendDueReminders({ transport });

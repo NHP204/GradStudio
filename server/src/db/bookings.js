@@ -63,8 +63,17 @@ export async function updateBookingSlot(db, code, s) {
         SET date = $2, makeup_start = $3, makeup_end = $4, makeup_staff_id = $5,
             shoot_start = $6, shoot_end = $7, shoot_staff_id = $8, room_id = $9
       WHERE code = $1`,
-    [code, s.date, s.makeup?.start ?? null, s.makeup?.end ?? null, s.makeup?.staffId ?? null,
-      s.shoot.start, s.shoot.end, s.shoot.staffId, s.roomId],
+    [
+      code,
+      s.date,
+      s.makeup?.start ?? null,
+      s.makeup?.end ?? null,
+      s.makeup?.staffId ?? null,
+      s.shoot.start,
+      s.shoot.end,
+      s.shoot.staffId,
+      s.roomId,
+    ],
   );
 }
 
@@ -91,10 +100,7 @@ export async function pendingPaymentUntil(db, code, now) {
 
 /** Trạng thái việc chụp ảnh của booking; null nếu chưa có việc (booking Chờ cọc 30%). */
 export async function shootJobStatus(db, code) {
-  const { rows } = await db.query(
-    "SELECT status FROM jobs WHERE booking_code = $1 AND kind = 'Chụp ảnh'",
-    [code],
-  );
+  const { rows } = await db.query("SELECT status FROM jobs WHERE booking_code = $1 AND kind = 'Chụp ảnh'", [code]);
   return rows[0]?.status ?? null;
 }
 
@@ -118,10 +124,28 @@ export async function insertBooking(db, b) {
                            makeup_start, makeup_end, makeup_staff_id, shoot_start, shoot_end, shoot_staff_id, room_id,
                            edit_staff_id, price, deposit, remainder, created_at)
      VALUES ($1, $2, 'Chờ cọc 30%', $3, $4, $5, $6, $7, NULL, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20)`,
-    [b.code, b.number, b.customerId, b.conversationId, b.proposalId, b.packageId, b.shootType, b.date,
-      b.makeup?.start ?? null, b.makeup?.end ?? null, b.makeup?.staffId ?? null,
-      b.shoot.start, b.shoot.end, b.shoot.staffId, b.roomId, b.editStaffId,
-      b.price, b.deposit, b.remainder, b.now],
+    [
+      b.code,
+      b.number,
+      b.customerId,
+      b.conversationId,
+      b.proposalId,
+      b.packageId,
+      b.shootType,
+      b.date,
+      b.makeup?.start ?? null,
+      b.makeup?.end ?? null,
+      b.makeup?.staffId ?? null,
+      b.shoot.start,
+      b.shoot.end,
+      b.shoot.staffId,
+      b.roomId,
+      b.editStaffId,
+      b.price,
+      b.deposit,
+      b.remainder,
+      b.now,
+    ],
   );
   for (const extraId of b.extras) {
     await db.query('INSERT INTO booking_extras (booking_code, extra_id) VALUES ($1, $2)', [b.code, extraId]);
@@ -135,15 +159,26 @@ function toBooking(r) {
     status: r.status,
     customer: { id: r.customer_id, name: r.customer_name },
     conversationId: r.conversation_id,
-    package: { id: r.package_id, name: r.package_name, durationMinutes: r.duration_minutes, editedPhotos: r.edited_photos },
+    package: {
+      id: r.package_id,
+      name: r.package_name,
+      durationMinutes: r.duration_minutes,
+      editedPhotos: r.edited_photos,
+    },
     shootType: r.shoot_type,
     extras: r.extras,
     date: r.date,
-    makeup: r.makeup_staff_id === null ? null : {
-      start: r.makeup_start, end: r.makeup_end, staff: { id: r.makeup_staff_id, name: r.makeup_staff_name },
-    },
+    makeup:
+      r.makeup_staff_id === null
+        ? null
+        : {
+            start: r.makeup_start,
+            end: r.makeup_end,
+            staff: { id: r.makeup_staff_id, name: r.makeup_staff_name },
+          },
     shoot: {
-      start: r.shoot_start, end: r.shoot_end,
+      start: r.shoot_start,
+      end: r.shoot_end,
       staff: { id: r.shoot_staff_id, name: r.shoot_staff_name },
       room: { id: r.room_id, name: r.room_name },
     },

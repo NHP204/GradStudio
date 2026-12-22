@@ -185,17 +185,20 @@ function toMessage(r) {
     from: { id: r.sender_id, name: r.sender_name, role: r.sender_role },
     text: r.text,
     sentAt: toStudioIso(r.sent_at),
-    request: r.r_id === null ? null : {
-      id: r.r_id,
-      shootType: r.r_shoot_type,
-      packageId: r.r_package_id,
-      packageName: r.r_package_name,
-      date: r.r_date,
-      shootStart: r.r_shoot_start,
-      makeupStart: r.r_makeup_start,
-      extras: r.r_extras,
-      note: r.r_note,
-    },
+    request:
+      r.r_id === null
+        ? null
+        : {
+            id: r.r_id,
+            shootType: r.r_shoot_type,
+            packageId: r.r_package_id,
+            packageName: r.r_package_name,
+            date: r.r_date,
+            shootStart: r.r_shoot_start,
+            makeupStart: r.r_makeup_start,
+            extras: r.r_extras,
+            note: r.r_note,
+          },
     proposal: r.p_id === null ? null : toProposal(r),
   };
 }
@@ -211,11 +214,17 @@ export function toProposal(r) {
     packageId: r.p_package_id,
     packageName: r.p_package_name,
     extras: r.p_extras,
-    makeup: r.p_makeup_start === null ? null : {
-      start: r.p_makeup_start, end: r.p_makeup_end, staff: { id: r.p_makeup_staff_id, name: r.p_makeup_staff_name },
-    },
+    makeup:
+      r.p_makeup_start === null
+        ? null
+        : {
+            start: r.p_makeup_start,
+            end: r.p_makeup_end,
+            staff: { id: r.p_makeup_staff_id, name: r.p_makeup_staff_name },
+          },
     shoot: {
-      start: r.p_shoot_start, end: r.p_shoot_end,
+      start: r.p_shoot_start,
+      end: r.p_shoot_end,
       staff: { id: r.p_shoot_staff_id, name: r.p_shoot_staff_name },
       room: { id: r.p_room_id, name: r.p_room_name },
     },
@@ -250,8 +259,17 @@ export async function insertMessage(db, values) {
   await db.query(
     `INSERT INTO messages (id, conversation_id, seq, type, sender_id, text, sent_at, request_id, proposal_id)
      VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)`,
-    [values.messageId, values.conversationId, values.seq, values.type, values.senderId, values.text, values.now,
-      values.requestId ?? null, values.proposalId ?? null],
+    [
+      values.messageId,
+      values.conversationId,
+      values.seq,
+      values.type,
+      values.senderId,
+      values.text,
+      values.now,
+      values.requestId ?? null,
+      values.proposalId ?? null,
+    ],
   );
   const { rows } = await db.query(
     `UPDATE conversations
@@ -274,8 +292,21 @@ export async function insertBookingRequest(db, r) {
     `INSERT INTO booking_requests (id, number, customer_id, conversation_id, shoot_type, package_id, package_name,
                                    date, shoot_start, makeup_start, extras, note, created_at)
      VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13)`,
-    [r.id, r.number, r.customerId, r.conversationId, r.shootType, r.packageId, r.packageName,
-      r.date, r.shootStart, r.makeupStart, r.extras, r.note, r.now],
+    [
+      r.id,
+      r.number,
+      r.customerId,
+      r.conversationId,
+      r.shootType,
+      r.packageId,
+      r.packageName,
+      r.date,
+      r.shootStart,
+      r.makeupStart,
+      r.extras,
+      r.note,
+      r.now,
+    ],
   );
 }
 

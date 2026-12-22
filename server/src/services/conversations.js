@@ -6,8 +6,17 @@
 import { z } from 'zod';
 import { query, transaction, nextCounter } from '../db/pool.js';
 import {
-  listSummaries, findConversation, conversationExists, findOpenConversation, listMessages, getMessage,
-  insertConversation, insertMessage, insertBookingRequest, findPackageWithShootTypes, lockCustomer,
+  listSummaries,
+  findConversation,
+  conversationExists,
+  findOpenConversation,
+  listMessages,
+  getMessage,
+  insertConversation,
+  insertMessage,
+  insertBookingRequest,
+  findPackageWithShootTypes,
+  lockCustomer,
 } from '../db/conversations.js';
 import { realNow } from '../config.js';
 import { toStudioIso } from '../time.js';
@@ -45,7 +54,10 @@ const bookingRequestBody = z.object({
     .array(z.enum(EXTRAS), { error: 'Dịch vụ thêm chỉ gồm makeup và costume, không lặp.' })
     .refine((list) => new Set(list).size === list.length, 'Dịch vụ thêm chỉ gồm makeup và costume, không lặp.')
     .default([]),
-  note: z.string({ error: 'Ghi chú phải là chuỗi, tối đa 500 ký tự.' }).max(500, 'Ghi chú tối đa 500 ký tự.').default(''),
+  note: z
+    .string({ error: 'Ghi chú phải là chuỗi, tối đa 500 ký tự.' })
+    .max(500, 'Ghi chú tối đa 500 ký tự.')
+    .default(''),
 });
 
 /** Body đã kiểm; lỗi → 400 với đủ các trường sai (kể cả trường giá). */
@@ -85,7 +97,6 @@ async function parseBookingRequest(body) {
   if (Object.keys(fields).length > 0) throw validationError(fields);
   return { ...parsed.data, pkg };
 }
-
 
 // ------------------------------------------------------------------ đọc
 
@@ -132,11 +143,24 @@ function statusAfterMessage(conversation, sender) {
  * status: trạng thái hội thoại sau tin, khi luật của endpoint quyết định (đề xuất, trả lời đề xuất);
  * mặc định theo PO #4 (Admin trả lời lần đầu → Đang tư vấn).
  */
-export async function appendMessage(tx, conversation, sender, { type, text, requestId = null, proposalId = null, now, status }) {
+export async function appendMessage(
+  tx,
+  conversation,
+  sender,
+  { type, text, requestId = null, proposalId = null, now, status },
+) {
   const seq = conversation.messageSeq + 1;
   const messageId = `m-${conversation.id.slice('c-'.length)}-${seq}`;
   const ref = await insertMessage(tx, {
-    conversationId: conversation.id, seq, messageId, type, senderId: sender.id, text, now, requestId, proposalId,
+    conversationId: conversation.id,
+    seq,
+    messageId,
+    type,
+    senderId: sender.id,
+    text,
+    now,
+    requestId,
+    proposalId,
     status: status ?? statusAfterMessage(conversation, sender),
   });
   return { message: await getMessage(tx, messageId), conversation: ref };

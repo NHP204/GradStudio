@@ -17,8 +17,8 @@ export default function Home() {
       <section className="home-intro" aria-labelledby="home-title">
         <h1 id="home-title">Ảnh tốt nghiệp, kỷ yếu và chân dung tại GradStudio</h1>
         <p className="page__lead">
-          Xem các gói và giá ngay dưới đây, hỏi studio trong chat hoặc gửi yêu cầu đặt chụp. Studio
-          tìm giờ có đủ người và phòng, rồi bạn đặt cọc 30% để giữ lịch.
+          Xem các gói và giá ngay dưới đây, hỏi studio trong chat hoặc gửi yêu cầu đặt chụp. Studio tìm giờ có đủ người
+          và phòng, rồi bạn đặt cọc 30% để giữ lịch.
         </p>
         <CallToAction />
       </section>
@@ -72,7 +72,10 @@ function AskStudio() {
   return (
     <section className="home-ask" aria-labelledby="ask-title">
       <h2 id="ask-title">Hỏi studio</h2>
-      <p>Hỏi về gói, ngày giờ còn trống, makeup hay thuê áo. Tin của bạn vào hội thoại đang tư vấn, hoặc mở hội thoại mới.</p>
+      <p>
+        Hỏi về gói, ngày giờ còn trống, makeup hay thuê áo. Tin của bạn vào hội thoại đang tư vấn, hoặc mở hội thoại
+        mới.
+      </p>
       <MessageForm
         label="Câu hỏi của bạn"
         submitLabel="Gửi cho studio"
@@ -90,9 +93,7 @@ function CatalogueSections({ data }) {
   const services = Array.isArray(data?.services) ? data.services : []
   const extras = Array.isArray(data?.extras) ? data.extras : []
   const reviews = Array.isArray(data?.reviews) ? data.reviews : []
-  const samples = services.flatMap((s) =>
-    (s.samples || []).map((sample) => ({ ...sample, serviceName: s.name })),
-  )
+  const samples = services.flatMap((s) => (s.samples || []).map((sample) => ({ ...sample, serviceName: s.name })))
   const serviceName = Object.fromEntries(services.map((s) => [s.id, s.name]))
 
   return (

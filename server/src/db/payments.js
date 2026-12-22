@@ -61,7 +61,18 @@ export async function saveResult(db, r) {
         SET status = $2, vnp_response_code = $3, vnp_transaction_status = $4, vnp_transaction_no = $5,
             vnp_pay_date = $6, result_at = $7, result_slot_held = $8, result_reason = $9, result_message = $10
       WHERE id = $1 AND result_at IS NULL`,
-    [r.id, r.status, r.responseCode, r.transactionStatus, r.transactionNo, r.payDate, r.now, r.slotHeld, r.reason, r.message],
+    [
+      r.id,
+      r.status,
+      r.responseCode,
+      r.transactionStatus,
+      r.transactionNo,
+      r.payDate,
+      r.now,
+      r.slotHeld,
+      r.reason,
+      r.message,
+    ],
   );
 }
 
@@ -70,10 +81,9 @@ export async function markPaid(db, bookingCode, kind) {
   if (kind === 'deposit') {
     await db.query("UPDATE bookings SET deposit_status = 'Đã thanh toán' WHERE code = $1", [bookingCode]);
   } else {
-    await db.query(
-      "UPDATE bookings SET remainder_status = 'Đã thanh toán', selection_locked = true WHERE code = $1",
-      [bookingCode],
-    );
+    await db.query("UPDATE bookings SET remainder_status = 'Đã thanh toán', selection_locked = true WHERE code = $1", [
+      bookingCode,
+    ]);
   }
 }
 

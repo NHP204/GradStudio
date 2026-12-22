@@ -24,8 +24,13 @@ export async function saveSettings(db, s) {
     `UPDATE settings
         SET weekday_open = $1, weekday_close = $2, weekend_open = $3, weekend_close = $4, reminder_hours_before = $5
       RETURNING weekday_open, weekday_close, weekend_open, weekend_close, reminder_hours_before`,
-    [s.openingHours.weekday.open, s.openingHours.weekday.close, s.openingHours.weekend.open, s.openingHours.weekend.close,
-      s.reminderHoursBefore],
+    [
+      s.openingHours.weekday.open,
+      s.openingHours.weekday.close,
+      s.openingHours.weekend.open,
+      s.openingHours.weekend.close,
+      s.reminderHoursBefore,
+    ],
   );
   return toSettings(rows[0]);
 }

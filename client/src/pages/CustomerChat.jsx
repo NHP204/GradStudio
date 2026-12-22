@@ -65,11 +65,7 @@ export default function CustomerChat() {
         </p>
       )}
 
-      <DataState
-        {...detail}
-        retry={canRetry ? detail.retry : undefined}
-        loadingMessage="Đang tải hội thoại…"
-      >
+      <DataState {...detail} retry={canRetry ? detail.retry : undefined} loadingMessage="Đang tải hội thoại…">
         {(data) => (
           <>
             <h2 className="visually-hidden">Tin nhắn</h2>
@@ -108,8 +104,8 @@ export default function CustomerChat() {
               lockedReason={
                 data.conversation.status === 'Hoàn thành' ? (
                   <>
-                    Hội thoại đã hoàn thành — không nhắn tiếp được. Tin mới gửi từ{' '}
-                    <Link to="/">trang dịch vụ</Link> sẽ vào hội thoại khác hoặc mở hội thoại mới.
+                    Hội thoại đã hoàn thành — không nhắn tiếp được. Tin mới gửi từ <Link to="/">trang dịch vụ</Link> sẽ
+                    vào hội thoại khác hoặc mở hội thoại mới.
                   </>
                 ) : (
                   ''

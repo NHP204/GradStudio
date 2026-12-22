@@ -47,9 +47,22 @@ export async function insertProposal(db, p) {
     `INSERT INTO proposals (id, number, conversation_id, status, date, package_id, extras,
                             makeup_start, makeup_end, makeup_staff_id, shoot_start, shoot_end, shoot_staff_id, room_id, created_at)
      VALUES ($1, $2, $3, 'Chờ khách trả lời', $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14)`,
-    [p.id, p.number, p.conversationId, p.date, p.packageId, p.extras,
-      p.makeup?.start ?? null, p.makeup?.end ?? null, p.makeup?.staffId ?? null,
-      p.shoot.start, p.shoot.end, p.shoot.staffId, p.roomId, p.now],
+    [
+      p.id,
+      p.number,
+      p.conversationId,
+      p.date,
+      p.packageId,
+      p.extras,
+      p.makeup?.start ?? null,
+      p.makeup?.end ?? null,
+      p.makeup?.staffId ?? null,
+      p.shoot.start,
+      p.shoot.end,
+      p.shoot.staffId,
+      p.roomId,
+      p.now,
+    ],
   );
 }
 

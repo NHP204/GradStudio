@@ -4,7 +4,7 @@
    (CSS không cho dùng biến trong @media, nên hai breakpoint viết thẳng 768px / 1280px.)
    ========================================================== */
 
-@import "./fonts.css";
+@import './fonts.css';
 
 :root {
   /* Thang khoảng cách */
@@ -18,30 +18,30 @@
   --s-8: 64px;
 
   /* Màu */
-  --c-bg: #f7f2ea;            /* nền kem */
-  --c-surface: #fffdf9;       /* thẻ */
+  --c-bg: #f7f2ea; /* nền kem */
+  --c-surface: #fffdf9; /* thẻ */
   --c-surface-alt: #efe6d8;
-  --c-text: #2a1f17;          /* chữ chính: 14.6:1 trên --c-bg */
-  --c-muted: #5e4d3f;         /* chữ phụ: 7.6:1 trên --c-bg */
-  --c-accent: #8a5a1c;        /* nâu vàng: chữ trắng 5.9:1, trên --c-bg 5.3:1 */
+  --c-text: #2a1f17; /* chữ chính: 14.6:1 trên --c-bg */
+  --c-muted: #5e4d3f; /* chữ phụ: 7.6:1 trên --c-bg */
+  --c-accent: #8a5a1c; /* nâu vàng: chữ trắng 5.9:1, trên --c-bg 5.3:1 */
   --c-accent-hover: #6f4713;
   --c-accent-soft: #fbf1e3;
-  --c-accent-light: #e8c88a;  /* vàng nhạt trên nền tối: >= 5.4:1 */
-  --c-dark: #1e1610;          /* footer */
+  --c-accent-light: #e8c88a; /* vàng nhạt trên nền tối: >= 5.4:1 */
+  --c-dark: #1e1610; /* footer */
   --c-on-dark: #ffffff;
   --c-on-dark-muted: #ddd0c1; /* 11:1 trên --c-dark */
   --c-border: #e3d7c6;
-  --c-input-border: #8c7a68;  /* viền ô nhập: 4:1 trên nền trắng */
-  --c-success: #256332;       /* 6.2:1 trên --c-success-soft */
+  --c-input-border: #8c7a68; /* viền ô nhập: 4:1 trên nền trắng */
+  --c-success: #256332; /* 6.2:1 trên --c-success-soft */
   --c-success-soft: #e7f2e9;
-  --c-danger: #a1261b;        /* lỗi: 6.7:1 trên --c-bg, 6.4:1 trên --c-danger-soft */
+  --c-danger: #a1261b; /* lỗi: 6.7:1 trên --c-bg, 6.4:1 trên --c-danger-soft */
   --c-danger-soft: #fbeae7;
 
   /* Font tự chứa trong fonts.css (không nạp qua mạng: máy chấm chặn mọi địa chỉ ngoài localhost).
      Font dự phòng đều có chữ tiếng Việt dựng sẵn (không dùng Georgia / system-ui: thiếu hoặc không chắc chắn,
      Chrome tách "ề" thành "ê" + dấu rời). */
-  --font-body: "Be Vietnam Pro", "Noto Sans", "Segoe UI", Roboto, Arial, "DejaVu Sans", sans-serif;
-  --font-display: "Playfair Display", "Noto Serif", "Times New Roman", "DejaVu Serif", serif;
+  --font-body: 'Be Vietnam Pro', 'Noto Sans', 'Segoe UI', Roboto, Arial, 'DejaVu Sans', sans-serif;
+  --font-display: 'Playfair Display', 'Noto Serif', 'Times New Roman', 'DejaVu Serif', serif;
 
   --radius: 16px;
   --radius-sm: 8px;
@@ -49,7 +49,7 @@
   --content-max: 75rem; /* 1200px */
   --narrow-max: 30rem;
   --gutter: var(--s-4);
-  --tap: 44px;          /* chiều cao tối thiểu của nút và link đứng riêng */
+  --tap: 44px; /* chiều cao tối thiểu của nút và link đứng riêng */
 }
 
 @media (min-width: 768px) {

@@ -8,7 +8,12 @@ import { transaction, nextCounter } from '../db/pool.js';
 import { findConversation } from '../db/conversations.js';
 import { bookingCodeOfConversation } from '../db/bookings.js';
 import {
-  answerProposal as saveAnswer, findProposalForUpdate, getProposal, insertProposal, proposalExists, supersedeOpenProposals,
+  answerProposal as saveAnswer,
+  findProposalForUpdate,
+  getProposal,
+  insertProposal,
+  proposalExists,
+  supersedeOpenProposals,
 } from '../db/proposals.js';
 import { realNow } from '../config.js';
 import { conflict, forbidden, notFound, validationError } from '../errors.js';
@@ -62,8 +67,17 @@ export async function createProposal(admin, conversationId, body) {
     const windows = windowsAt(slot, slot.shootStart);
     const now = realNow();
     await insertProposal(tx, {
-      id, number, conversationId: conversation.id, date: slot.date, packageId: slot.pkg.id, extras: slot.extras,
-      makeup: windows.makeup && { start: windows.makeup.start, end: windows.makeup.end, staffId: windows.makeup.staff.id },
+      id,
+      number,
+      conversationId: conversation.id,
+      date: slot.date,
+      packageId: slot.pkg.id,
+      extras: slot.extras,
+      makeup: windows.makeup && {
+        start: windows.makeup.start,
+        end: windows.makeup.end,
+        staffId: windows.makeup.staff.id,
+      },
       shoot: { start: windows.shoot.start, end: windows.shoot.end, staffId: windows.shoot.staff.id },
       roomId: slot.room.id,
       now,
@@ -71,7 +85,11 @@ export async function createProposal(admin, conversationId, body) {
 
     // PO #4, C5: tạo đề xuất đưa hội thoại về Đang tư vấn (từ Chưa trả lời hoặc Đã chốt lịch chưa có booking).
     const { message, conversation: ref } = await appendMessage(tx, conversation, admin, {
-      type: 'proposal', text: proposalText(conversation.customer.name, windows), proposalId: id, now, status: 'Đang tư vấn',
+      type: 'proposal',
+      text: proposalText(conversation.customer.name, windows),
+      proposalId: id,
+      now,
+      status: 'Đang tư vấn',
     });
     return { proposal: message.proposal, message, conversation: ref };
   });
@@ -107,7 +125,10 @@ export async function answer(customer, proposalId, body) {
       ? `Dạ em chốt lịch ${proposal.shootStart} ạ.`
       : `Dạ giờ ${proposal.shootStart} em chưa sắp xếp được ạ.`;
     const { message, conversation: ref } = await appendMessage(tx, conversation, customer, {
-      type: 'text', text, now, status: accept ? 'Đã chốt lịch' : conversation.status,
+      type: 'text',
+      text,
+      now,
+      status: accept ? 'Đã chốt lịch' : conversation.status,
     });
     const { customerId, ...answered } = await getProposal(tx, proposal.id);
     return { proposal: answered, message, conversation: ref };

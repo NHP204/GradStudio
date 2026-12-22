@@ -42,7 +42,12 @@ export default function ProposalAnswer({ proposal, onAnswered, onConflict }) {
         <button type="button" className="btn btn--primary" disabled={pending !== null} onClick={() => answer('accept')}>
           {pending === 'accept' ? 'Đang gửi…' : 'Đồng ý giờ này'}
         </button>
-        <button type="button" className="btn btn--outline" disabled={pending !== null} onClick={() => answer('decline')}>
+        <button
+          type="button"
+          className="btn btn--outline"
+          disabled={pending !== null}
+          onClick={() => answer('decline')}
+        >
           {pending === 'decline' ? 'Đang gửi…' : 'Từ chối'}
         </button>
       </div>

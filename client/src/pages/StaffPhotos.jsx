@@ -55,9 +55,7 @@ export default function StaffPhotos() {
                   ? ''
                   : `Booking ${data.booking.status} — chỉ thêm ảnh xem trước khi booking Đã đặt lịch.`
               }
-              onUploaded={(photo) =>
-                gallery.setData((g) => (g ? { ...g, photos: [...(g.photos || []), photo] } : g))
-              }
+              onUploaded={(photo) => gallery.setData((g) => (g ? { ...g, photos: [...(g.photos || []), photo] } : g))}
             />
             <Gallery photos={data.gallery.photos || []} />
           </>

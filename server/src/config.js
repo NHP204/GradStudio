@@ -80,7 +80,9 @@ function parseCorsOrigin(raw) {
     origin = null;
   }
   if (!origin || origin === 'null' || origin !== raw) {
-    stop(`CORS_ORIGIN phải là đúng một origin dạng http(s)://host[:port], không có "/" cuối, không "*" (đang là "${raw}"). Để trống nếu không cần CORS.`);
+    stop(
+      `CORS_ORIGIN phải là đúng một origin dạng http(s)://host[:port], không có "/" cuối, không "*" (đang là "${raw}"). Để trống nếu không cần CORS.`,
+    );
   }
   return origin;
 }
@@ -89,7 +91,9 @@ function parseCorsOrigin(raw) {
 const JWT_SECRET_MIN_LENGTH = 32;
 const jwtSecret = required('JWT_SECRET');
 if (jwtSecret.length < JWT_SECRET_MIN_LENGTH) {
-  stop(`JWT_SECRET phải dài tối thiểu ${JWT_SECRET_MIN_LENGTH} ký tự (đang có ${jwtSecret.length}). Đặt một chuỗi ngẫu nhiên dài trong server/.env.`);
+  stop(
+    `JWT_SECRET phải dài tối thiểu ${JWT_SECRET_MIN_LENGTH} ký tự (đang có ${jwtSecret.length}). Đặt một chuỗi ngẫu nhiên dài trong server/.env.`,
+  );
 }
 const databaseUrl = required('DATABASE_URL');
 const appNowMs = parseAppNow(optionalSecret('APP_NOW'));

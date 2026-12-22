@@ -15,8 +15,9 @@ export default function SuperSettings() {
     <section className="page page--form" aria-labelledby="st-title">
       <h1 id="st-title">Cài đặt</h1>
       <p className="page__lead">
-        Giờ mở cửa (ngày thường và cuối tuần) dùng khi kiểm tra lịch, đề xuất giờ, tạo booking và đổi giờ; đổi giờ mở cửa
-        không đổi các booking đã có. Số giờ nhắc lịch chỉ áp dụng cho nhắc lịch tạo sau khi lưu; nhắc đã tạo giữ nguyên.
+        Giờ mở cửa (ngày thường và cuối tuần) dùng khi kiểm tra lịch, đề xuất giờ, tạo booking và đổi giờ; đổi giờ mở
+        cửa không đổi các booking đã có. Số giờ nhắc lịch chỉ áp dụng cho nhắc lịch tạo sau khi lưu; nhắc đã tạo giữ
+        nguyên.
       </p>
       <DataState {...settings} loadingMessage="Đang tải cài đặt…">
         {(data) => <SettingsForm initial={data} onSaved={(s) => settings.setData(s)} />}
@@ -221,8 +222,8 @@ function SettingsForm({ initial, onSaved }) {
           aria-describedby={hoursDescribedBy}
         />
         <p className="field__hint" id="st-hours-hint">
-          Số nguyên từ {HOURS_MIN} đến {HOURS_MAX} (7 ngày), tính trước mốc sớm nhất của buổi chụp. Chỉ áp dụng cho nhắc lịch
-          tạo sau khi lưu.
+          Số nguyên từ {HOURS_MIN} đến {HOURS_MAX} (7 ngày), tính trước mốc sớm nhất của buổi chụp. Chỉ áp dụng cho nhắc
+          lịch tạo sau khi lưu.
         </p>
         {errors.hours && (
           <p className="field__error" id="st-hours-error">

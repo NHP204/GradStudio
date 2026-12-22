@@ -158,7 +158,8 @@ function SelectionForm({ b, g, onSaved }) {
         <p className="notice notice--muted">{lockedText}</p>
       ) : (
         <p className="field__hint">
-          Chọn từ 1 đến {limit} ảnh. Bạn đổi lại được cho tới khi thanh toán 70% còn lại; khi đó danh sách đã lưu gần nhất được khoá.
+          Chọn từ 1 đến {limit} ảnh. Bạn đổi lại được cho tới khi thanh toán 70% còn lại; khi đó danh sách đã lưu gần
+          nhất được khoá.
         </p>
       )}
       {formError && (

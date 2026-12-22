@@ -72,9 +72,7 @@ export default function AdminConversation() {
         </Link>
       </p>
       <div className="chat-page__head">
-        <h1 id="conv-detail-title">
-          {conversation ? `Hội thoại với ${conversation.customer?.name}` : 'Hội thoại'}
-        </h1>
+        <h1 id="conv-detail-title">{conversation ? `Hội thoại với ${conversation.customer?.name}` : 'Hội thoại'}</h1>
         {conversation && (
           <p className="chat-page__status">
             Trạng thái: <StatusTag status={conversation.status} />

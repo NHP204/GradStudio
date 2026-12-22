@@ -5,8 +5,13 @@ import { remindersOf } from '../services/reminders.js';
 
 const router = Router();
 
-router.get('/reminders', requireAuth, requireRoleWithMessage(['customer'], 'Chỉ khách có nhắc lịch.'), async (req, res) => {
-  res.json({ reminders: await remindersOf(req.user.id) });
-});
+router.get(
+  '/reminders',
+  requireAuth,
+  requireRoleWithMessage(['customer'], 'Chỉ khách có nhắc lịch.'),
+  async (req, res) => {
+    res.json({ reminders: await remindersOf(req.user.id) });
+  },
+);
 
 export default router;

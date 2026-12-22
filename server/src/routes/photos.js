@@ -5,7 +5,13 @@ import multer from 'multer';
 import config from '../config.js';
 import { requireAuth, requireRole, requireRoleWithMessage } from '../middleware/auth.js';
 import {
-  checkUploadAccess, galleryFor, photoFileFor, putFinalLink, receivePhotos, saveSelection, uploadPhoto,
+  checkUploadAccess,
+  galleryFor,
+  photoFileFor,
+  putFinalLink,
+  receivePhotos,
+  saveSelection,
+  uploadPhoto,
 } from '../services/photos.js';
 
 const router = Router();
@@ -35,12 +41,17 @@ router.get('/bookings/:code/photos', requireAuth, requireRole('customer', 'admin
   res.json(await galleryFor(req.user, req.params.code));
 });
 
-router.get('/bookings/:code/photos/:photoId/file', requireAuth, requireRole('customer', 'admin', 'staff'), async (req, res) => {
-  const file = await photoFileFor(req.user, req.params.code, req.params.photoId);
-  res.set('X-Content-Type-Options', 'nosniff');
-  res.type(file.mime);
-  res.sendFile(file.path);
-});
+router.get(
+  '/bookings/:code/photos/:photoId/file',
+  requireAuth,
+  requireRole('customer', 'admin', 'staff'),
+  async (req, res) => {
+    const file = await photoFileFor(req.user, req.params.code, req.params.photoId);
+    res.set('X-Content-Type-Options', 'nosniff');
+    res.type(file.mime);
+    res.sendFile(file.path);
+  },
+);
 
 router.put(
   '/bookings/:code/selection',

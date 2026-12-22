@@ -9,10 +9,7 @@ export default function Forbidden() {
   return (
     <section className="page">
       <h1>Bạn không có quyền xem trang này</h1>
-      <p>
-        Trang này dành cho vai trò khác. Muốn dùng vai trò khác, hãy đăng xuất rồi đăng nhập bằng
-        tài khoản đó.
-      </p>
+      <p>Trang này dành cho vai trò khác. Muốn dùng vai trò khác, hãy đăng xuất rồi đăng nhập bằng tài khoản đó.</p>
       <p>
         <Link to={homeFor(user?.role)} className="btn btn--primary">
           Về trang chủ của bạn

@@ -41,8 +41,7 @@ export function useApiData(path) {
 
   const retry = useCallback(() => setAttempt((n) => n + 1), [])
   const setData = useCallback(
-    (updater) =>
-      setState((s) => ({ ...s, data: typeof updater === 'function' ? updater(s.data) : updater })),
+    (updater) => setState((s) => ({ ...s, data: typeof updater === 'function' ? updater(s.data) : updater })),
     [],
   )
 

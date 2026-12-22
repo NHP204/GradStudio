@@ -9,8 +9,15 @@ import config, { realNow } from '../config.js';
 import { query, transaction, nextCounter } from '../db/pool.js';
 import { bookingExists, getBooking, lockBooking, shootJobStatus } from '../db/bookings.js';
 import {
-  findCustomerPayment, getPaymentById, hasSelection, insertPayment, lockPaymentByTxnRef, markPaid, openPaymentOfKind,
-  paymentExists, saveResult,
+  findCustomerPayment,
+  getPaymentById,
+  hasSelection,
+  insertPayment,
+  lockPaymentByTxnRef,
+  markPaid,
+  openPaymentOfKind,
+  paymentExists,
+  saveResult,
 } from '../db/payments.js';
 import { conflict, forbidden, notFound, validationError } from '../errors.js';
 import { toStudioIso } from '../time.js';
@@ -34,7 +41,8 @@ export const MESSAGES = Object.freeze({
     remainder: 'Thanh toán không thành công, booking vẫn chờ thanh toán 70%.',
   },
   held: 'Thanh toán thành công. Lịch chụp đã được giữ.',
-  taken: 'Thanh toán thành công nhưng giờ này vừa có người đặt. Khoản cọc được bảo lưu, studio sẽ liên hệ đổi giờ cho bạn.',
+  taken:
+    'Thanh toán thành công nhưng giờ này vừa có người đặt. Khoản cọc được bảo lưu, studio sẽ liên hệ đổi giờ cho bạn.',
   locked: 'Thanh toán thành công. Danh sách ảnh đã chọn được khoá.',
   cancelled: 'Thanh toán thành công nhưng booking đã hủy. Studio sẽ hoàn tiền cho bạn.',
   alreadyPaid: 'Thanh toán thành công. Khoản này đã được ghi nhận trước đó.',
@@ -115,7 +123,9 @@ export async function createPayment(customer, code, body, ipAddr) {
     const now = realNow();
     const open = await openPaymentOfKind(tx, code, kind, now);
     if (open) {
-      throw conflict(`Bạn đang có một lần thanh toán đến ${hhmm(open.expiresAt)}. Hãy hoàn tất hoặc bấm Hủy trên trang VNPay.`);
+      throw conflict(
+        `Bạn đang có một lần thanh toán đến ${hhmm(open.expiresAt)}. Hãy hoàn tất hoặc bấm Hủy trên trang VNPay.`,
+      );
     }
 
     const number = await nextCounter(tx, 'payment');
@@ -129,7 +139,12 @@ export async function createPayment(customer, code, body, ipAddr) {
     await insertPayment(tx, { id, number, bookingCode: code, kind, amount, txnRef, createdAt, expiresAt });
 
     const redirectUrl = paymentUrl({
-      txnRef, amount, orderInfo: `${ORDER_INFO[kind]} ${code}`, ipAddr, createdAt, expiresAt,
+      txnRef,
+      amount,
+      orderInfo: `${ORDER_INFO[kind]} ${code}`,
+      ipAddr,
+      createdAt,
+      expiresAt,
     });
     const payment = paymentView(await getPaymentById(tx, id), now);
     return { payment, redirectUrl };
@@ -151,12 +166,14 @@ const returnBody = z.object({ params: z.record(z.string(), z.string()) });
 /** Kiểm 1–3 (params, chữ ký, mã website) trước khi đọc bất kỳ giá trị nào của kết quả. */
 function verifiedParams(body) {
   const parsed = returnBody.safeParse(body ?? {});
-  if (!parsed.success) throw validationError({ params: 'Gửi toàn bộ tham số vnp_* VNPay trả về (object, giá trị là chuỗi).' });
+  if (!parsed.success)
+    throw validationError({ params: 'Gửi toàn bộ tham số vnp_* VNPay trả về (object, giá trị là chuỗi).' });
   const { params } = parsed.data;
   const signature = checkSignature(params);
   if (signature === 'missing') throw validationError({ vnp_SecureHash: 'Thiếu chữ ký VNPay.' });
   if (signature === 'invalid') throw validationError({ vnp_SecureHash: 'Chữ ký VNPay không hợp lệ.' });
-  if (params.vnp_TmnCode !== config.vnpay.tmnCode) throw validationError({ vnp_TmnCode: 'Mã website VNPay không đúng.' });
+  if (params.vnp_TmnCode !== config.vnpay.tmnCode)
+    throw validationError({ vnp_TmnCode: 'Mã website VNPay không đúng.' });
   return params;
 }
 
@@ -185,7 +202,10 @@ async function holdIfFree(tx, booking) {
     room: current.shoot.room,
   };
   const check = await checkSlot(slot, {
-    db: tx, ignoreBookingCode: booking.code, checkOpeningHours: false, withSuggestions: false,
+    db: tx,
+    ignoreBookingCode: booking.code,
+    checkOpeningHours: false,
+    withSuggestions: false,
   });
   if (check.clash) {
     return { slotHeld: false, reason: `Giờ này không còn trống: ${check.reasons.join(' ')}`, message: MESSAGES.taken };

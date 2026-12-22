@@ -247,7 +247,9 @@ function Reschedule({ b, onSaved }) {
                 <li key={r}>{r}</li>
               ))}
             </ul>
-            <p className="check-result__label">Giờ trống gợi ý (cùng ngày, cùng người và phòng) — bấm để điền lại giờ:</p>
+            <p className="check-result__label">
+              Giờ trống gợi ý (cùng ngày, cùng người và phòng) — bấm để điền lại giờ:
+            </p>
             {clash.suggestions.length === 0 ? (
               <p>Không còn giờ trống cùng người và phòng trong ngày này.</p>
             ) : (
@@ -468,7 +470,9 @@ function Cancel({ b, onCancelled }) {
   return (
     <section className="card booking-section" aria-labelledby="abd-cancel">
       <h2 id="abd-cancel">Hủy booking</h2>
-      <p className="field__hint">Chỉ hủy khi booking Chờ cọc 30% hoặc Đã đặt lịch. Khách không tự hủy trong hệ thống.</p>
+      <p className="field__hint">
+        Chỉ hủy khi booking Chờ cọc 30% hoặc Đã đặt lịch. Khách không tự hủy trong hệ thống.
+      </p>
       {error && (
         <p className="form__error" role="alert">
           {error}
@@ -498,9 +502,8 @@ function Cancel({ b, onCancelled }) {
       ) : (
         <div className="confirm" role="group" aria-labelledby="abd-confirm-text">
           <p id="abd-confirm-text" className="confirm__text">
-            Hủy booking {b.code}? Người và phòng được nhả, nhắc lịch bị xoá, trạng thái thành Đã hủy và không đổi lại được.
-            Khoản đã thu ({formatPrice(b.paid || 0)}) vẫn được ghi; hoàn cọc studio
-            tự xử lý ngoài hệ thống.
+            Hủy booking {b.code}? Người và phòng được nhả, nhắc lịch bị xoá, trạng thái thành Đã hủy và không đổi lại
+            được. Khoản đã thu ({formatPrice(b.paid || 0)}) vẫn được ghi; hoàn cọc studio tự xử lý ngoài hệ thống.
           </p>
           <div className="form__actions">
             <button ref={confirmRef} type="button" className="btn btn--danger" disabled={pending} onClick={confirm}>

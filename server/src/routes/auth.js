@@ -17,7 +17,9 @@ const loginBody = z.object({
     .max(254, 'Email tối đa 254 ký tự.')
     .regex(EMAIL_PATTERN, 'Email không đúng định dạng.'),
   password: z
-    .string({ error: (issue) => (issue.input === undefined ? 'Vui lòng nhập mật khẩu.' : 'Mật khẩu phải là chuỗi ký tự.') })
+    .string({
+      error: (issue) => (issue.input === undefined ? 'Vui lòng nhập mật khẩu.' : 'Mật khẩu phải là chuỗi ký tự.'),
+    })
     .min(1, 'Vui lòng nhập mật khẩu.')
     .max(128, 'Mật khẩu tối đa 128 ký tự.'),
 });

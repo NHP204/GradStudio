@@ -13,8 +13,8 @@
 .booking-item {
   grid-template-columns: minmax(0, 1fr);
   grid-template-areas:
-    "main"
-    "side";
+    'main'
+    'side';
 }
 
 .booking-page,
@@ -145,7 +145,7 @@
 @media (min-width: 768px) {
   .booking-item {
     grid-template-columns: minmax(0, 1fr) auto;
-    grid-template-areas: "main side";
+    grid-template-areas: 'main side';
   }
 }
 

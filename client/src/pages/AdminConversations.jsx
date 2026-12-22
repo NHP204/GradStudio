@@ -75,9 +75,7 @@ function ConversationList({ conversations, filter }) {
                   </span>
                   <span className="conv__last">
                     {c.lastMessage?.from?.role === 'admin' ? 'Studio: ' : ''}
-                    {c.lastMessage?.type === 'request'
-                      ? 'Đã gửi yêu cầu đặt chụp'
-                      : c.lastMessage?.text}
+                    {c.lastMessage?.type === 'request' ? 'Đã gửi yêu cầu đặt chụp' : c.lastMessage?.text}
                   </span>
                 </span>
                 <span className="conv__side">

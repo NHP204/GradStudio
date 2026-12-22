@@ -74,8 +74,8 @@ function BookingBody({ b, extraNames }) {
         {depositPaid && b.status === 'Chờ cọc 30%' && (
           // Cọc thành công nhưng giờ đã bị chiếm (PO #8): khoản cọc được bảo lưu, Admin đổi giờ (C1).
           <p className="notice notice--muted">
-            Khoản cọc đã được ghi nhận nhưng giờ chụp đã có người đặt. Studio sẽ đổi giờ cho bạn; bạn không phải thanh toán
-            lại.
+            Khoản cọc đã được ghi nhận nhưng giờ chụp đã có người đặt. Studio sẽ đổi giờ cho bạn; bạn không phải thanh
+            toán lại.
           </p>
         )}
       </section>

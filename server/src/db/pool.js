@@ -70,10 +70,7 @@ export async function transaction(fn) {
  * @param {string} name
  */
 export async function nextCounter(tx, name) {
-  const { rows } = await tx.query(
-    'UPDATE counters SET value = value + 1 WHERE name = $1 RETURNING value',
-    [name],
-  );
+  const { rows } = await tx.query('UPDATE counters SET value = value + 1 WHERE name = $1 RETURNING value', [name]);
   if (rows.length === 0) throw new Error(`Không có bộ đếm "${name}" trong bảng counters.`);
   return rows[0].value;
 }
