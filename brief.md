@@ -1265,3 +1265,51 @@ Sửa các mục Prompt 44 tìm ra. KHÔNG sửa server/, client/, tools/, docs/
 TỰ KIỂM: tìm lại "docs/pa3", "docs/pa4" (chữ thường) trong các file đã sửa → 0; mọi link docs/PA3, docs/PA4 trỏ tới file có thật; tổng điểm vẫn
 92. git diff --stat. Không commit. Báo ngắn.
 ````
+
+## Prompt 46 — Khảo sát: harness hiện có so với rubric PA#5
+````text
+KHÔNG sửa file nào. Đọc docs/ (rubric PA#5 nếu đã chép vào repo; nếu chưa, tôi dán nội dung sau), CLAUDE.md, AI-LOG.md, package.json của
+server/ và client/, mọi file cấu hình lint/format/test, .github/ (nếu có), .git/hooks (hook đang bật), git remote -v.
+Báo theo mục:
+1. Gate hiện có: formatter, linter, test, type check, CI, pre-commit — mỗi gate: tool, file cấu hình, lệnh, chạy ở đâu, commit thêm nó
+   (git log --diff-filter=A -- <file cấu hình>), có commit/lần chạy nào nó từng đỏ không (dẫn chứng: AI-LOG, commit sửa ngay sau). Gate nào
+   CHƯA có.
+2. Remote GitHub: có không, tên repo, đã push tới commit nào; Actions đã từng chạy chưa.
+3. Lịch sử CLAUDE.md: git log --follow -p -- CLAUDE.md — bảng: ngày, commit, dòng thêm/sửa/xoá, lý do (khớp được với mục AI-LOG hoặc sự cố
+   nào không).
+4. Ứng viên sự cố cho mục Self-review (ít nhất 6, từ ít nhất 2 milestone PA#2/PA#3/PA#4): trợ lý làm sai gì, cái gì bắt được (gate, test,
+   CI, trình duyệt ở một độ rộng, DevTools, đọc diff), commit sửa (mã ngắn, có thật), luật đã thêm sau đó hoặc chưa. Đánh dấu sự cố nào do
+   gate TỰ ĐỘNG bắt (ESLint, test, contract-check). Gợi ý tìm: AI-LOG các mục Đã sửa/Loại bỏ.
+5. AI-LOG: có đủ phần PA#2, PA#3, PA#4 không; định dạng các trường; số commit chạm AI-LOG.md theo từng milestone (git log --format="%ad %h %s"
+   --date=short -- AI-LOG.md).
+6. Cổng do người làm: các bước không hoàn tác được bằng một lệnh (seed xoá CSDL, push, tag, nộp, gửi email thật, thanh toán ngoài sandbox) —
+   đang được chặn/ghi lại ở đâu (never list, AI-LOG "Tự làm", Tool: none).
+7. Bí mật: quét git log --all -p tìm khoá/mật khẩu thật (KHÔNG in giá trị); .env.example có đủ biến, không giá trị thật.
+8. Đề xuất kế hoạch thêm gate: formatter check (Prettier: lệnh, file bỏ qua — client/dist, docs?), ESLint cho server, script chạy từ gốc
+   repo, workflow CI (PostgreSQL service, biến môi trường giả — test không cần bí mật thật), thứ tự commit để mỗi gate đỏ thật một lần trước
+   khi xanh. Gói thêm phải không có install script.
+9. CẦN TÔI QUYẾT: đánh số, mỗi mục có phương án và đề xuất.
+Không commit.
+````
+
+## Prompt 47 — Log: khôi phục mục PA#2, PA#3 bị trình định dạng viết lại (sự cố H)
+````text
+Đang ở nhánh master. CHỈ sửa AI-LOG.md.
+1. Khôi phục NGUYÊN VĂN phần PA#2 theo `git show pa2-submitted:AI-LOG.md` và phần PA#3 theo `git show pa3-submitted:AI-LOG.md` (thay đúng
+   hai phần đó, từng byte, kể cả tiêu đề và ký tự *, _, <h1>, JWT_SECRET, VNP_*). Không đụng phần PA#4 ngoài bước 2.
+2. Phần PA#4: 15 tiêu đề bị thụt 2 dấu cách → bỏ đúng khoảng trắng đầu dòng để thành heading lại. Không đổi chữ nào khác. Không sửa nội dung
+   hay chỗ trống của mục cũ.
+3. Thêm ở CUỐI phần PA#4 một mục mới có ngày hôm nay (đúng mẫu: Công cụ / Yêu cầu / Giữ lại / Đã sửa / Loại bỏ / Tự làm / Ghi chú / Đã kiểm
+   tra), nội dung:
+   - sự cố: một trình định dạng Markdown đã viết lại AI-LOG trong commit 720a415 (commit JOB), đổi mục PA#2/PA#3 đã nộp và làm 15 tiêu đề
+     PA#4 bị thụt; phát hiện khi so `git diff -w pa3-submitted HEAD -- AI-LOG.md` (Prompt 47);
+   - đã khôi phục nguyên văn theo tag, sửa khoảng trắng 15 tiêu đề;
+   - đính chính mục "2026-12-07 — Kiểm yêu cầu nộp": mục đó được commit ngày 16/12 (4b7280a) và ghi đã đổi tiêu đề "# PA#4" và điền chỗ trống
+     của Prompt 8, nhưng HEAD lúc đó chưa đổi — tiêu đề PA#4 <giữ "# PA#4" hay đổi — xem bước 4>; chỗ trống không điền vào mục cũ;
+   - bổ sung các chỗ trống […] ở dòng 28, 883, 918, 954, 996, 1013: <tôi điền kết quả thật hoặc "không ghi lại kết quả" cho từng dòng>;
+   - lý do commit 5b523f2 (luật không đọc trọn rubric.pdf): <tôi điền>.
+4. Tiêu đề cấp của phần PA#4: rubric PA#4 ghi "## PA#4". Nếu các phần PA#2, PA#3 (sau khôi phục) dùng "## PA#2", "## PA#3" thì đổi "# PA#4" →
+   "## PA#4" và hạ các tiêu đề mục của PA#4 cho đúng cấp; ghi việc này trong mục mới ở bước 3.
+TỰ KIỂM: phần PA#2 khớp từng byte với pa2-submitted, phần PA#3 khớp với pa3-submitted (so bằng script, báo kết quả); phần PA#4 chỉ khác bản HEAD
+ở khoảng trắng đầu dòng tiêu đề, cấp tiêu đề và mục mới (git diff -w); git diff --stat chỉ AI-LOG.md. Không commit. Báo ngắn.
+````

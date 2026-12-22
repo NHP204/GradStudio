@@ -5,12 +5,12 @@
 - Tool: Claude (claude AI).
 - Asked for: Prompt 1 trong brief.md — Màn 1 theo docs/pa1, kèm khối Quy tắc.
 - Kept: header / main / footer, nav có aria-current ở "Dịch vụ"; ba
-  thẻ `<article>` gói chụp có `<h3>`; tin nhắn chat là `<ol>` có `<time>`; form chat
-  action="hoi-thoai.html" có label "Tin nhắn" hiển thị và nút submit "Gửi";
-  nav "Chuyển màn demo" gồm ba `<a href>`; chat là khối bình thường ở 360px,
-  nằm cạnh hero từ 1280px.
+thẻ `<article>` gói chụp có `<h3>`; tin nhắn chat là `<ol>` có `<time>`; form chat
+action="hoi-thoai.html" có label "Tin nhắn" hiển thị và nút submit "Gửi";
+nav "Chuyển màn demo" gồm ba `<a href>`; chat là khối bình thường ở 360px,
+nằm cạnh hero từ 1280px.
 - Changed: không — lần trả lời đầu đạt .
-- Rejected: không có.
+- Rejected: không có. 
 - By hand: không.
 
 ## 2026-11-03 — Màn 1: hero chưa khớp PA#1
@@ -18,15 +18,15 @@
 - Tool: Claude (claude AI).
 - Asked for: Prompt 2 trong brief.md.
 - Lỗi của trợ lý: đặt cạnh docs/pa1/prototype/01-customer-services-chat.png ở
-  1280px thì thấy header là thanh nền nâu đặc nằm trên ảnh, trong khi PA#1 header
-  trong suốt đè lên ảnh; lớp phủ tối đều một màu nên ảnh đậm hơn nhiều so với
-  thiết kế.
+1280px thì thấy header là thanh nền nâu đặc nằm trên ảnh, trong khi PA#1 header
+trong suốt đè lên ảnh; lớp phủ tối đều một màu nên ảnh đậm hơn nhiều so với
+thiết kế.
 - Kept: header position: absolute, nền trong suốt; hero có padding-top
-  bằng chiều cao header; gradient ngang 0.8 → 0.55 → 0.25 từ 1280px; lớp phủ đều
-  0.7 dưới 1280px vì chữ trải hết chiều ngang. `<header>` vẫn là con trực tiếp của
-  `<body>`, nằm ngoài `<main>` — tab Accessibility vẫn hiện "banner".
+bằng chiều cao header; gradient ngang 0.8 → 0.55 → 0.25 từ 1280px; lớp phủ đều
+0.7 dưới 1280px vì chữ trải hết chiều ngang. `<header>` vẫn là con trực tiếp của
+`<body>`, nằm ngoài `<main>` — tab Accessibility vẫn hiện "banner".
 - Changed: [không thêm / vd. ở 768px h1 bị header che; yêu cầu
-  padding-top lấy từ biến chiều cao header].
+padding-top lấy từ biến chiều cao header].
 - Rejected: không có.
 - By hand: không.
 
@@ -34,13 +34,13 @@
 
 - Tool: Claude (claude AI).
 - Asked for: Prompt 3 trong brief.md — Màn 2 ở trạng thái "Linh đã chốt 14:00",
-  kèm khối Quy tắc.
+kèm khối Quy tắc.
 - Kept: ba cột ở 1280px, hai cột ở 768px, một cột ở 360px theo thứ tự
-  chat → form booking → bảng lịch → gợi ý → danh sách khách; lịch tài nguyên là
-  `<table>` có `<caption>` nằm trong div.table-scroll, ô bận có chữ; form booking
-  action="lich-chup.html" với nút type="submit" "Tạo booking" và nút
-  type="button" "Gửi báo giá vào chat"; mọi trường có `<label>`, "Dịch vụ thêm"
-  nằm trong `<fieldset>`; avatar chữ cái đầu; tên khách dài xuống dòng ở 360px.
+chat → form booking → bảng lịch → gợi ý → danh sách khách; lịch tài nguyên là
+`<table>` có `<caption>` nằm trong div.table-scroll, ô bận có chữ; form booking
+action="lich-chup.html" với nút type="submit" "Tạo booking" và nút
+type="button" "Gửi báo giá vào chat"; mọi trường có `<label>`, "Dịch vụ thêm"
+nằm trong `<fieldset>`; avatar chữ cái đầu; tên khách dài xuống dòng ở 360px.
 - Changed: không — lần trả lời đầu đạt .
 - Rejected: không có.
 - By hand: không.
@@ -50,25 +50,27 @@
 - Tool: Claude (claude AI).
 - Asked for: Prompt 4 trong brief.md — Màn 3, kèm khối Quy tắc.
 - Kept: dải 7 ngày là `<ol>`, ngày 24 có aria-current="date"; timeline
-  `<ol>` với 09:00 trong `<del>`; hai `<dl>` cho chi tiết booking và giá (1.800.000đ,
-  540.000đ, 1.260.000đ); thẻ booking đứng trước lịch ở 360px, hai cột ở 1280px;
-  "Thanh toán cọc 30%" là type="button".
+`<ol>` với 09:00 trong `<del>`; hai `<dl>` cho chi tiết booking và giá (1.800.000đ,
+540.000đ, 1.260.000đ); thẻ booking đứng trước lịch ở 360px, hai cột ở 1280px;
+"Thanh toán cọc 30%" là type="button".
 - Changed: không — lần trả lời đầu đạt.
 - Rejected: không có.
 - By hand: không.
 
-# PA#3
+
+
+## PA#3
 
 ## 2026-11-24 — File quy ước cho PA#3 (CLAUDE.md)
 
-- Công cụ: Claude CLI
+- Công cụ:  Claude CLI
 - Yêu cầu: Dựa vào các file đã cung cấp viết lại file Claude.md cho PA#3
 - Giữ lại (Kept): stack React + Vite + React Router, CSS thuần; mục API (chỉ gọi endpoint trong hợp đồng,
   đường dẫn tương đối `/api`); mục Never (không sửa `docs/api/`, `mock/`; không demo control; không ảnh người thật).
 - Đã sửa (Changed): thay toàn bộ quy tắc PA#2 (trang tĩnh, không JavaScript); thêm mục Phạm vi để không sửa
   các trang PA#2 ở gốc repo.
 - Loại bỏ (Rejected): Không.
-- Tự làm (By hand): không.
+- Tự làm (By hand):  không.
 
 ## 2026-11-24 — Hợp đồng: README và 01-auth (Prompt 1)
 
@@ -295,8 +297,8 @@
   kiểm loại trước rồi kích thước; id Admin trùng thêm `-2`, `-3`.
 - Đã kiểm tra: mock mới + contract-check → 84/84, 0 FAIL; khởi động lại mock + contract-check lần 2 → 84/84, 0 FAIL, kết quả giống hệt;
   thử tay (fetch): Admin mới đăng nhập 200; hủy GS-1023 nhả lịch Mai/Tuấn/Phòng A, `paid` 3.675.000, nhắc lịch và việc rỗng;
-  cọc GS-1024 → giữ Mai 13–14, Tuấn 14–16, Phòng B, nhắc lịch gửi 23/10 13:00, có j-1024-_; đổi sang 16:00 → lịch và nhắc lịch tính lại;
-  `git diff --stat` chỉ `mock/server.mjs`; `git diff -- docs/api` trống; import chỉ `node:_`.
+  cọc GS-1024 → giữ Mai 13–14, Tuấn 14–16, Phòng B, nhắc lịch gửi 23/10 13:00, có j-1024-*; đổi sang 16:00 → lịch và nhắc lịch tính lại;
+  `git diff --stat` chỉ `mock/server.mjs`; `git diff -- docs/api` trống; import chỉ `node:*`.
 
 ## 2026-11-25 — Client: khung app và G2 đăng nhập (Prompt 10)
 
@@ -341,7 +343,7 @@
 ## 2026-11-25 — Client: font tự chứa có chữ tiếng Việt (Prompt 11)
 
 - Công cụ: Claude CLI.
-- Yêu cầu: Prompt 11 trong brief.md — sửa "quyê ̀n" (dấu tách khỏi chữ) ở màn không có quyền: font .woff2 tự chứa
+- Yêu cầu: Prompt 11 trong brief.md — sửa "quyê ̀n" (dấu tách khỏi chữ) ở <h1> màn không có quyền: font .woff2 tự chứa
   (latin + vietnamese) trong `client/src/assets/fonts/`, `@font-face` với `font-display: swap`, font dự phòng có tiếng Việt,
   áp dụng cho mọi tiêu đề và nút; không nạp qua mạng, không thêm package, không tự tạo file nhị phân.
 - Giữ lại (Kept): `client/src/styles/fonts.css` — 10 `@font-face` (Playfair Display 500 thường/nghiêng cho tiêu đề và logo;
@@ -359,8 +361,8 @@
   (mock mới báo EADDRINUSE, kiểm tra chạy với mock cũ); bước dọn cuối của trợ lý dừng luôn mock đó.
 - Đã kiểm tra: `npm run build` — 10 file .woff2 vào `dist/assets/`; `npx vite preview` + Chrome headless với
   `--host-resolver-rules="MAP * ~NOTFOUND, EXCLUDE localhost"` (fetch tới cdn.jsdelivr.net từ trang → bị chặn); đăng nhập Linh,
-  mở `/admin/conversations`; chèn tạm (chỉ trong trình duyệt) và nút `.btn` với "quyền", "Đã chốt lịch", "Hoàn thành",
-  "Chờ cọc 30%", "Nhận ảnh"; CDP `CSS.getPlatformFontsForNode`: mọi chỉ dùng "Playfair Display Medium (web)", mọi nút
+  mở `/admin/conversations`; chèn tạm (chỉ trong trình duyệt) <h1> và nút `.btn` với "quyền", "Đã chốt lịch", "Hoàn thành",
+  "Chờ cọc 30%", "Nhận ảnh"; CDP `CSS.getPlatformFontsForNode`: mọi <h1> chỉ dùng "Playfair Display Medium (web)", mọi nút
   "Be Vietnam Pro SemiBold (web)", không ký tự nào rơi xuống font hệ thống (14/14 PASS); `document.fonts` nạp đủ 5 kiểu;
   văn bản hiển thị không có ký tự U+0300–U+036F; ảnh chụp 360px đọc đúng dấu.
 
@@ -433,17 +435,17 @@
   "Đã gửi yêu cầu đặt chụp"; câu "lịch chỉ được giữ sau khi đặt cọc 30%" ở đầu form yêu cầu; nhãn "Dịch vụ thêm (không tính thêm tiền)"
   (PO #6); `<h2>` "Tin nhắn" ẩn khỏi mắt (chỉ cho trình đọc màn hình); `/chat` và `/booking-request` chỉ cho customer.
 - Đã kiểm tra: `npm run build` + `npx vite preview` + script CDP (Chrome headless). Normal 49/49 PASS: Linh gửi tin (rỗng → lỗi cạnh ô
-  - `aria-invalid` + `aria-describedby`; 1001 ký tự → lỗi; bấm 2 lần + `requestSubmit` → một POST; nút khoá "Đang gửi…"; tin hiện, ô
-    xoá, không reload); `/booking-request` trống → lỗi cạnh 4 ô, focus ô đầu; ghi chú 501 → lỗi; giữ dữ liệu; gửi → `/chat` + thẻ yêu cầu
-    "Tốt nghiệp cá nhân, Gói Tốt nghiệp Premium, 24/10/2026, 09:00, makeup 08:00, Makeup"; Linh mở `/admin/conversations` → không có quyền;
-    chưa đăng nhập mở c-linh → `/login?next=%2Fadmin%2Fconversations%2Fc-linh`; Thảo: c-linh đầu danh sách, lọc Chưa trả lời (URL,
-    `aria-current`, reload, Back), c-khoa trả lời → Đang tư vấn (cả sau reload), mở thẳng c-linh đủ tin, trả lời vẫn Đang tư vấn,
-    `c-khong-co` → "Không tìm thấy hội thoại." không Thử lại; Linh thấy trả lời của studio. Log mock: 4 POST cho 4 lần gửi, mỗi lần mở
-    trang không request lặp. Slow: 4 route hiện đang tải rồi tải xong (`/chat` 6,2 s = `/me` → danh sách → chi tiết, mỗi bước 2 s);
-    error: 4 route lỗi + Thử lại; empty: "Chưa có tin nhắn nào. Hãy hỏi studio về gói bạn quan tâm.", "Studio chưa có gói chụp nào để
-    đặt…", "Chưa có hội thoại nào.", "Hội thoại chưa có tin nhắn nào.". Mọi route × chế độ × 360/768/1280: không cuộn ngang, một `<h1>`,
-    không nhảy heading, đủ landmark, nút/link/ô ≥ 44px, chữ ≥ 16px, ô nào cũng có label, console không lỗi. `npm run lint` sạch;
-    `git diff -- docs/api mock` trống.
+  + `aria-invalid` + `aria-describedby`; 1001 ký tự → lỗi; bấm 2 lần + `requestSubmit` → một POST; nút khoá "Đang gửi…"; tin hiện, ô
+  xoá, không reload); `/booking-request` trống → lỗi cạnh 4 ô, focus ô đầu; ghi chú 501 → lỗi; giữ dữ liệu; gửi → `/chat` + thẻ yêu cầu
+  "Tốt nghiệp cá nhân, Gói Tốt nghiệp Premium, 24/10/2026, 09:00, makeup 08:00, Makeup"; Linh mở `/admin/conversations` → không có quyền;
+  chưa đăng nhập mở c-linh → `/login?next=%2Fadmin%2Fconversations%2Fc-linh`; Thảo: c-linh đầu danh sách, lọc Chưa trả lời (URL,
+  `aria-current`, reload, Back), c-khoa trả lời → Đang tư vấn (cả sau reload), mở thẳng c-linh đủ tin, trả lời vẫn Đang tư vấn,
+  `c-khong-co` → "Không tìm thấy hội thoại." không Thử lại; Linh thấy trả lời của studio. Log mock: 4 POST cho 4 lần gửi, mỗi lần mở
+  trang không request lặp. Slow: 4 route hiện đang tải rồi tải xong (`/chat` 6,2 s = `/me` → danh sách → chi tiết, mỗi bước 2 s);
+  error: 4 route lỗi + Thử lại; empty: "Chưa có tin nhắn nào. Hãy hỏi studio về gói bạn quan tâm.", "Studio chưa có gói chụp nào để
+  đặt…", "Chưa có hội thoại nào.", "Hội thoại chưa có tin nhắn nào.". Mọi route × chế độ × 360/768/1280: không cuộn ngang, một `<h1>`,
+  không nhảy heading, đủ landmark, nút/link/ô ≥ 44px, chữ ≥ 16px, ô nào cũng có label, console không lỗi. `npm run lint` sạch;
+  `git diff -- docs/api mock` trống.
 
 ## 2026-11-25 — Client: G5–G6, kiểm tra trùng, đề xuất giờ, tạo booking (Prompt 14)
 
@@ -454,7 +456,7 @@
   kèm lý do tới khi khách đồng ý); phía khách `/chat`: thẻ đề xuất + "Đồng ý giờ này" / "Từ chối" (`POST /api/proposals/:id/answer`);
   cả trang cuộn, không cột cuộn riêng (Fix these); thứ tự ở 360px chat → kiểm tra → booking → lịch; FRONTEND.md mục 4.
 - Giữ lại (Kept): `components/admin/ScheduleCheck.jsx` — ô Ngày, Giờ bắt đầu chụp (`step=1800`), Gói (`<optgroup>`), Dịch vụ thêm
-  (`<fieldset>`), Thợ makeup (khoá khi không có makeup), Thợ chụp, Phòng; kiểm tra trước khi gửi theo body _slot_ của 04 (phút 00/30,
+  (`<fieldset>`), Thợ makeup (khoá khi không có makeup), Thợ chụp, Phòng; kiểm tra trước khi gửi theo body *slot* của 04 (phút 00/30,
   cả slot gồm makeup trong giờ mở cửa từ `openingHours`); form → `staffIds`; lỗi 400 `staffIds` hiện ở ô thợ; kết quả "Trùng lịch" /
   "Không trùng" + `reasons` nguyên văn + gợi ý "14:00 — makeup 13:00–14:00 · Mai; chụp 14:00–16:00 · Tuấn · Phòng B"; 409 khi đề xuất hiện
   `error.reasons`/`error.suggestions`; nút đề xuất khoá + lý do khi đang có đề xuất "Chờ khách trả lời".
@@ -716,15 +718,15 @@
   `?payment=` "như /bookings/GS-1024", `/admin/conversations/c-linh`, `/admin/bookings/GS-1023` và dòng GS-1024 "như GS-1023") nên không
   phải thêm; đối chiếu cột Endpoint của từng route với các lời gọi `apiFetch` / `useApiData` trong code (kể cả lời gọi có điều kiện
   `GET /api/conversations/:id` ở `/chat`, `GET /api/schedule?date=` ở c-linh) — khớp, không chỗ nào phải sửa; ghi rõ PAY-x ở dòng gallery
-  ("PAY-3 khi đi trọn luồng G1→G11, PAY-1 nếu Bảo trả trước"); thêm .gitignore gốc (node_modules/, \*.log, mock-log.txt, test-results/ —
+  ("PAY-3 khi đi trọn luồng G1→G11, PAY-1 nếu Bảo trả trước"); thêm .gitignore gốc (node_modules/, *.log, mock-log.txt, test-results/ —
   không file nào đang track bị bỏ qua).
 - Ghi chú: form đổi lịch không tự kiểm giờ mở cửa vì admin không đọc được /api/settings (chỉ superadmin), dựa vào lỗi 400 của API; lỗi
   400 của ô link file không kích hoạt được qua giao diện vì client chặn trước, API có ví dụ 400 trong docs/api/10-photos.md và
   contract-check PASS. client/dist chưa build lại sau thay đổi của AdminConversation.jsx (prompt chỉ cho sửa 5 file) — cần
   `npm run build` trước khi nộp.
-- Đã kiểm tra:
+- Đã kiểm tra: 
 
-# PA#4
+## PA#4
 
 ## 2026-12-05 — File quy ước cho server (CLAUDE.md)
 
@@ -778,7 +780,7 @@
 - Đã kiểm tra: git diff --stat chỉ docs/api; contract-check không có lỗi cấu trúc; GS-1022 (Chủ nhật 25/10 15:00) và GS-1024
   vẫn nằm trong giờ mở cửa mới.
 
-  ## 2026-12-05 — Hợp đồng: booking và thanh toán VNPay sandbox (Prompt 4, 4b, 4c)
+## 2026-12-05 — Hợp đồng: booking và thanh toán VNPay sandbox (Prompt 4, 4b, 4c)
 
 - Công cụ: Claude CLI.
 - Yêu cầu: Prompt 4, 4b và 4c trong brief.md — booking (người cho từng việc, đổi giờ, hủy) và thanh toán qua VNPay
@@ -1026,7 +1028,7 @@
 - Đã kiểm tra: chạy auth.test.js trên gradstudio_test — đỏ 7/7; 1–6 do 404 /api/auth/login, S2 do JWT_SECRET "short"
   không bị chặn; không lỗi cú pháp hay kết nối.
 
-  ## 2026-12-05 — AUTH: đăng nhập JWT, middleware, JWT_SECRET ≥ 32 (Prompt 10)
+## 2026-12-05 — AUTH: đăng nhập JWT, middleware, JWT_SECRET ≥ 32 (Prompt 10)
 
 - Công cụ: Claude CLI.
 - Yêu cầu: Prompt 10 trong brief.md — làm server/test/auth.test.js xanh, đúng docs/api/01-auth.md; không sửa test, hợp đồng,
@@ -1055,7 +1057,7 @@
   - npm test toàn bộ trên gradstudio_test xanh 10/10 (auth 7, health 3) (gồm ca JWT_SECRET 48 ký tự của S2);
   - contract-check --only 01-auth.md trên seed mới 0 FAIL.
 
-  ## 2026-12-05 — Test: CAT catalogue (Prompt 11, 11b)
+## 2026-12-05 — Test: CAT catalogue (Prompt 11, 11b)
 
 - Công cụ: Claude CLI.
 - Yêu cầu: Prompt 11 trong brief.md — chỉ viết server/test/catalogue.test.js. Prompt 11b — trả lời câu hỏi của trợ lý về giá "từ".
@@ -1086,7 +1088,7 @@
 - Đã kiểm tra: chạy catalogue.test.js trên gradstudio_test — đỏ 2/2, lý do 404 /api/catalogue; không lỗi cú pháp, kết nối hay đọc
   file hợp đồng.
 
-  ## 2026-12-05 — CAT: catalogue từ CSDL (Prompt 12)
+## 2026-12-05 — CAT: catalogue từ CSDL (Prompt 12)
 
 - Công cụ: Claude CLI.
 - Yêu cầu: Prompt 12 trong brief.md — làm server/test/catalogue.test.js xanh, đúng docs/api/02-catalogue.md; không sửa test,
@@ -1107,7 +1109,7 @@
   - npm test toàn bộ trên gradstudio_test xanh 12/12 (auth 7, catalogue 2, health 3);
   - contract-check --only 02-catalogue.md trên seed mới 0 FAIL.
 
-  ## 2026-12-05 — Test: CONV hội thoại, tin nhắn, định tuyến; S4 hội thoại (Prompt 13, 13b)
+## 2026-12-05 — Test: CONV hội thoại, tin nhắn, định tuyến; S4 hội thoại (Prompt 13, 13b)
 
 - Công cụ: Claude CLI.
 - Yêu cầu: Prompt 13 trong brief.md — chỉ viết server/test/conversations.test.js. Prompt 13b — trả lời câu hỏi của trợ lý về
@@ -1149,7 +1151,7 @@
 - Đã kiểm tra: chạy conversations.test.js trên gradstudio_test — đỏ 6/6, lý do 404 (chưa có /api/conversations, /api/messages,
   /api/booking-requests); không lỗi cú pháp hay kết nối.
 
-  ## 2026-12-05 — CONV: hội thoại, tin nhắn, định tuyến, yêu cầu đặt chụp (Prompt 14)
+## 2026-12-05 — CONV: hội thoại, tin nhắn, định tuyến, yêu cầu đặt chụp (Prompt 14)
 
 - Công cụ: Claude CLI.
 - Yêu cầu: Prompt 14 trong brief.md — làm server/test/conversations.test.js xanh, đúng docs/api/03-conversations.md; không sửa
@@ -1201,7 +1203,7 @@
   - npm test toàn bộ trên gradstudio_test xanh 18/18;
   - contract-check --only 03-conversations.md trên seed mới 0 FAIL.
 
-  ## 2026-12-05 — Test: R1 kiểm tra trùng theo người và phòng (Prompt 15, 15b)
+## 2026-12-05 — Test: R1 kiểm tra trùng theo người và phòng (Prompt 15, 15b)
 
 - Công cụ: Claude CLI.
 - Yêu cầu: Prompt 15 trong brief.md — chỉ viết server/test/r1-clash.test.js. Prompt 15b — trả lời câu hỏi của trợ lý về ca
@@ -1242,7 +1244,7 @@
 - Đã kiểm tra: chạy r1-clash.test.js trên gradstudio_test — đỏ 6/6, lý do 404 (chưa có /api/schedule, /api/schedule/check);
   không lỗi cú pháp hay kết nối.
 
-  ## 2026-12-05 — R1: lịch và kiểm tra trùng (Prompt 16)
+## 2026-12-05 — R1: lịch và kiểm tra trùng (Prompt 16)
 
 - Công cụ: Claude CLI.
 - Yêu cầu: Prompt 16 trong brief.md — làm server/test/r1-clash.test.js xanh, đúng docs/api/04-schedule.md; không sửa test,
@@ -1274,7 +1276,7 @@
   - npm test toàn bộ trên gradstudio_test xanh 24/24;
   - contract-check --only 04-schedule.md trên seed mới 0 FAIL.
 
-  ## 2026-12-05 — Test: R2 tạo booking chỉ sau khi khách đồng ý; đề xuất thay thế (Prompt 17)
+## 2026-12-05 — Test: R2 tạo booking chỉ sau khi khách đồng ý; đề xuất thay thế (Prompt 17)
 
 - Công cụ: Claude CLI.
 - Yêu cầu: Prompt 17 trong brief.md — chỉ viết server/test/r2-agree.test.js; trợ lý tự chạy test và báo cáo theo mẫu.
@@ -1302,7 +1304,7 @@
       ý, không tạo đề xuất mới;
   - giờ của các ca 15:00 và 16:00 (p-2, p-3, booking theo p-2) tính theo quy tắc khung giờ trong
 
-  ## 2026-12-05 — R2: đề xuất giờ, khách trả lời, tạo booking sau khi đồng ý (Prompt 18)
+## 2026-12-05 — R2: đề xuất giờ, khách trả lời, tạo booking sau khi đồng ý (Prompt 18)
 
 - Công cụ: Claude CLI.
 - Yêu cầu: Prompt 18 trong brief.md — làm server/test/r2-agree.test.js xanh, đúng 05-proposals.md và POST /api/bookings của
@@ -1327,7 +1329,7 @@
 - Đã kiểm tra: trợ lý chạy toàn bộ test trên CSDL test (.env.test) — 0 fail; contract-check --only 05-proposals.md trên seed mới
   — 0 FAIL; kiểm cổng 3001 trống và chỉ dừng PID của mình. Tôi đọc kết quả và tự kiểm git diff -- server/test docs/api trống.
 
-  ## 2026-12-05 — Test: R3 tiền do server tính; R7 đổi giờ và hủy; S4 booking (Prompt 19)
+## 2026-12-05 — Test: R3 tiền do server tính; R7 đổi giờ và hủy; S4 booking (Prompt 19)
 
 - Công cụ: Claude CLI.
 - Yêu cầu: Prompt 19 trong brief.md — chỉ viết server/test/r3-r7-bookings.test.js; trợ lý tự chạy test và báo cáo theo mẫu.
@@ -1365,7 +1367,7 @@
 - Đã kiểm tra: trợ lý chạy r3-r7-bookings.test.js trên CSDL test (.env.test) — đỏ 5/5; test 1 dừng ở bước xem booking (404),
   các test khác dừng ở endpoint chưa có (404); tôi đọc kết quả.
 
-  ## 2026-12-05 — R3, R7: danh sách, chi tiết, đổi giờ, hủy booking (Prompt 20, 20b)
+## 2026-12-05 — R3, R7: danh sách, chi tiết, đổi giờ, hủy booking (Prompt 20, 20b)
 
 - Công cụ: Claude CLI.
 - Yêu cầu: Prompt 20 trong brief.md — làm server/test/r3-r7-bookings.test.js xanh, đúng 06-bookings.md; thêm yêu cầu sửa làm tròn
@@ -1392,7 +1394,7 @@
 - Đã kiểm tra: trợ lý chạy toàn bộ test trên CSDL test (.env.test) — 0 fail; contract-check --only 06-bookings.md trên seed mới
   — 0 FAIL; tôi đọc kết quả.
 
-  ## 2026-12-05 — Test: R4 cọc giữ chỗ; R8 kết quả có chữ ký, gửi lặp, khoản còn hạn; S4 thanh toán (Prompt 21)
+## 2026-12-05 — Test: R4 cọc giữ chỗ; R8 kết quả có chữ ký, gửi lặp, khoản còn hạn; S4 thanh toán (Prompt 21)
 
 - Công cụ: Claude CLI.
 - Yêu cầu: Prompt 21 trong brief.md — chỉ viết server/test/r4-r8-payments.test.js; trợ lý tự chạy test và báo cáo theo mẫu.
@@ -1429,7 +1431,7 @@
 - Đã kiểm tra: trợ lý chạy r4-r8-payments.test.js trên CSDL test (.env.test) — đỏ 8/8, lý do 404 (chưa có endpoint thanh toán);
   tôi đọc kết quả.
 
-  ## 2026-12-05 — R4, R8: thanh toán VNPay sandbox (Prompt 22)
+## 2026-12-05 — R4, R8: thanh toán VNPay sandbox (Prompt 22)
 
 - Công cụ: Claude CLI.
 - Yêu cầu: Prompt 22 trong brief.md — làm server/test/r4-r8-payments.test.js xanh, đúng 07-payments.md; thêm GET /api/reminders
@@ -1458,7 +1460,7 @@
 - Đã kiểm tra: trợ lý chạy toàn bộ test trên CSDL test (.env.test) — 0 fail; contract-check --only 07-payments.md trên seed mới
   — 0 FAIL; tôi đọc kết quả và tự kiểm git diff -- server/test docs/api trống.
 
-  ## 2026-12-05 — S2: bí mật VNPay bắt buộc khi khởi động; hợp đồng vnp_PayDate (Prompt 22b, 22c)
+## 2026-12-05 — S2: bí mật VNPay bắt buộc khi khởi động; hợp đồng vnp_PayDate (Prompt 22b, 22c)
 
 - Công cụ: Claude CLI.
 - Yêu cầu: 22b — thêm dòng 400 vnp_PayDate vào 07-payments.md (## Changes) và test S2 cho bí mật VNPay (đỏ); 22c — config.js bắt
@@ -2289,3 +2291,49 @@
 - Tự làm (By hand): bỏ dấu <> quanh link và ngày trong hai file po-decisions.md, commit; giữ tổng tự chấm 92 (trong ±10 theo bảng điều chỉnh);
   đóng zip bằng tar, kiểm có .git, client/dist, không có node_modules, .env, uploads.
 - Đã kiểm tra: không còn "docs/pa3", "docs/pa4" chữ thường trong các file đã sửa; link trỏ đúng file; tổng điểm 92; zip kiểm bằng tar -tf.
+
+## 2026-12-22 — AI-LOG: khôi phục PA#2/PA#3 theo tag, sửa 15 tiêu đề PA#4, đính chính (Prompt 46, 47)
+
+- Công cụ: Claude CLI.
+- Yêu cầu: Prompt 46 — rà harness cho PA#5 (không sửa file); Prompt 47 — chỉ sửa AI-LOG.md: khôi phục nguyên văn phần PA#2 theo
+  tag pa2-submitted và phần PA#3 theo tag pa3-submitted, bỏ khoảng trắng đầu dòng của 15 tiêu đề PA#4, đưa tiêu đề phần PA#4 về
+  đúng cấp, thêm mục này.
+- Giữ lại (Kept): phần PA#2, PA#3 chép từng byte từ `git show pa2-submitted:AI-LOG.md` và `git show pa3-submitted:AI-LOG.md`;
+  phần PA#4 giữ nguyên chữ, kể cả chỗ trống và chữ bị trình định dạng đổi trong các mục PA#4 đã nộp (vd. "JWT*SECRET", "VNP*\*"
+  ở mục Prompt 8) — các mục đó đúng như bản đã nộp ở tag pa4-submitted, không sửa.
+- Đã sửa (Changed):
+  - Sự cố: một trình định dạng Markdown đã viết lại AI-LOG.md trong commit 720a415 (commit JOB, Prompt 24): đổi các mục PA#2/PA#3
+    đã nộp — "## PA#3" → "# PA#3", mất chữ "<h1>" trong mục Prompt 11, "*" → "_" hoặc "\*" (j-1024-*, node:*, *slot*, *.log,
+    docs/api/*.md), "+ `aria-invalid`" → "- `aria-invalid`" — và làm 15 tiêu đề mục PA#4 (Prompt 4/4b hợp đồng, Prompt 10–22c)
+    bị thụt 2 dấu cách nên không còn là tiêu đề. Phát hiện khi so `git diff -w pa3-submitted HEAD -- AI-LOG.md` (Prompt 46).
+  - Đã khôi phục nguyên văn phần PA#2, PA#3 theo tag; bỏ đúng 2 dấu cách đầu dòng của 15 tiêu đề, không đổi chữ nào khác.
+  - Tiêu đề phần: sau khôi phục, phần PA#3 dùng "## PA#3" (như bản nộp PA#3 và như rubric PA#4 ghi "## PA#4"), nên đổi "# PA#4" →
+    "## PA#4". Các tiêu đề mục trong PA#4 giữ "## <ngày> — …", cùng cấp với các mục của phần PA#3 đã nộp.
+  - Đính chính mục "2026-12-07 — Kiểm yêu cầu nộp; sửa đường dẫn, link PO, tiêu đề AI-LOG (Prompt 45, 46)": mục đó được commit
+    ngày 2026-12-16 (4b7280a), không phải 2026-12-07, và ghi đã đổi tiêu đề "# PA#4" và điền chỗ trống của Prompt 8, nhưng HEAD
+    lúc đó chưa đổi cả hai. Tiêu đề PA#4 đổi thành "## PA#4" ở mục này; chỗ trống không điền vào mục cũ — bổ sung ngay dưới đây.
+  - Bổ sung các chỗ trống […] (số dòng theo bản 4b7280a; mục cũ để nguyên):
+    - dòng 28, mục "2026-11-03 — Màn 1: hero chưa khớp PA#1", trường Changed: không ghi lại kết quả (chỗ trống là câu mẫu chưa
+      thay; không có commit sửa riêng — mã Màn 1 và mục này cùng vào 62c6e93);
+    - dòng 883, mục "Hợp đồng: việc nhân viên, upload và file ảnh… (Prompt 5, 5b)", chạy contract-check: không ghi lại kết quả lúc
+      đó (chưa có server PA#4). Lần chạy sau có ghi: --only 09-jobs.md, --only 10-photos.md trên seed mới 0 FAIL (mục Prompt 24,
+      Prompt 26); check-each 09-jobs 8/8, 10-photos 26/26 (mục Prompt 39);
+    - dòng 918, mục "Hợp đồng: nhắc lịch và email (Prompt 6, 6b)", chạy contract-check: không ghi lại kết quả lúc đó. Lần chạy sau:
+      --only 08-reminders.md trên seed mới 6/6, 0 FAIL (mục Prompt 28); check-each 08-reminders 6/6 (mục Prompt 39);
+    - dòng 954, mục "Hợp đồng: mỗi file chạy trên seed mới (Prompt 7, 7b)", contract-check với server sau Prompt 8: không ghi lại
+      kết quả lúc đó. Từng file được chạy trên seed mới khi làm endpoint của file đó (mục Prompt 10–30, đều 0 FAIL); cả 12 file:
+      check-each 118/118, 0 FAIL (mục Prompt 39);
+    - dòng 996, mục "Server: khung server/, schema, seed, khung test (Prompt 8, 8b)", trường Tự làm: không ghi lại kết quả;
+    - dòng 1013, cùng mục Prompt 8, chạy contract-check với server: không ghi lại kết quả lúc đó (server mới có GET /api/health). Lần
+      đầu có ghi: --only 01-auth.md trên seed mới 0 FAIL (mục Prompt 10).
+  - Lý do commit 5b523f2 (luật CLAUDE.md không đọc trọn docs/PA4/rubric.pdf): không ghi lại lý do lúc commit. Ghi nhận theo git: từ
+    Prompt 13 (brief.md) mỗi prompt đã chỉ đúng phần rubric cần đọc (vd. "docs/pa4/rubric.pdf (S4)"); 5b523f2 (2026-12-06) đưa
+    cách đó thành luật trong CLAUDE.md.
+- Loại bỏ (Rejected): sửa chữ trong các mục PA#4 đã nộp (chỗ trống, "JWT*SECRET", "VNP*\*") — các mục đó phải giống bản nộp PA#4;
+  đính chính bằng dòng mới có ngày.
+- Tự làm (By hand): đọc lại các dòng bổ sung trợ lý điền theo dẫn chứng trong AI-LOG và git; đọc git diff; commit riêng AI-LOG.md.
+- Ghi chú: trình định dạng không có cấu hình trong repo (chạy từ trình soạn thảo trên máy); PA#5 sẽ thêm .prettierignore có
+  AI-LOG.md trước khi bật formatter check.
+- Đã kiểm tra: script so byte — phần đầu file đến hết phần PA#3 bằng đúng `git show pa3-submitted:AI-LOG.md`, trong đó phần PA#2
+  bằng đúng `git show pa2-submitted:AI-LOG.md`; phần PA#4 so với HEAD chỉ khác 15 dòng tiêu đề (2 dấu cách đầu dòng), dòng
+  "## PA#4" và mục này; git diff --stat chỉ AI-LOG.md (ngoài brief.md đã sửa sẵn từ trước, không đụng).
