@@ -1,5 +1,9 @@
 # GradStudio — quy tắc dự án (PA#3)
 
+## Lệnh (gate; chưa có script ở gốc repo — sẽ đổi thành npm run format:check / lint / test từ gốc khi thêm)
+- format:check: chưa có (sẽ thêm Prettier). lint: `cd client && npm run lint` (server chưa có ESLint).
+- test: `cd server && node --env-file=.env.test --test --test-concurrency=1 test/*.test.js`. Hợp đồng: `node tools/check-each.mjs`.
+
 ## Stack
 - client/: React + Vite, React Router (BrowserRouter). CSS thuần, một thư mục client/src/styles/.
 - mock/server.mjs: chỉ module có sẵn của Node (node:http, node:fs, node:url). Không npm install.
