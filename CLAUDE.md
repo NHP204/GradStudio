@@ -56,6 +56,8 @@
 - Never cors() không tuỳ chọn; mặc định KHÔNG dùng CORS (Vite proxy).
 - Never ghép chuỗi hay template string vào SQL; luôn $1, $2…; tên cột sort/filter kiểm theo danh sách cho phép.
 - Never sửa, xoá, .skip, .only hay todo một test.
+- Never chạy test hay npm run seed (DROP SCHEMA public) trên CSDL của .env: test chỉ với --env-file=.env.test, không npm test
+  (đọc .env), không --env-file=.env --env-file=.env.test (vẫn dùng CSDL của .env); seed CSDL app là việc của tôi.
 - Never thêm gói có install script (bcrypt, sharp, prisma, better-sqlite3, argon2…).
 - Never trả stack trace; một error handler, một dạng lỗi của docs/api/README.md.
 - Never lấy vai trò hay id người dùng từ body/query; chỉ từ token.
