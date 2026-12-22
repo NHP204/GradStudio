@@ -2429,3 +2429,60 @@ nằm trong `<fieldset>`; avatar chữ cái đầu; tên khách dài xuống dò
 - Đã kiểm tra: parse ci.yml bằng gói yaml (cài tạm ngoài repo) — hợp lệ, on push và pull_request, 9 step đúng tên; config.js đọc 19
   biến, env của job có đủ 19, không thiếu, không thừa; không có continue-on-error hay || true; trạng thái run và từng step đọc từ
   GitHub API (actions/runs, jobs).
+
+## 2026-12-22 — Format: áp dụng Prettier, thay đổi cơ học (Prompt 51)
+
+- Công cụ: Claude CLI.
+- Yêu cầu: Prompt 51 trong brief.md — ở gốc chạy npm run format:write, không sửa gì khác; sau đó format:check, lint, test trong server/
+  với --env-file=.env.test (cùng số test pass như trước), npm run build trong client/; chứng minh không đổi logic, server/test/ không đổi.
+- Giữ lại (Kept): npm run format:write → mã 0; 58 file đổi nội dung (client/src, server/src, server/scripts, tools/check-each.mjs),
+  +1225 −442 dòng; server/test/, docs/, mock/, client/dist không đổi.
+- Đã sửa (Changed):
+  - lần chạy test mốc đầu tiên (trước khi định dạng) đỏ 67/69, cả 67 đều ECONNREFUSED: service postgresql-x64-17 đang Stopped (khởi
+    động Manual). Trợ lý dừng, chưa chạy format:write, báo tôi khởi động PostgreSQL; chạy lại mốc 69/69 rồi mới định dạng;
+  - trợ lý build client vào thư mục tạm (npm run build -- --outDir …) thay vì client/dist (đang được track), cả trước và sau khi định
+    dạng, để so output.
+- Loại bỏ (Rejected): không có.
+- Tự làm (By hand): khởi động PostgreSQL 17 (Start-Service postgresql-x64-17, quyền admin); đọc diff; commit riêng các file đã định dạng.
+- Ghi chú:
+  - local báo 62 file, CI (run 51089344356) báo 58: 8 file trong server/ là CRLF ở bản làm việc trên máy (index lưu LF), 4 trong số đó
+    chỉ lệch vì CRLF. Sau format:write các file này về LF; git status hiện 62 file đổi nhưng git diff chỉ 58 file có nội dung;
+  - message commit 142fee1 ghi "Prompt 51" nhưng nội dung là mục Prompt 50 (CI); Prompt 51 là mục này.
+- Đã kiểm tra:
+  - npm run format:check → mã 0 ("All matched files use Prettier code style!"); npm run lint → mã 0;
+  - test server trước và sau: 69/69 pass, tên và kết quả từng test giống hệt (so dòng ok/not ok);
+  - npm run build → mã 0; CSS build giống hệt từng byte; JS khác đúng một chỗ: CustomerChat.jsx `Tin mới gửi từ{' '}<Link>` → `Tin mới
+    gửi từ <Link>` (children ["…gửi từ", " ", Link] → ["…gửi từ ", Link]), chữ hiển thị như cũ;
+  - git diff --stat -- server/test trống.
+
+## 2026-12-22 — Test: S2 phân biệt server tự thoát với thoát do test kill, lỗi chỉ hiện trên Linux/CI (Prompt 52)
+
+- Công cụ: Claude CLI.
+- Yêu cầu: Prompt 52 trong brief.md — CI lần 2 (a743800) đỏ ở hai test "S2 the server stops without JWT_SECRET" và "S2 the server stops
+  without VNPay secrets" ("server đã thoát (mã 0)", "0 !== null", ~2147 ms). Xác nhận giả thuyết SIGTERM; nếu đúng chỉ sửa
+  server/test/auth.test.js, đúng hai test đó, tối thiểu; chứng minh test vẫn đỏ được; không sửa server/src/, không .skip, không nới thời gian.
+- Giữ lại (Kept):
+  - nguyên nhân: spawnSync(…, { timeout }) (auth.test.js dòng 229, 259) hết giờ thì gửi killSignal mặc định SIGTERM; server/src/index.js
+    dòng 26–27 bắt SIGINT/SIGTERM, shutdown() (dòng 17–24) đóng server rồi process.exit(0). Windows tắt ngang → status null; Linux → 0.
+    Test cũ đòi status === null (dòng 248, 272) nên chỉ đỏ trên CI;
+  - sửa: hàm assertAliveUntilKilled(res) dùng chung cho hai ca hợp lệ — killedByTest = res.error?.code === 'ETIMEDOUT' (cờ Node đặt khi
+    chính nó kill vì hết giờ) phải đúng; mã thoát sau kill là null hoặc 0. Ca thiếu biến và ca "short" giữ nguyên assertion.
+- Đã sửa (Changed): prompt gợi ý đặt cờ killedByTest ngay trước khi test kill; spawnSync tự kill nên không có chỗ đặt cờ — trợ lý dùng
+  error ETIMEDOUT làm cờ (server tự thoát trước hạn thì Node không đặt ETIMEDOUT).
+- Loại bỏ (Rejected): không có.
+- Tự làm (By hand): đọc log CI lần 2, viết giả thuyết; đọc diff; yêu cầu trợ lý commit (test riêng, lý do trong message; rồi AI-LOG +
+  brief) và push — trợ lý chạy commit và push theo yêu cầu rõ của tôi, dù CLAUDE.md (499bedf) ghi trợ lý không commit, push.
+- Ghi chú:
+  - CI lần 2 (run 51096161609, a743800): Format check success (gate format từ đỏ ở run 51089344356 sang xanh sau a743800), Lint success,
+    Test failure — lần đầu test chạy trên CI và đỏ thật;
+  - đây là sửa một test: CLAUDE.md cấm sửa test, lần này tôi yêu cầu rõ. Điều kiện mã thoát nới từ "null" thành "null hoặc 0", bù lại
+    vẫn đòi server còn sống tới lúc bị kill; lý do ghi trong message commit (rubric: nới gate phải có lý do);
+  - trợ lý không chạy thử được trên Linux ở máy này (Docker daemon không chạy, WSL không có Node) — phía Linux dựa vào log CI; lần push
+    sau xác nhận.
+- Đã kiểm tra:
+  - script nhỏ ngoài repo trên Windows: spawnSync timeout 2000 ms với tiến trình còn sống → status null, signal SIGTERM, error ETIMEDOUT;
+    tiến trình tự process.exit(0) → status 0, error undefined;
+  - trong server/: --env-file=.env.test test/auth.test.js → 8/8 pass; toàn bộ test → 69/69 pass, 0 fail;
+  - chứng minh còn đỏ: bản sao server/ trong scratchpad (node_modules qua junction), thêm process.exit(0) sau dòng log "lắng nghe" →
+    auth.test.js mã 1, 6 pass 2 fail, cả hai S2 báo "server đã tự thoát trước khi test kill (mã 0)"; đã gỡ junction và xoá bản sao;
+  - git diff trong server/, client/, tools/ chỉ server/test/auth.test.js (+10 −4).

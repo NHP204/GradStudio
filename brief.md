@@ -1364,3 +1364,28 @@ Không dùng continue-on-error, không || true — mọi step phải có thể �
 TỰ KIỂM: kiểm cú pháp YAML (đọc lại, hoặc npx --yes yaml-lint nếu có mạng); liệt kê biến config.js đọc và đối chiếu đủ trong env. Không commit,
 không push. Báo: file, các step, biến đã đặt; message commit đề xuất.
 ````
+
+## Prompt 51 — Format: áp dụng Prettier (thay đổi cơ học)
+````text
+Ở gốc: npm run format:write. KHÔNG sửa gì khác. Sau đó: npm run format:check (mã 0); npm run lint (mã 0); trong server/ chạy
+node --env-file=.env.test --test --test-concurrency=1 test/*.test.js → cùng số test pass như trước; trong client/ npm run build → mã 0.
+Kiểm không có thay đổi logic: liệt kê file đổi; xác nhận server/test/ không đổi (git diff --stat -- server/test trống). KHÔNG in nội dung .env.
+Không commit. Báo ngắn.
+````
+
+## Prompt 52 — Test: S2 phân biệt server tự thoát với thoát do test kill (lỗi chỉ hiện trên Linux/CI)
+````text
+CI (Linux) lần #2 (a743800): hai test fail — "S2 the server stops without JWT_SECRET" và "S2 the server stops without VNPay secrets", lỗi
+"server đã thoát (mã 0): GradStudio API lắng nghe cổng …", "0 !== null", duration ~2147 ms. Giả thuyết: ở ca bí mật hợp lệ, test kill tiến
+trình sau 2 giây; trên Linux kill() gửi SIGTERM và src/index.js bắt SIGTERM rồi thoát mã 0; trên Windows kill() tắt ngang nên mã là null.
+1. Xác nhận giả thuyết: chỉ ra đoạn xử lý SIGTERM/SIGINT trong server/src/index.js (dòng) và đoạn kill + kiểm mã thoát trong
+   server/test/auth.test.js (dòng). Không đúng → DỪNG, báo nguyên nhân thật.
+2. Đúng → CHỈ sửa server/test/auth.test.js, đúng hai test đó, tối thiểu: đặt cờ (vd. killedByTest = true) ngay trước khi test kill; điều kiện
+   đạt = tiến trình KHÔNG thoát trước lúc test kill (dù mã thoát sau kill là null hay 0). Giữ nguyên mọi assertion khác (ca thiếu biến, ca
+   "short": phải thoát mã khác 0, output có tên biến). KHÔNG sửa server/src/, không .skip, không nới thời gian.
+3. Chứng minh test vẫn đỏ được: tạm thời (không commit) làm server tự thoát ở ca hợp lệ (vd. thêm process.exit(0) sau listen trong một bản sao
+   tạm ngoài repo, hoặc biến môi trường thử) → test phải fail; rồi bỏ thay đổi tạm.
+TỰ KIỂM: git diff --stat chỉ server/test/auth.test.js; trong server/ chạy node --env-file=.env.test --test --test-concurrency=1 test/auth.test.js
+→ xanh; toàn bộ test → 0 fail. KHÔNG in nội dung .env. Không commit.
+BÁO CÁO: dòng xử lý SIGTERM, diff của test, kết quả bước 3; message commit đề xuất.
+````
