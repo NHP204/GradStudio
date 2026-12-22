@@ -219,6 +219,14 @@ function freePort() {
   });
 }
 
+// Đạt = server còn sống tới lúc spawnSync kill khi hết giờ: killedByTest là cờ ETIMEDOUT Node đặt khi chính nó kill.
+// Mã thoát sau kill tuỳ hệ điều hành: Windows tắt ngang → null; Linux gửi SIGTERM, src/index.js dừng gọn → 0.
+function assertAliveUntilKilled(res) {
+  const killedByTest = res.error?.code === 'ETIMEDOUT';
+  assert.ok(killedByTest, `server đã tự thoát trước khi test kill (mã ${res.status}): ${res.output}`);
+  assert.ok(res.status === null || res.status === 0, `mã thoát sau khi test kill: ${res.status}: ${res.output}`);
+}
+
 test('S2 the server stops without JWT_SECRET', async () => {
   const port = String(await freePort());
 
@@ -245,8 +253,7 @@ test('S2 the server stops without JWT_SECRET', async () => {
 
   // JWT_SECRET 48 ký tự → server chạy, vẫn sống sau 2 giây (spawnSync kill khi hết giờ).
   const good = start('x'.repeat(48), 2000);
-  assert.equal(good.status, null, `server đã thoát (mã ${good.status}): ${good.output}`);
-  assert.equal(good.error?.code, 'ETIMEDOUT', good.output);
+  assertAliveUntilKilled(good);
 });
 
 test('S2 the server stops without VNPay secrets', async () => {
@@ -269,6 +276,5 @@ test('S2 the server stops without VNPay secrets', async () => {
 
   // Đủ biến VNPay → server chạy, vẫn sống sau 2 giây.
   const good = startWithout(null);
-  assert.equal(good.status, null, `server đã thoát (mã ${good.status}): ${good.output}`);
-  assert.equal(good.error?.code, 'ETIMEDOUT', good.output);
+  assertAliveUntilKilled(good);
 });
