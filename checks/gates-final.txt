@@ -1,0 +1,412 @@
+GradStudio — output of every gate command in HARNESS.md section 3
+Commit: 24ca8b3296cd6d8935925072768c4459c7186a61 Log: Prompt 55 — .gitattributes, rules and docs for npm test
+Date: 2026-12-25 23:04 +0700
+Machine: Windows 11, node v22.14.0, npm 10.9.2, PostgreSQL 17
+Fresh git clone in a temporary folder; server/.env copied from .env.example, only DATABASE_URL changed
+
+npm ci --ignore-scripts (.): exit 0
+npm ci --ignore-scripts (client): exit 0
+npm ci --ignore-scripts (server): exit 0
+
+===== $ npm run format:check =====
+
+> format:check
+> prettier --check client/src server/src server/scripts tools/check-each.mjs
+
+Checking formatting...
+All matched files use Prettier code style!
+exit code: 0
+
+===== $ npm run lint =====
+
+> lint
+> npm --prefix client run lint && npm --prefix server run lint
+
+
+> client@0.0.0 lint
+> eslint .
+
+
+> server@1.0.0 lint
+> eslint src scripts
+
+exit code: 0
+
+===== $ npm test =====
+
+> test
+> npm --prefix server test
+
+
+> server@1.0.0 test
+> node scripts/test.js
+
+npm test: dùng .env
+TAP version 13
+# Subtest: ADMIN accounts
+ok 1 - ADMIN accounts
+  ---
+  duration_ms: 1801.222
+  ...
+# Subtest: ADMIN settings
+ok 2 - ADMIN settings
+  ---
+  duration_ms: 733.3137
+  ...
+# (node:21636) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+# (Use `node --trace-deprecation ...` to show where the warning was created)
+# Subtest: ADMIN reminder setting applies to new reminders only
+ok 3 - ADMIN reminder setting applies to new reminders only
+  ---
+  duration_ms: 1049.9994
+  ...
+# Subtest: S4 superadmin endpoints
+ok 4 - S4 superadmin endpoints
+  ---
+  duration_ms: 901.9636
+  ...
+# Subtest: AUTH sign-in with the demo accounts
+ok 5 - AUTH sign-in with the demo accounts
+  ---
+  duration_ms: 1592.6335
+  ...
+# Subtest: AUTH wrong password and unknown e-mail answer the same
+ok 6 - AUTH wrong password and unknown e-mail answer the same
+  ---
+  duration_ms: 704.3649
+  ...
+# Subtest: AUTH protected endpoint refuses bad tokens
+ok 7 - AUTH protected endpoint refuses bad tokens
+  ---
+  duration_ms: 594.2253
+  ...
+# Subtest: AUTH role comes from the token
+ok 8 - AUTH role comes from the token
+  ---
+  duration_ms: 550.5141
+  ...
+# Subtest: AUTH passwords are stored hashed
+ok 9 - AUTH passwords are stored hashed
+  ---
+  duration_ms: 584.9473
+  ...
+# Subtest: S1 sign-in is not injectable
+ok 10 - S1 sign-in is not injectable
+  ---
+  duration_ms: 624.6404
+  ...
+# Subtest: S2 the server stops without JWT_SECRET
+ok 11 - S2 the server stops without JWT_SECRET
+  ---
+  duration_ms: 2363.2213
+  ...
+# Subtest: S2 the server stops without VNPay secrets
+ok 12 - S2 the server stops without VNPay secrets
+  ---
+  duration_ms: 2343.4678
+  ...
+# Subtest: CAT catalogue is public
+ok 13 - CAT catalogue is public
+  ---
+  duration_ms: 1188.1571
+  ...
+# Subtest: CAT prices
+ok 14 - CAT prices
+  ---
+  duration_ms: 542.5778
+  ...
+# Subtest: CONV lists
+ok 15 - CONV lists
+  ---
+  duration_ms: 1236.608
+  ...
+# Subtest: CONV messages and automatic status
+ok 16 - CONV messages and automatic status
+  ---
+  duration_ms: 668.9736
+  ...
+# Subtest: CONV completed conversation
+ok 17 - CONV completed conversation
+  ---
+  duration_ms: 581.028
+  ...
+# Subtest: CONV routing from the service page
+ok 18 - CONV routing from the service page
+  ---
+  duration_ms: 747.6424
+  ...
+# Subtest: CONV booking request validation
+ok 19 - CONV booking request validation
+  ---
+  duration_ms: 619.2283
+  ...
+# Subtest: S4 conversations are private
+ok 20 - S4 conversations are private
+  ---
+  duration_ms: 792.0943
+  ...
+# Subtest: GET /api/health trả 200 khi kết nối được CSDL
+ok 21 - GET /api/health trả 200 khi kết nối được CSDL
+  ---
+  duration_ms: 1132.5499
+  ...
+# Subtest: đường lạ dưới /api trả 404 đúng dạng lỗi chung
+ok 22 - đường lạ dưới /api trả 404 đúng dạng lỗi chung
+  ---
+  duration_ms: 5.5511
+  ...
+# Subtest: JSON hỏng trả 400 VALIDATION, không phải 500
+ok 23 - JSON hỏng trả 400 VALIDATION, không phải 500
+  ---
+  duration_ms: 17.4202
+  ...
+# Subtest: JOB staff see their own jobs
+ok 24 - JOB staff see their own jobs
+  ---
+  duration_ms: 1266.2419
+  ...
+# Subtest: JOB status changes in any order
+ok 25 - JOB status changes in any order
+  ---
+  duration_ms: 667.3629
+  ...
+# Subtest: JOB locks
+ok 26 - JOB locks
+  ---
+  duration_ms: 653.2538
+  ...
+# Subtest: JOB cancelled booking
+ok 27 - JOB cancelled booking
+  ---
+  duration_ms: 723.4559
+  ...
+# Subtest: S4 jobs belong to their staff
+ok 28 - S4 jobs belong to their staff
+  ---
+  duration_ms: 785.799
+  ...
+# Subtest: R1 make-up with Mai at 09:00 clashes
+ok 29 - R1 make-up with Mai at 09:00 clashes
+  ---
+  duration_ms: 1314.2103
+  ...
+# Subtest: R1 make-up 13:00 and shoot 14:00 are free
+ok 30 - R1 make-up 13:00 and shoot 14:00 are free
+  ---
+  duration_ms: 572.1164
+  ...
+# Subtest: R1 only booked bookings block
+ok 31 - R1 only booked bookings block
+  ---
+  duration_ms: 548.5914
+  ...
+# Subtest: R1 half-open slots
+ok 32 - R1 half-open slots
+  ---
+  duration_ms: 545.199
+  ...
+# Subtest: R1 opening hours
+ok 33 - R1 opening hours
+  ---
+  duration_ms: 545.3119
+  ...
+# Subtest: R1 schedule of the day
+ok 34 - R1 schedule of the day
+  ---
+  duration_ms: 746.324
+  ...
+# (node:30932) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+# (Use `node --trace-deprecation ...` to show where the warning was created)
+# Subtest: R2 booking is refused before agreement
+ok 35 - R2 booking is refused before agreement
+  ---
+  duration_ms: 1278.5907
+  ...
+# Subtest: R2 booking after agreement
+ok 36 - R2 booking after agreement
+  ---
+  duration_ms: 770.8398
+  ...
+# Subtest: R2 people and room must match the proposal
+ok 37 - R2 people and room must match the proposal
+  ---
+  duration_ms: 698.7069
+  ...
+# Subtest: R2 newer proposal replaces older
+ok 38 - R2 newer proposal replaces older
+  ---
+  duration_ms: 706.3905
+  ...
+# Subtest: R2 new proposal after agreement without booking
+ok 39 - R2 new proposal after agreement without booking
+  ---
+  duration_ms: 725.7689
+  ...
+# Subtest: R2 one booking per conversation
+ok 40 - R2 one booking per conversation
+  ---
+  duration_ms: 691.2486
+  ...
+# (node:42768) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+# (Use `node --trace-deprecation ...` to show where the warning was created)
+# Subtest: R3 money comes from the package
+ok 41 - R3 money comes from the package
+  ---
+  duration_ms: 1373.1197
+  ...
+# Subtest: R7 reschedule is checked at the new time
+ok 42 - R7 reschedule is checked at the new time
+  ---
+  duration_ms: 733.0523
+  ...
+# Subtest: R7 cancel frees people and room
+ok 43 - R7 cancel frees people and room
+  ---
+  duration_ms: 864.9172
+  ...
+# Subtest: R3 lists and details
+ok 44 - R3 lists and details
+  ---
+  duration_ms: 758.2292
+  ...
+# Subtest: S4 bookings belong to their customer
+ok 45 - S4 bookings belong to their customer
+  ---
+  duration_ms: 913.4234
+  ...
+# (node:41944) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+# (Use `node --trace-deprecation ...` to show where the warning was created)
+# Subtest: R8 redirect URL is signed
+ok 46 - R8 redirect URL is signed
+  ---
+  duration_ms: 1418.4243
+  ...
+# Subtest: R8 forged results are refused
+ok 47 - R8 forged results are refused
+  ---
+  duration_ms: 805.4854
+  ...
+# Subtest: R4 successful deposit holds the slot
+ok 48 - R4 successful deposit holds the slot
+  ---
+  duration_ms: 987.909
+  ...
+# Subtest: R8 the same result twice is applied once
+ok 49 - R8 the same result twice is applied once
+  ---
+  duration_ms: 741.4671
+  ...
+# Subtest: R8 a failed payment changes nothing
+ok 50 - R8 a failed payment changes nothing
+  ---
+  duration_ms: 748.2116
+  ...
+# Subtest: R4 slot taken in the meantime
+ok 51 - R4 slot taken in the meantime
+  ---
+  duration_ms: 940.1448
+  ...
+# Subtest: R8 a pending payment blocks changes
+ok 52 - R8 a pending payment blocks changes
+  ---
+  duration_ms: 754.3297
+  ...
+# Subtest: S4 only the booking's customer pays
+ok 53 - S4 only the booking's customer pays
+  ---
+  duration_ms: 780.38
+  ...
+# Subtest: S5 upload accepts real images only
+ok 54 - S5 upload accepts real images only
+  ---
+  duration_ms: 1215.2942
+  ...
+# Subtest: S5 the server names stored files
+ok 55 - S5 the server names stored files
+  ---
+  duration_ms: 554.7047
+  ...
+# Subtest: S5 files are served as images
+ok 56 - S5 files are served as images
+  ---
+  duration_ms: 807.3125
+  ...
+# Subtest: S4 photo files are private
+ok 57 - S4 photo files are private
+  ---
+  duration_ms: 776.1062
+  ...
+# Subtest: R5 photo choice
+ok 58 - R5 photo choice
+  ---
+  duration_ms: 803.188
+  ...
+# Subtest: R6 remaining 70% only after the shoot and the choice
+ok 59 - R6 remaining 70% only after the shoot and the choice
+  ---
+  duration_ms: 726.734
+  ...
+# Subtest: R6 final link and receive in order
+ok 60 - R6 final link and receive in order
+  ---
+  duration_ms: 754.7651
+  ...
+# (node:31448) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+# (Use `node --trace-deprecation ...` to show where the warning was created)
+# Subtest: R9 a due reminder is e-mailed once
+ok 61 - R9 a due reminder is e-mailed once
+  ---
+  duration_ms: 1541.018
+  ...
+# Subtest: R9 a cancelled booking gets none
+ok 62 - R9 a cancelled booking gets none
+  ---
+  duration_ms: 821.8623
+  ...
+# Subtest: R9 reschedule recomputes
+ok 63 - R9 reschedule recomputes
+  ---
+  duration_ms: 818.7459
+  ...
+# Subtest: R9 a send failure is recorded
+ok 64 - R9 a send failure is recorded
+  ---
+  duration_ms: 729.2843
+  ...
+# Subtest: R9 reminders belong to their customer
+ok 65 - R9 reminders belong to their customer
+  ---
+  duration_ms: 883.5253
+  ...
+# Subtest: S3 no CORS by default
+ok 66 - S3 no CORS by default
+  ---
+  duration_ms: 1329.1226
+  ...
+# Subtest: S3 only the configured origin
+ok 67 - S3 only the configured origin
+  ---
+  duration_ms: 496.2773
+  ...
+# Subtest: S1 sweep
+ok 68 - S1 sweep
+  ---
+  duration_ms: 1312.3317
+  ...
+# (node:43428) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+# (Use `node --trace-deprecation ...` to show where the warning was created)
+# Subtest: S4 sweep
+ok 69 - S4 sweep
+  ---
+  duration_ms: 1420.0524
+  ...
+1..69
+# tests 69
+# suites 0
+# pass 69
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 69633.9778
+exit code: 0
