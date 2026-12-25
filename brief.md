@@ -1417,3 +1417,40 @@ PHẦN 2 — sửa cho xanh (chỉ sau khi tôi gõ "tiếp"): sửa đúng các
 không thêm eslint-disable, không tắt luật. npm run lint ở gốc → mã 0; toàn bộ test với --env-file=.env.test → 0 fail; npm run format:check → mã 0.
 Báo diff và message commit đề xuất.
 ````
+
+## Prompt 53b — Gate/Rules: npm test đọc .env.test; mục Lệnh khớp script gốc
+````text
+Làm BA PHẦN, mỗi phần xong thì DỪNG, in diff và message commit đề xuất, chờ tôi commit và gõ "tiếp". KHÔNG in nội dung .env, .env.test.
+
+PHẦN 1 — gate (server/package.json, .github/workflows/ci.yml):
+- server/package.json: script "test" → node --env-file=.env.test --test --test-concurrency=1 test/*.test.js (chỉ đổi tên file env).
+- ci.yml: bước chép env đổi thành cp server/.env.example server/.env.test (biến của job vẫn thắng). Không đổi step nào khác.
+- Chạy ở gốc: npm test → 0 fail (dùng server/.env.test của máy); xác nhận CSDL app không bị đụng (đếm dòng bảng bookings của CSDL trong server/.env
+  trước và sau — truy vấn chỉ đọc).
+- Message đề xuất: "Gate: npm test reads server/.env.test so tests can never drop the app database (incident G); CI copies .env.example to .env.test".
+
+PHẦN 2 — CLAUDE.md:
+- Mục "Lệnh" (thay dòng 3–5): npm ci --ignore-scripts (gốc, client/, server/); npm run format:check; npm run lint; npm test (đọc server/.env.test:
+  bản đủ biến của .env, DATABASE_URL trỏ gradstudio_test); kiểm hợp đồng node tools/check-each.mjs; CI chạy đúng format:check, lint, test trên mỗi
+  push. Tối đa 6 dòng, bỏ chữ "chưa có script".
+- Dòng 64–65: sửa cho khớp: test chỉ chạy bằng npm test (đã đọc .env.test), không --env-file=.env; seed CSDL app là việc của tôi.
+- Message đề xuất: "Rules: Commands section uses the root scripts; test rule matches npm test reading .env.test".
+
+PHẦN 3 — BACKEND.md: các chỗ hướng dẫn chạy test (BACKEND.md dòng ~33, ~49 và mọi chỗ nhắc npm test / --env-file=.env.test) cho khớp lệnh mới.
+Không đổi phần khác. Message đề xuất: "Docs: BACKEND.md test command matches npm test reading .env.test".
+````
+
+Prompt tiếp theo của 53b (sau khi trợ lý báo máy chấm chỉ có server/.env):
+````text
+Đồng ý thêm server/scripts/test.js và cho npm test gọi nó, NHƯNG bỏ điều kiện "CSDL rỗng" (máy chấm có thể đã chạy seed trước npm test):
+- có server/.env.test → chỉ dùng file đó;
+- không có → dùng server/.env;
+- luôn in một dòng "npm test: dùng <tên file env>" (không in nội dung); thiếu cả hai file → thoát mã 1 kèm thông báo.
+Nạp file env bằng cờ --env-file=<file> của node khi gọi node --test (không đọc tay, không in giá trị). Giữ nguyên --test-concurrency=1, test/*.test.js.
+CI: đổi lại thành cp server/.env.example server/.env (thử đúng đường của máy chấm). Chỉ thêm module có sẵn của Node.
+TỰ KIỂM:
+(1) máy này có .env.test → npm test ở gốc 0 fail, dòng in ra là .env.test, số dòng bookings của CSDL app không đổi (truy vấn chỉ đọc);
+(2) bản sao tạm ngoài repo không có .env.test, chỉ có .env trỏ một CSDL test → npm test chạy được, dòng in ra là .env;
+(3) không có cả hai → mã 1.
+npm run format:check và npm run lint mã 0. Dừng cho tôi commit trước khi sửa CLAUDE.md và BACKEND.md.
+````

@@ -2519,3 +2519,43 @@ nằm trong `<fieldset>`; avatar chữ cái đầu; tên khách dài xuống dò
   - luật SQL trên aafde8a (worktree tạm ngoài repo, đã gỡ): mã 1, 4 lỗi no-restricted-syntax — db/settings.js dòng 16, 23; db/users.js
     dòng 39, 57; không báo các template không có biểu thức;
   - phần 2: npm run lint → mã 0; npm run format:check → mã 0; toàn bộ test với --env-file=.env.test → 69/69 pass, 0 fail.
+
+## 2026-12-25 — npm test chọn .env.test hoặc .env; mục Lệnh khớp script gốc (Prompt 53b)
+
+- Công cụ: Claude CLI; đề xuất ban đầu từ Claude (cuộc trò chuyện hướng dẫn).
+- Yêu cầu: Prompt 53b — sửa mâu thuẫn trong CLAUDE.md (luật cấm npm test vì đọc .env, nhưng gate và CI chạy npm test); mục Lệnh theo script gốc;
+  BACKEND.md khớp.
+- Giữ lại (Kept):
+  - a498bad: server/scripts/test.js — có server/.env.test thì dùng, không thì .env, in tên file đang dùng, thiếu cả hai thì mã 1; CI chép
+    .env.example thành server/.env (đường của máy chấm);
+  - 4953e02: CLAUDE.md mục Lệnh và luật test (viết theo c2854d2, trước khi có scripts/test.js).
+- Đã sửa (Changed): sự cố — đề xuất đầu (c2854d2: script test chỉ đọc .env.test, CI chép thành .env.test) làm npm test hỏng trên bản sạch của máy
+  chấm, vốn chỉ chép .env.example thành server/.env ("node: .env.test: not found", mã 9); CI không bắt được vì tự tạo .env.test. Trợ lý không
+  báo ở Phần 1 dù BACKEND.md:49 đã ghi máy chấm đọc .env; chỉ phát hiện khi đọc BACKEND.md:49 và rubric PA#4 trước khi làm Phần 3, dựng lại bằng
+  thư mục tạm với file env giả. Sửa ở a498bad bằng wrapper; CI quay về thử đường của máy chấm.
+- Loại bỏ (Rejected):
+  - đề xuất của trợ lý "dùng .env chỉ khi CSDL rỗng" — máy chấm có thể đã chạy seed trước npm test;
+  - hai cờ --env-file-if-exists — trên Node 22.14 file đứng sau thắng, đảo nhầm thứ tự là test chạy vào CSDL app.
+- Tự làm (By hand): chọn bỏ điều kiện CSDL rỗng; commit ba lần, push; kiểm zip không có server/.env.test.
+- Ghi chú:
+  - c2854d2 chưa nằm trong bản nộp nào (PA#4 nộp ở pa4-submitted, script cũ đọc .env);
+  - rủi ro còn lại: nếu mất server/.env.test, npm test dùng .env và xoá CSDL app (dữ liệu seed thì chạy lại seed là có, dữ liệu tự
+    tạo thêm thì mất);
+  - lúc ghi mục này chưa làm: BACKEND.md (Phần 3), và cập nhật CLAUDE.md theo a498bad (dòng .env → .env.test, rủi ro ở trên).
+- Đã kiểm tra:
+  - máy này (có .env.test): npm test ở gốc in "npm test: dùng .env.test", 69 pass, 0 fail;
+  - bản sao ngoài repo chỉ có .env trỏ gradstudio_test: in "dùng .env", 69 pass, 0 fail;
+  - không có cả hai file: mã 1;
+  - một test cố ý đỏ trong thư mục tạm: npm test mã 1 (gate không nuốt lỗi);
+  - CSDL app không đổi (4 booking, OID bảng bookings giữ nguyên 876087);
+  - lint, format:check mã 0;
+  - CI (đọc từ GitHub API): c2854d2 run 51803165907 xanh dù npm test hỏng trên máy chấm; a498bad run 51805452294 xanh cả Format check, Lint,
+    Test, chạy bằng server/.env.
+
+## 2026-12-25 — Đính chính và bổ sung mục Prompt 53 (ESLint cho server)
+
+- Phần 2 đã commit: 95bf39b. Message chỉ nêu đổi next → _next; commit còn sửa services/proposals.js (customerId).
+- Kết quả CI, lúc ghi mục Prompt 53 chưa kiểm (đọc từ GitHub API):
+  - e84c347, run 51801356916: đỏ đúng ở step Lint (Format check xanh, Test bị bỏ qua) — lần đỏ thật của gate trên CI;
+  - 95bf39b, run 51801911917: xanh cả Format check, Lint, Test.
+- Message commit 8f846bf ghi "Prompt 54" nhưng nội dung là mục Prompt 53; không có Prompt 54.
