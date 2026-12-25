@@ -130,7 +130,8 @@ export async function answer(customer, proposalId, body) {
       now,
       status: accept ? 'Đã chốt lịch' : conversation.status,
     });
-    const { customerId, ...answered } = await getProposal(tx, proposal.id);
+    const answered = { ...(await getProposal(tx, proposal.id)) };
+    delete answered.customerId; // không trả customerId ra ngoài
     return { proposal: answered, message, conversation: ref };
   });
 }

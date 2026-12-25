@@ -38,7 +38,7 @@ export function notFoundHandler(req, res) {
   res.status(404).json(body('NOT_FOUND', 'Không tìm thấy đường dẫn này.'));
 }
 
-export function errorHandler(err, req, res, next) {
+export function errorHandler(err, req, res, _next) {
   if (res.headersSent) {
     // Câu trả lời đã gửi một phần: chỉ còn cách đóng kết nối.
     req.socket?.destroy();
