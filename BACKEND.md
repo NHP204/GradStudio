@@ -28,9 +28,10 @@ cat ../marking.env >> .env       # PowerShell: Get-Content ..\marking.env | Add-
 npm run seed                     # tạo bảng + dữ liệu ban đầu + 48 ảnh PNG minh hoạ trong UPLOAD_DIR
 npm start                        # http://localhost:3001 — GET /api/health → 200 {"status": "ok"}
 
-# 3. Test trên CSDL test: .env.test là bản đủ biến của .env, đổi DATABASE_URL sang gradstudio_test
-#    và thêm dòng UPLOAD_DIR=uploads-test (ảnh của test không đụng server/uploads/ của app)
-node --env-file=.env.test --test --test-concurrency=1 test/*.test.js
+# 3. Test: npm test xoá và tạo lại CSDL nó dùng. Máy chấm chỉ cần server/.env ở bước 2.
+#    Máy làm việc có dữ liệu app: tạo server/.env.test trước, là bản đủ biến của .env, đổi DATABASE_URL sang
+#    gradstudio_test và thêm dòng UPLOAD_DIR=uploads-test (ảnh của test không đụng server/uploads/ của app)
+npm test                         # in "npm test: dùng .env.test" hoặc "npm test: dùng .env"
 
 # 4. Nhắc lịch: Mailpit chạy sẵn (SMTP localhost:1025, xem thư ở http://localhost:8025)
 npm run reminders                # "reminders: đã gửi N thư, gửi lỗi M."
@@ -46,7 +47,7 @@ cd ..
 node tools/check-each.mjs        # hoặc --only 07-payments.md
 ```
 
-`npm test` (script trong `server/package.json`) đọc `.env`, tức chạy trên CSDL của `.env` — đúng cách máy chấm chạy (CSDL rỗng). Trên máy nhóm dùng lệnh `--env-file=.env.test` ở trên để không xoá dữ liệu app. Đính chính về `.env.test`: xem 5.5.
+`npm test` (`server/scripts/test.js`) dùng `server/.env.test` nếu có, không thì `server/.env` — đúng cách máy chấm chạy (chỉ có `.env`). Trên máy làm việc phải luôn có `.env.test`; thiếu file này, `npm test` xoá dữ liệu app trong CSDL của `.env`. Đính chính về `.env.test`: xem 5.5.
 
 **Biến môi trường** (`server/.env.example`, 19 biến; `server/src/config.js` là module duy nhất đọc `process.env`). "Bắt buộc" = thiếu hoặc trống thì server in tên biến và dừng (`required()` trong `config.js`).
 
@@ -775,7 +776,7 @@ Không có `new Date()` trong luật nghiệp vụ ngoài hai hàm của `config
 
 Ngoài 12 cặp: test "S2 the server stops without VNPay secrets" vào cùng commit với code (`fab960f`), dù lúc làm đã chạy đỏ trước (AI-LOG Prompt 22b, 22c); `test/health.test.js` vào cùng khung server (`a4d50fd`). Kiểm test không bị sửa: sau mỗi prompt code, `git diff -- server/test docs/api` trống (AI-LOG các mục Prompt 10–32).
 
-**Đính chính về `.env.test`** (AI-LOG Prompt 28, mục Ghi chú): từ Prompt 17 đến 28c, các dòng "trợ lý chạy … trên CSDL test (.env.test)" là sai. `server/.env.test` chỉ được tạo ở 28c, và lệnh `--env-file=.env --env-file=.env.test` vẫn dùng CSDL app vì Node 22 không cho file sau ghi đè biến mà file trước đã đặt; test khi đó chạy trên CSDL app (seed xác định nên không hỏng gì). Từ 28d: chỉ `--env-file=.env.test`, với `.env.test` là bản đủ biến của `.env`, chỉ đổi `DATABASE_URL`.
+**Đính chính về `.env.test`** (AI-LOG Prompt 28, mục Ghi chú): từ Prompt 17 đến 28c, các dòng "trợ lý chạy … trên CSDL test (.env.test)" là sai. `server/.env.test` chỉ được tạo ở 28c, và lệnh `--env-file=.env --env-file=.env.test` vẫn dùng CSDL app vì Node 22 không cho file sau ghi đè biến mà file trước đã đặt; test khi đó chạy trên CSDL app (seed xác định nên không hỏng gì). Từ 28d: chỉ `--env-file=.env.test`, với `.env.test` là bản đủ biến của `.env`, chỉ đổi `DATABASE_URL`; từ `a498bad`, `npm test` tự chọn file này nếu có.
 
 ## 6. Uploads
 
