@@ -1,8 +1,10 @@
 # GradStudio — quy tắc dự án (PA#3)
 
-## Lệnh (gate; chưa có script ở gốc repo — sẽ đổi thành npm run format:check / lint / test từ gốc khi thêm)
-- format:check: chưa có (sẽ thêm Prettier). lint: `cd client && npm run lint` (server chưa có ESLint).
-- test: `cd server && node --env-file=.env.test --test --test-concurrency=1 test/*.test.js`. Hợp đồng: `node tools/check-each.mjs`.
+## Lệnh (chạy từ gốc repo)
+- Cài: `npm ci --ignore-scripts` ở gốc, client/ và server/.
+- Gate: `npm run format:check`; `npm run lint` (client + server); `npm test`. CI chạy đúng ba lệnh này trên mỗi push.
+- npm test đọc server/.env.test: bản đủ biến của .env, DATABASE_URL trỏ gradstudio_test.
+- Kiểm hợp đồng: `node tools/check-each.mjs`.
 
 ## Stack
 - client/: React + Vite, React Router (BrowserRouter). CSS thuần, một thư mục client/src/styles/.
@@ -61,8 +63,8 @@
 - Never cors() không tuỳ chọn; mặc định KHÔNG dùng CORS (Vite proxy).
 - Never ghép chuỗi hay template string vào SQL; luôn $1, $2…; tên cột sort/filter kiểm theo danh sách cho phép.
 - Never sửa, xoá, .skip, .only hay todo một test.
-- Never chạy test hay npm run seed (DROP SCHEMA public) trên CSDL của .env: test chỉ với --env-file=.env.test, không npm test
-  (đọc .env), không --env-file=.env --env-file=.env.test (vẫn dùng CSDL của .env); seed CSDL app là việc của tôi.
+- Never chạy test hay npm run seed (DROP SCHEMA public) trên CSDL của .env: test chỉ chạy bằng npm test (đã đọc .env.test),
+  không --env-file=.env, không đặt sẵn DATABASE_URL trong shell (biến có sẵn thắng file env); seed CSDL app là việc của tôi.
 - Never thêm gói có install script (bcrypt, sharp, prisma, better-sqlite3, argon2…).
 - Never trả stack trace; một error handler, một dạng lỗi của docs/api/README.md.
 - Never lấy vai trò hay id người dùng từ body/query; chỉ từ token.
