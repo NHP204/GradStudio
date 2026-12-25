@@ -64,6 +64,8 @@
 - Never cors() không tuỳ chọn; mặc định KHÔNG dùng CORS (Vite proxy).
 - Never ghép chuỗi hay template string vào SQL; luôn $1, $2…; tên cột sort/filter kiểm theo danh sách cho phép.
 - Never sửa, xoá, .skip, .only hay todo một test.
+- Never đổi lệnh hay cấu hình của một gate mà chưa chạy lại nó trên một bản clone thường theo HARNESS.md mục 3
+  (sự cố c2854d2 và CRLF).
 - Never chạy test hay npm run seed (DROP SCHEMA public) trên CSDL của .env: test chỉ chạy bằng npm test, và
   không chạy npm test khi chỉ có .env của CSDL app (thiếu .env.test); không --env-file=.env, không đặt sẵn DATABASE_URL trong shell (biến có sẵn thắng file env); seed CSDL app là việc của tôi.
 - Never thêm gói có install script (bcrypt, sharp, prisma, better-sqlite3, argon2…).
