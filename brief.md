@@ -1454,3 +1454,78 @@ TỰ KIỂM:
 (3) không có cả hai → mã 1.
 npm run format:check và npm run lint mã 0. Dừng cho tôi commit trước khi sửa CLAUDE.md và BACKEND.md.
 ````
+
+## Prompt 54 — Docs: HARNESS.md đủ 7 mục theo rubric PA#5
+````text
+Đọc docs/PA5/rubric.pdf (mục "What HARNESS.md must contain" và 6 tiêu chí), CLAUDE.md, AI-LOG.md (toàn bộ), package.json gốc, client/ và
+server/ package.json, .github/workflows/ci.yml, server/eslint.config.js, client/eslint.config.js, .prettierrc.json, .prettierignore,
+server/scripts/test.js, báo cáo Prompt 47 trong AI-LOG, git log --oneline (toàn bộ), git log --follow -p -- CLAUDE.md.
+CHỈ tạo HARNESS.md ở gốc repo. KHÔNG sửa file khác. Tiếng Việt, ngắn gọn, dùng bảng.
+
+Quy tắc: mọi commit nhắc tới phải có thật và git show của nó phải đúng điều HARNESS.md nói; mọi lần chạy CI dẫn bằng số lần chạy và commit (tôi
+bổ sung URL sau, để chỗ <URL CI #n>). Không viết điều không có trong lịch sử. Chỗ nào yếu thì ghi thật (vd. CI chỉ có từ PA#5; lint client chưa
+từng đỏ trên CI).
+
+1. Team: Nguyễn Hoài Phú — 22120269 — toàn bộ GradStudio (PA#2 trang tĩnh, PA#3 front end + hợp đồng + mock, PA#4 server, PA#5 harness).
+2. The gates: bảng mỗi gate một dòng — kiểm gì, công cụ, lệnh (từ gốc), chạy ở đâu (tay / trợ lý trong lượt / CI), commit thêm, một lần đỏ
+   (commit hoặc lần chạy CI). Gồm: Prettier format:check; ESLint (client + server, có luật cấm ${} trong query()); test node:test + supertest
+   (npm test, server/scripts/test.js chọn .env.test hoặc .env); contract-check (node tools/check-each.mjs, chạy tay, cần server và CSDL); CI.
+   Ghi chú: server/test/ không định dạng (luật không sửa test); *.md không định dạng (sự cố H); không có pre-commit hook.
+3. How to run them: từ bản sạch — git clone, git checkout final; npm ci --ignore-scripts ở gốc, client/, server/; tạo CSDL PostgreSQL 17 rỗng;
+   cp server/.env.example server/.env và đặt DATABASE_URL (biến khác giữ chỗ là đủ cho test); rồi ĐÚNG các lệnh trùng CLAUDE.md và ci.yml:
+   npm run format:check, npm run lint, npm test. Contract-check (tuỳ chọn, cần seed + server). Link Actions: <URL Actions> (repo private — ảnh
+   checks/ci-runs.png).
+4. Rules file timeline: mỗi commit đổi CLAUDE.md một dòng — ngày, commit, dòng thêm/sửa/xoá (trích ngắn), lý do (sự cố ở mục 5, mục AI-LOG, hoặc
+   quyết định). Lấy đủ từ git log --follow; ghi thật những dòng không có lý do ghi lại (5b523f2 theo mục đính chính trong AI-LOG).
+5. Self-review: 5–6 sự cố, từ ít nhất 2 milestone, ít nhất 2 do gate tự động bắt. Mỗi sự cố: trợ lý làm sai gì (cụ thể), cái gì bắt được, commit
+   sinh lỗi (nếu có), commit sửa, luật thêm sau đó (commit, dòng timeline) hoặc vì sao không cần. Ứng viên:
+   - S2 trên Linux: test chờ mã thoát null sau khi tự kill, server bắt SIGTERM thoát 0 — CI #2 (a743800) đỏ 67/69, sửa ở commit Prompt 53;
+   - A: export hằng từ file component — ESLint react-refresh, lặp ở Prompt 10, 14, 15, 34; luật ở Prompt 49;
+   - F: ${} trong SQL ở db/settings.js, db/users.js (aafde8a) — trợ lý tự grep, sửa 1158f25; nay thành luật ESLint (Prompt 54, đã chứng minh bắt
+     được aafde8a);
+   - G: test chạy nhầm trên CSDL app (--env-file sau không ghi đè) — luật Prompt 49, gate Prompt 54b;
+   - H: trình định dạng Markdown viết lại AI-LOG ở 720a415 — phát hiện bằng git diff -w với tag (Prompt 47), khôi phục ở commit Prompt 48, luật
+     Prompt 49, .prettierignore *.md;
+   - c2854d2: đổi script test làm hỏng npm test trên bản sạch của máy chấm — phát hiện khi đọc BACKEND.md và rubric, sửa bằng wrapper;
+   - (PA#3) C: useApiData trắng trang khi path đổi — script Chrome headless bắt, sinh ở ee0db5c, sửa f019e58.
+   Chọn sự cố có commit rõ nhất; giữ đúng thứ tự thời gian.
+6. Human gates: bảng — bước không hoàn tác bằng một lệnh (seed/DROP SCHEMA CSDL app; push; tag pa*-submitted, final; đóng zip và nộp; marking.env;
+   email thật; thanh toán ngoài sandbox), ai làm, ghi ở đâu (commit author, dòng Never trong CLAUDE.md, mục AI-LOG Tool: none / Tự làm, CI không
+   có bí mật). Việc không giao trợ lý và vì sao (quyết định PO, điền link PO, chấm điểm tự đánh giá, chọn phương án ở các mục "cần tôi quyết",
+   push lên GitHub) — dẫn đúng mục AI-LOG. Rủi ro còn lại: mất server/.env.test thì npm test dùng .env. Bí mật: chưa từng commit (dẫn kết quả quét
+   ở Prompt 47); .env.example chỉ có giá trị giữ chỗ.
+7. What we would change: một đoạn — gate dựng đầu tiên ở dự án sau là CI chạy test trên Linux ngay từ ngày đầu (kèm .env.test đủ biến), lý do dựa
+   trên sự cố S2 và G; nhắc thêm formatter từ đầu để tránh commit định dạng 58 file, và pre-commit hook.
+
+TỰ KIỂM: script tạm ngoài repo (xoá sau): mọi mã commit trong HARNESS.md có trong git log; với mỗi sự cố, git show --stat của commit sửa có đúng file
+được nói; các lệnh ở mục 3 giống hệt CLAUDE.md mục Lệnh và các step của ci.yml; không giá trị bí mật nào (so với server/.env, không in). git diff
+--stat chỉ HARNESS.md. Không commit.
+BÁO CÁO: A. Mục → số dòng. B. Kết quả tự kiểm. C. Chỗ yếu đã ghi thật. D. Chỗ tôi phải điền (<URL…>) hoặc tự xác nhận. E. Nháp AI-LOG.
+````
+
+## Prompt 55 — Gate: .gitattributes eol=lf; luật và tài liệu khớp npm test; cập nhật HARNESS.md
+````text
+Làm TỪNG PHẦN; mỗi phần xong thì DỪNG, in git diff và message commit đề xuất, chờ tôi commit và gõ "tiếp". KHÔNG in nội dung .env, .env.test.
+
+PHẦN 1 — .gitattributes (gate): tạo .gitattributes: "* text=auto eol=lf"; *.png *.jpg *.jpeg *.webp *.gif *.ico *.pdf *.woff *.woff2 *.zip binary.
+Chạy git add --renormalize . rồi git status: báo file nào đổi (mong đợi: không file nào, vì repo đã lưu LF). Kiểm bằng một bản clone THƯỜNG (không
+-c core.autocrlf=false) của commit này ra thư mục tạm ngoài repo: npm ci --ignore-scripts ở gốc, client, server; npm run format:check → mã 0; báo kết
+quả trước (108 file đỏ) và sau. Xoá thư mục tạm.
+Message đề xuất: "Gate: .gitattributes forces LF so format:check passes on a normal Windows clone (108 files red before; caught by fresh-clone check)".
+
+PHẦN 2 — CLAUDE.md, hai luật (mỗi luật một commit riêng, dừng sau mỗi luật):
+(a) mục Lệnh / luật test: npm test dùng server/.env.test nếu có, không thì server/.env (đường của máy chấm); trên máy tôi phải luôn có
+    server/.env.test; Never chạy npm test khi chỉ có .env của CSDL app.
+(b) Never đổi lệnh hay cấu hình của một gate mà chưa chạy lại nó trên một bản clone thường theo HARNESS.md mục 3 (sự cố c2854d2 và CRLF).
+
+PHẦN 3 — BACKEND.md: hướng dẫn chạy test khớp hành vi mới (máy chấm chỉ cần server/.env; .env.test chỉ cho máy làm việc). Chỉ đổi các dòng đó.
+
+PHẦN 4 — HARNESS.md (chưa commit, vẫn đang sửa):
+- mục 3: bỏ -c core.autocrlf=false, dùng git clone thường;
+- mục 2: thêm .gitattributes vào ghi chú gate formatter;
+- mục 4: thêm các dòng timeline cho commit Phần 2 (a), (b);
+- mục 5: thêm sự cố CRLF (clone sạch trên Windows, format:check đỏ 108 file; bắt bởi lần chạy gate trên bản clone sạch; sửa ở commit Phần 1; luật
+  Phần 2b); sự cố c2854d2 nay có luật Phần 2b;
+- mục 6: giữ "tôi gắn tag, đóng zip, nộp"; thêm đổi visibility repo; để <lý do> ở hai việc không giao để tôi tự điền.
+TỰ KIỂM phần 4: mọi mã commit có thật; lệnh mục 3 trùng CLAUDE.md và ci.yml. Không commit.
+````

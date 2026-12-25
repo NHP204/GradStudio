@@ -2559,3 +2559,56 @@ nằm trong `<fieldset>`; avatar chữ cái đầu; tên khách dài xuống dò
   - e84c347, run 51801356916: đỏ đúng ở step Lint (Format check xanh, Test bị bỏ qua) — lần đỏ thật của gate trên CI;
   - 95bf39b, run 51801911917: xanh cả Format check, Lint, Test.
 - Message commit 8f846bf ghi "Prompt 54" nhưng nội dung là mục Prompt 53; không có Prompt 54.
+
+## 2026-12-25 — Docs: HARNESS.md đủ 7 mục theo rubric PA#5 (Prompt 54)
+
+- Công cụ: Claude CLI.
+- Yêu cầu: Prompt 54 trong brief.md — đọc rubric PA#5, CLAUDE.md, AI-LOG, cấu hình các gate, lịch sử git; chỉ tạo HARNESS.md; mọi commit và
+  lần chạy CI phải có thật; chỗ yếu ghi thật; không commit.
+- Giữ lại (Kept): HARNESS.md 7 mục: bảng gate kèm một lần đỏ của mỗi gate; cách chạy từ bản sạch; timeline đủ 12 commit của CLAUDE.md lúc
+  đó; 6 sự cố (C, A, I, F, S2, c2854d2); cổng người; việc sẽ làm khác.
+- Đã sửa (Changed): trợ lý làm khác prompt ở các chỗ sau, có báo lại:
+  - số Prompt theo tiêu đề mục AI-LOG, vì số trong prompt lệch (S2 là Prompt 52, luật là Prompt 48, ESLint là Prompt 53);
+  - thêm sự cố I (biến VNPay tuỳ chọn, 42b78f3 → fab960f); G và H để bảng riêng, vì lệnh sai ở G do tôi đưa ra, còn H do trình định dạng
+    trên máy;
+  - prompt bảo dẫn kết quả quét bí mật ở Prompt 47, nhưng AI-LOG không ghi kết quả nào; trợ lý quét lại và dẫn lần quét mới;
+  - không ghi "repo private": GitHub API trả visibility public.
+- Loại bỏ (Rejected): không có.
+- Tự làm (By hand): chưa làm lúc ghi mục này: điền các chỗ <URL …> và hai chỗ <lý do> trong HARNESS.md.
+- Ghi chú:
+  - sự cố mới tìm ra khi chạy thử mục 3: clone thường 138c358 trên Windows (core.autocrlf=true) thì format:check đỏ 108 file. Rủi ro này
+    đã nêu ở Prompt 49 nhưng để lại chưa làm. Sửa ở Prompt 55;
+  - đính chính mục Prompt 46, 47: mất chữ "<h1>" và đổi "## PA#3" → "# PA#3" đã có từ 64186ad, không phải do 720a415. Phần của 720a415 là
+    "*slot*" → "_slot_", "JWT_SECRET" → "JWT*SECRET" và ngắt lại dòng;
+  - đính chính mục Prompt 51: a743800 là +1217 −442 dòng, không phải +1225 −442;
+  - mục đính chính Prompt 53 ghi "không có Prompt 54" là đúng lúc đó; từ mục này, Prompt 54 là HARNESS.md.
+- Đã kiểm tra:
+  - 39 mã commit trong HARNESS.md đều có trong master; timeline khớp git log --follow -- CLAUDE.md; commit sửa có đúng file được nêu;
+  - contract-check chạy lại trên bản cũ: f0a643d có 13 ví dụ ngoài bảng endpoint, 3579dea có 0;
+  - bản clone sạch của 138c358, .env chép từ .env.example và chỉ đổi DATABASE_URL: lint mã 0, npm test 69/69; format:check mã 1 (108 file);
+    clone với -c core.autocrlf=false thì format:check mã 0;
+  - so JWT_SECRET, VNP_TMN_CODE, VNP_HASH_SECRET và mật khẩu CSDL thật trên máy với git log --all -p: không giá trị nào xuất hiện.
+
+## 2026-12-25 — Gate: .gitattributes eol=lf; luật và tài liệu khớp npm test; cập nhật HARNESS.md (Prompt 55)
+
+- Công cụ: Claude CLI.
+- Yêu cầu: Prompt 55 trong brief.md — 4 phần: .gitattributes; hai luật CLAUDE.md, mỗi luật một commit; BACKEND.md; cập nhật HARNESS.md
+  (không commit).
+- Giữ lại (Kept):
+  - 575d2a1: .gitattributes "* text=auto eol=lf" và các đuôi nhị phân;
+  - 036dc99: luật npm test dùng .env.test nếu có, không thì .env; không chạy khi chỉ có .env của CSDL app;
+  - 83d3b52: luật không đổi gate mà chưa chạy lại trên bản clone thường (sự cố c2854d2 và CRLF);
+  - cf5d896: BACKEND.md, bước chạy test và câu cuối đính chính .env.test ở 5.5. Đây cũng là phần còn nợ của Prompt 53b;
+  - HARNESS.md: clone thường ở mục 3, hai dòng timeline mới (14 commit), sự cố 7 (CRLF), dòng đổi visibility repo.
+- Đã sửa (Changed): git add --renormalize . đưa cả brief.md đang sửa vào staging; trợ lý bỏ staging, nội dung giữ nguyên.
+- Loại bỏ (Rejected): không có.
+- Tự làm (By hand): yêu cầu trợ lý tự commit sau Phần 1. Bốn commit trên do trợ lý chạy theo yêu cầu rõ của tôi, dù CLAUDE.md
+  (499bedf) ghi trợ lý không commit; từ Phần 2 không dừng sau từng luật như prompt ghi.
+- Ghi chú:
+  - lúc ghi mục này các commit từ 138c358 đến cf5d896 chưa push, nên CI chưa chạy với .gitattributes; HARNESS.md chưa commit;
+  - còn thiếu: checks/ci-runs.png, checks/gates-final.txt, tag final.
+- Đã kiểm tra:
+  - clone thường trên Windows: trước .gitattributes format:check mã 1, 108 file đỏ, 287 file CRLF trên đĩa; sau: mã 0, 0 file CRLF;
+    renormalize không đổi file nào vì xuống dòng;
+  - clone thường của cf5d896 theo HARNESS.md mục 3: npm ci ở ba nơi mã 0; format:check mã 0; lint mã 0; npm test in "dùng .env", 69/69 pass;
+  - 43 mã commit trong HARNESS.md có trong master; lệnh mục 3 trùng CLAUDE.md và ci.yml.
