@@ -4,7 +4,7 @@
   "scripts": {
     "format:check": "prettier --check client/src server/src server/scripts tools/check-each.mjs",
     "format:write": "prettier --write client/src server/src server/scripts tools/check-each.mjs",
-    "lint": "npm --prefix client run lint",
+    "lint": "npm --prefix client run lint && npm --prefix server run lint",
     "test": "npm --prefix server test"
   },
   "devDependencies": {

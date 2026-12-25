@@ -9,7 +9,8 @@
     "start": "node --env-file=.env src/index.js",
     "seed": "node --env-file=.env scripts/seed.js",
     "test": "node --env-file=.env --test --test-concurrency=1 test/*.test.js",
-    "reminders": "node --env-file=.env scripts/reminders.js"
+    "reminders": "node --env-file=.env scripts/reminders.js",
+    "lint": "eslint src scripts"
   },
   "keywords": [],
   "author": "",
@@ -24,6 +25,9 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "eslint": "10.15.0",
+    "globals": "17.14.0",
     "supertest": "^7.3.2"
   }
 }

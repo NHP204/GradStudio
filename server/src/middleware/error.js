@@ -38,7 +38,6 @@ export function notFoundHandler(req, res) {
   res.status(404).json(body('NOT_FOUND', 'Không tìm thấy đường dẫn này.'));
 }
 
-// eslint-disable-next-line no-unused-vars
 export function errorHandler(err, req, res, next) {
   if (res.headersSent) {
     // Câu trả lời đã gửi một phần: chỉ còn cách đóng kết nối.
