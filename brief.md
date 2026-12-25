@@ -1389,3 +1389,31 @@ TỰ KIỂM: git diff --stat chỉ server/test/auth.test.js; trong server/ chạ
 → xanh; toàn bộ test → 0 fail. KHÔNG in nội dung .env. Không commit.
 BÁO CÁO: dòng xử lý SIGTERM, diff của test, kết quả bước 3; message commit đề xuất.
 ````
+
+## Prompt 53 — Gate: ESLint cho server, cấm template literal có biểu thức trong query()
+````text
+Làm HAI PHẦN, dừng giữa hai phần. KHÔNG sửa server/test/, client/, docs/. KHÔNG in nội dung .env.
+
+PHẦN 1 — thêm gate (để nó đỏ thật):
+1. server/package.json: devDependencies eslint, @eslint/js, globals (ghim phiên bản; kiểm không có install script: npm view <gói> scripts, tìm
+   hasInstallScript trong server/package-lock.json); script "lint": "eslint src scripts".
+2. server/eslint.config.js (flat config): js.configs.recommended; languageOptions globals.node, sourceType module; luật:
+   - "no-unused-vars": ["error", { "argsIgnorePattern": "^_" }];
+   - "no-restricted-syntax": ["error",
+       { selector: "CallExpression[callee.name='query'] > TemplateLiteral[expressions.length>0]", message: "SQL phải dùng $1…, không ghép
+         chuỗi bằng ${} (sự cố F, 1158f25)" },
+       { selector: "CallExpression[callee.property.name='query'] > TemplateLiteral[expressions.length>0]", message: <như trên> }].
+   Phạm vi src và scripts; server/test không lint (giữ luật không sửa test — ghi lý do trong báo cáo).
+3. package.json gốc: "lint": "npm --prefix client run lint && npm --prefix server run lint". CI không cần sửa (đã chạy npm run lint từ gốc;
+   kiểm lại bước npm ci đã có ở server/).
+4. Bỏ dòng "// eslint-disable-next-line no-unused-vars" ở server/src/middleware/error.js (KHÔNG đổi gì khác trong file).
+5. Chạy npm ci --ignore-scripts trong server/, rồi npm run lint ở gốc → ghi mã thoát và từng lỗi (mong đợi: no-unused-vars ở tham số next của
+   error.js; nếu có lỗi khác thì liệt kê, KHÔNG sửa).
+6. Chứng minh luật SQL bắt được sự cố F: git worktree add ..\gradstudio-lintcheck aafde8a (ngoài repo), chép server/eslint.config.js và cài eslint
+   vào worktree tạm (không commit), chạy eslint trên db/settings.js, db/users.js → phải báo no-restricted-syntax; ghi output; gỡ worktree.
+Báo phần 1 (lệnh → kết quả, output bước 6, message commit đề xuất "Gate: add ESLint for server (red: …)") rồi DỪNG, chờ tôi gõ "tiếp".
+
+PHẦN 2 — sửa cho xanh (chỉ sau khi tôi gõ "tiếp"): sửa đúng các lỗi lint của PHẦN 1 trong server/src, server/scripts (với next: đổi thành _next),
+không thêm eslint-disable, không tắt luật. npm run lint ở gốc → mã 0; toàn bộ test với --env-file=.env.test → 0 fail; npm run format:check → mã 0.
+Báo diff và message commit đề xuất.
+````

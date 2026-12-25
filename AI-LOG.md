@@ -2486,3 +2486,36 @@ nằm trong `<fieldset>`; avatar chữ cái đầu; tên khách dài xuống dò
   - chứng minh còn đỏ: bản sao server/ trong scratchpad (node_modules qua junction), thêm process.exit(0) sau dòng log "lắng nghe" →
     auth.test.js mã 1, 6 pass 2 fail, cả hai S2 báo "server đã tự thoát trước khi test kill (mã 0)"; đã gỡ junction và xoá bản sao;
   - git diff trong server/, client/, tools/ chỉ server/test/auth.test.js (+10 −4).
+
+## 2026-12-25 — Gate: ESLint cho server, cấm template literal có biểu thức trong query() (Prompt 53)
+
+- Công cụ: Claude CLI.
+- Yêu cầu: Prompt 53 trong brief.md — hai phần, dừng giữa hai phần. Phần 1: thêm ESLint cho server/src, server/scripts, nối vào npm run
+  lint ở gốc, để gate đỏ thật, chứng minh luật SQL bắt được sự cố F (1158f25). Phần 2 (sau khi tôi gõ "tiếp"): sửa cho xanh, không thêm
+  eslint-disable, không tắt luật. Không sửa server/test/, client/, docs/.
+- Giữ lại (Kept):
+  - server/eslint.config.js: js.configs.recommended, globals.node, no-unused-vars (argsIgnorePattern ^_), hai selector
+    no-restricted-syntax cho query(`…${}`) và x.query(`…${}`);
+  - server/package.json: script "lint": "eslint src scripts"; ghim eslint 10.15.0, @eslint/js 10.0.1, globals 17.14.0 (đúng bản client
+    đang cài); lint ở gốc chạy client rồi server; ci.yml không đổi (đã có npm ci --ignore-scripts ở server/ và step Lint);
+  - middleware/error.js: bỏ dòng eslint-disable-next-line (phần 1), next → _next (phần 2; vẫn đủ 4 tham số để Express nhận ra error
+    handler).
+- Đã sửa (Changed): phần 1 lộ thêm một lỗi ngoài dự kiến của prompt: services/proposals.js dòng 133, customerId tách ra để không trả về
+  client nhưng không dùng. Đổi tên thành _customerId không hết lỗi (argsIgnorePattern chỉ áp dụng cho tham số hàm), nên trợ lý giữ
+  nguyên cấu hình, sửa code: chép object rồi delete answered.customerId; dữ liệu trả về như cũ.
+- Loại bỏ (Rejected): không có.
+- Tự làm (By hand): commit phần 1 e84c347; gõ "tiếp" cho phần 2.
+- Ghi chú:
+  - message commit e84c347 chỉ nêu lỗi next; lần đỏ thật có 2 lỗi (thêm customerId ở proposals.js);
+  - server/test/ không lint: sửa lỗi lint ở đó là sửa test, trái CLAUDE.md;
+  - giới hạn của luật SQL: chỉ bắt template viết trực tiếp trong query(…); không bắt query('…' + x) hay chuỗi ghép sẵn vào biến. Grep
+    nhanh server/src, server/scripts không thấy chỗ nào như vậy;
+  - npm ci cảnh báo EBADENGINE: hashery, hookified (phụ thuộc gián tiếp) cần Node ≥ 22.18, máy này 22.14.0; ESLint vẫn chạy;
+  - lúc ghi mục này phần 2 chưa commit; chưa kiểm kết quả CI của gate này.
+- Đã kiểm tra:
+  - package-lock.json của server có 0 "hasInstallScript"; eslint, @eslint/js không có install script; globals có "prepare" (không chạy khi
+    cài từ registry); npm ci --ignore-scripts → mã 0;
+  - phần 1: npm run lint ở gốc → mã 1, 2 lỗi no-unused-vars (error.js 41:45 next; proposals.js 133:13 customerId); client sạch;
+  - luật SQL trên aafde8a (worktree tạm ngoài repo, đã gỡ): mã 1, 4 lỗi no-restricted-syntax — db/settings.js dòng 16, 23; db/users.js
+    dòng 39, 57; không báo các template không có biểu thức;
+  - phần 2: npm run lint → mã 0; npm run format:check → mã 0; toàn bộ test với --env-file=.env.test → 69/69 pass, 0 fail.
