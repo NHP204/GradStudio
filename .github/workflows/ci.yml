@@ -23,7 +23,7 @@ jobs:
           --health-retries 10
 
     # Giá trị GIẢ, chỉ cho CI — không có bí mật thật nào ở đây.
-    # Biến của job thắng giá trị trong server/.env vì node --env-file không ghi đè biến đã có trong môi trường.
+    # Biến của job thắng giá trị trong server/.env.test vì node --env-file không ghi đè biến đã có trong môi trường.
     env:
       PORT: '3001'
       DATABASE_URL: postgres://postgres:postgres@localhost:5432/gradstudio_test
@@ -70,8 +70,8 @@ jobs:
         run: npm ci --ignore-scripts
         working-directory: server
 
-      - name: Create server/.env from .env.example (job env wins)
-        run: cp server/.env.example server/.env
+      - name: Create server/.env.test from .env.example (job env wins)
+        run: cp server/.env.example server/.env.test
 
       - name: Format check (npm run format:check)
         run: npm run format:check
